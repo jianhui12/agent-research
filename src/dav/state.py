@@ -56,12 +56,40 @@ class DAVState:
             if version_id not in graph.versions:
                 raise KeyError(f"Unknown observation version: {version_id}")
             self._observations[version_id] = self._normalize(observation)
+        # Observed operation outcomes, keyed exactly as ScenarioNoise.
+        # Repeated attempts on the same old version reuse the event draw.
+        self._recovery_results: dict[tuple[str, str], bool] = {}
         self._origin = self.checkpoint()
 
     @property
     def observations(self) -> dict[str, str]:
         """Return a copy; evidence cannot be silently overwritten."""
         return dict(self._observations)
+
+    @property
+    def recovery_results(self) -> dict[tuple[str, str], bool]:
+        """Observed attempted operation results, not latent correctness."""
+        return dict(self._recovery_results)
+
+    def record_recovery(self, outcome) -> None:
+        """Retain attempted events only; skipped operations reveal no draw."""
+        for event in outcome.events:
+            if event.outcome not in ("succeeded", "failed"):
+                continue
+            if event.reason:
+                raise RuntimeError("Synthetic operation callback failed unexpectedly")
+            key = (event.action, event.version_id)
+            success = event.outcome == "succeeded"
+            if key in self._recovery_results and self._recovery_results[key] != success:
+                raise RuntimeError(f"Inconsistent repeated recovery event: {key}")
+            self._recovery_results[key] = success
+
+    def recovery_uniform(self, action, version_id, fresh_uniform):
+        """Condition a hypothetical draw on an already observed event."""
+        key = (action, version_id)
+        if key not in self._recovery_results:
+            return fresh_uniform(action, version_id)
+        return 0.0 if self._recovery_results[key] else math.nextafter(1.0, 0.0)
 
     def fork(self) -> DAVState:
         """Deep-copy graph (including values/metadata), budgets, and evidence.
