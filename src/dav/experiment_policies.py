@@ -19,7 +19,8 @@ EXTRA_POLICIES = (
     "target_risk_impact", "amcr_independent_worlds", "amcr_optimistic_recovery",
 )
 BENCHMARK_POLICIES = (*LEGACY_POLICIES, *EXTRA_POLICIES)
-EXACT_POLICIES = ("amcr_exact", "terminal_amcr_exact")
+HORIZON_POLICIES = ("exact_h1", "exact_h2", "terminal_exact_h1", "terminal_exact_h2")
+EXACT_POLICIES = ("amcr_exact", "terminal_amcr_exact", *HORIZON_POLICIES)
 AVAILABLE_POLICIES = (*BENCHMARK_POLICIES, *EXACT_POLICIES)
 
 
@@ -138,11 +139,23 @@ class OptimisticRecoveryEstimator(MonteCarloCostEstimator):
         for a in current:
             a.repair_success_prob = 1.0
             a.recompute_success_prob = 1.0
-        return super().estimate_many(branch, candidate_version_ids)
+        # This intentionally optimistic model also ignores observed past
+        # operational failures. Do not condition on incompatible old draws.
+        from .state import DAVState
+        optimistic = DAVState(branch.graph, branch.budgets,
+                              observations=branch.observations)
+        return super().estimate_many(optimistic, candidate_version_ids)
 
 
 def make_benchmark_policy(name, config, *, seed, rollouts, posterior_samples):
     kwargs = dict(seed=seed, rollouts=rollouts, posterior_samples=posterior_samples)
+    if name in HORIZON_POLICIES:
+        from .exact_lookahead import ExactHorizonPolicy
+        return ExactHorizonPolicy(
+            config, horizon=1 if name.endswith("h1") else 2,
+            target_ids=tuple(t.logical_node_id for t in config.targets)
+                       if name.startswith("terminal_") else None,
+        )
     if name in EXACT_POLICIES:
         from .exact_cost_estimator import ExactCostEstimator
         return AMCRPolicy(
