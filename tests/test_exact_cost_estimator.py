@@ -176,7 +176,8 @@ def test_benchmark_exact_policies_are_opt_in_and_paired():
     from dav.experiment_policies import BENCHMARK_POLICIES, AVAILABLE_POLICIES
     assert len(BENCHMARK_POLICIES) == 17
     assert set(AVAILABLE_POLICIES) - set(BENCHMARK_POLICIES) == {
-        "amcr_exact", "terminal_amcr_exact"}
+        "amcr_exact", "terminal_amcr_exact", "exact_h1", "exact_h2",
+        "terminal_exact_h1", "terminal_exact_h2"}
     rows, traces = run_benchmark(
         scenarios={"derived": ScenarioConfig(recovery_mode="derived")},
         topologies=("diamond",), policies=("amcr_exact", "terminal_amcr_exact"),
