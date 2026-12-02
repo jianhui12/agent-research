@@ -54,8 +54,10 @@ def execute_verification(
     updated_truth = dict(truth)
     if observation == "fail":
         recovery = RecoveryEngine(
-            state.graph, state.budgets, success_uniform=noise.recovery_uniform,
+            state.graph, state.budgets,
+            success_uniform=lambda a, v: state.recovery_uniform(a, v, noise.recovery_uniform),
         ).recover(version_id, repair=lambda old: None,
                   recompute=lambda node_id, parents: None)
+        state.record_recovery(recovery)
         updated_truth = advance_after_recovery(state.graph, truth, recovery, noise)
     return VerificationTransition(version_id, observation, recovery, updated_truth)
