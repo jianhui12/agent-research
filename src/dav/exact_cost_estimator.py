@@ -162,9 +162,9 @@ class ExactCostEstimator:
             a = state.graph.versions[v]
             sen = _prob(a.verifier_sensitivity, f"{v}.sensitivity")
             spe = _prob(a.verifier_specificity, f"{v}.specificity")
-            p_error = belief.marginal(v)
-            p_fail = p_error * sen + (1 - p_error) * (1 - spe)
-            p_pass = p_error * (1 - sen) + (1 - p_error) * spe
+            p_correct, p_error = belief.binary_probabilities(v)
+            p_fail = p_error * sen + p_correct * (1 - spe)
+            p_pass = p_error * (1 - sen) + p_correct * spe
             weighted = []
             paths[v] = replays[v] = 0
             if p_pass > 0:
