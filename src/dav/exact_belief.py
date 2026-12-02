@@ -135,13 +135,17 @@ class ExactBelief:
             self._cache[None] = self._eliminate(None)
         return self._cache[None][1]
 
-    def marginal(self, version_id):
+    def binary_probabilities(self, version_id):
         if version_id not in self._cache:
             self._cache[version_id] = self._eliminate(version_id)
-        factor, log_mass = self._cache[version_id]
-        # Normalize with the raw log mass, not its clamped diagnostic value.
+        factor, _ = self._cache[version_id]
+        # Evaluate both masses directly: 1 - p can lose a rare correct event.
         norm = float(np.logaddexp.reduce(factor.values.ravel()))
-        return min(1., max(0., math.exp(float(factor.values[1]) - norm)))
+        return tuple(min(1., max(0., math.exp(float(x) - norm)))
+                     for x in factor.values)
+
+    def marginal(self, version_id):
+        return self.binary_probabilities(version_id)[1]
 
     def marginals(self, version_ids: Iterable[str]):
         return {v: self.marginal(v) for v in dict.fromkeys(version_ids)}
