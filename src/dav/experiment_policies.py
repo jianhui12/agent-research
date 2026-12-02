@@ -19,6 +19,8 @@ EXTRA_POLICIES = (
     "target_risk_impact", "amcr_independent_worlds", "amcr_optimistic_recovery",
 )
 BENCHMARK_POLICIES = (*LEGACY_POLICIES, *EXTRA_POLICIES)
+EXACT_POLICIES = ("amcr_exact", "terminal_amcr_exact")
+AVAILABLE_POLICIES = (*BENCHMARK_POLICIES, *EXACT_POLICIES)
 
 
 class TerminalPolicy:
@@ -141,6 +143,13 @@ class OptimisticRecoveryEstimator(MonteCarloCostEstimator):
 
 def make_benchmark_policy(name, config, *, seed, rollouts, posterior_samples):
     kwargs = dict(seed=seed, rollouts=rollouts, posterior_samples=posterior_samples)
+    if name in EXACT_POLICIES:
+        from .exact_cost_estimator import ExactCostEstimator
+        return AMCRPolicy(
+            ExactCostEstimator(config),
+            target_ids=tuple(t.logical_node_id for t in config.targets)
+                       if name == "terminal_amcr_exact" else None,
+        )
     if name in LEGACY_POLICIES:
         return make_legacy_policy(name, config, **kwargs)
     if name in ("terminal_once", "terminal_only"):
