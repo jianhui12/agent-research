@@ -1,7 +1,4 @@
 """Analytical and cross-implementation checks for exact one-step action values."""
-from dataclasses import replace
-import math
-
 import pytest
 
 from dav.budget_manager import BudgetManager
@@ -198,3 +195,29 @@ def test_benchmark_exact_policies_are_opt_in_and_paired():
             assert "recovery_paths" in c
             if row["policy"] == "terminal_amcr_exact":
                 assert s["version_id"].startswith("D3@")
+
+
+def test_zero_probability_fail_does_not_enumerate_recovery():
+    state, config = single(p=0, sen=1, spe=1)
+    comparison = ExactCostEstimator(config).estimate_many(state, ["A@v1"])
+    a = comparison.candidates["A@v1"]
+    assert a.expected_total == pytest.approx(.5)
+    assert a.fail_probability == 0
+    assert comparison.recovery_paths["A@v1"] == 0
+    assert comparison.recovery_replays["A@v1"] == 0
+
+
+def test_same_state_audit_does_not_change_mc_decisions(capsys):
+    from dav.exact_diagnostic import AuditPolicy
+    from dav.simulator import SyntheticSimulator
+    state, config = single()
+    regular = AMCRPolicy(MonteCarloCostEstimator(config, rollouts=16, seed=4))
+    audit = AuditPolicy(config, planner_seed=4, rollouts=16,
+                        posterior_samples=5000, drive="mc")
+    sim = SyntheticSimulator(config)
+    a = sim.run(state, regular, seed=9)
+    b = sim.run(state, audit, seed=9)
+    assert a.objective == b.objective
+    assert a.final_truth == b.final_truth
+    assert a.steps == b.steps
+    assert "exact gain" in capsys.readouterr().out
