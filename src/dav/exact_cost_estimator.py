@@ -36,6 +36,7 @@ class _RecoveryPrefix:
     def __init__(self, state, prefix):
         self.state = state
         self.prefix = prefix
+        self.known = state.recovery_results
         self.used = 0
         self.next_probability = None
 
@@ -43,7 +44,12 @@ class _RecoveryPrefix:
         old = self.state.graph.versions[version_id]
         p = (old.repair_success_prob if action == "repair"
              else old.recompute_success_prob)
-        if p == 0:
+        key = (action, version_id)
+        if key in self.known:
+            success = self.known[key]
+            if (success and p == 0) or (not success and p == 1):
+                raise ValueError("Observed operation inconsistent with probability")
+        elif p == 0:
             success = False
         elif p == 1:
             success = True
@@ -82,6 +88,7 @@ def _recovery_paths(failed_state, version_id, limit):
             raise RuntimeError("Unexpected recovery replay or callback failure")
         p = noise.next_probability
         if p is None:
+            branch.record_recovery(outcome)
             yield mass, branch, outcome, replays
         else:
             # Push both branches; deterministic DFS order.
@@ -147,6 +154,32 @@ class ExactCostEstimator:
         return ExactBelief(state.graph, state.observations,
                            max_factor_variables=self.max_factor_variables)
 
+    def successors(self, state, version_id, *, belief=None):
+        """Yield (probability, successor, label, recovery outcome, replay count).
+
+        State contains all observable evidence, including previous attempted
+        operation results. No latent truth is accessed. Pass has replay count 0.
+        """
+        validate_candidate(state, version_id)
+        if belief is None:
+            belief = self._belief(state)
+        a = state.graph.versions[version_id]
+        sen = _prob(a.verifier_sensitivity, f"{version_id}.sensitivity")
+        spe = _prob(a.verifier_specificity, f"{version_id}.specificity")
+        p_correct, p_error = belief.binary_probabilities(version_id)
+        p_fail = p_error * sen + p_correct * (1 - spe)
+        p_pass = p_error * (1 - sen) + p_correct * spe
+        if p_pass > 0:
+            branch = state.fork()
+            branch.record_verification(version_id, "pass")
+            yield p_pass, branch, "pass", None, 0
+        if p_fail > 0:
+            failed = state.fork()
+            failed.record_verification(version_id, "fail")
+            for mass, branch, outcome, count in _recovery_paths(
+                    failed, version_id, self.max_recovery_replays):
+                yield p_fail * mass, branch, "fail", outcome, count
+
     def estimate_many(self, state: DAVState,
                       candidate_version_ids: Iterable[str]) -> ExactCostComparison:
         candidates = tuple(dict.fromkeys(candidate_version_ids))
@@ -159,30 +192,15 @@ class ExactCostEstimator:
         baseline = _estimate(None, [(1., stop, None)], stop.total)
         estimates, paths, replays = {}, {}, {}
         for v in candidates:
-            a = state.graph.versions[v]
-            sen = _prob(a.verifier_sensitivity, f"{v}.sensitivity")
-            spe = _prob(a.verifier_specificity, f"{v}.specificity")
-            p_correct, p_error = belief.binary_probabilities(v)
-            p_fail = p_error * sen + p_correct * (1 - spe)
-            p_pass = p_error * (1 - sen) + p_correct * spe
             weighted = []
             paths[v] = replays[v] = 0
-            if p_pass > 0:
-                branch = state.fork()
-                branch.record_verification(v, "pass")
-                objective = _expected_objective(
-                    branch, self.config, checkpoint, self._belief(branch))
-                weighted.append((p_pass, objective, "pass"))
-            if p_fail > 0:
-                failed = state.fork()
-                failed.record_verification(v, "fail")
-                for mass, branch, _, count in _recovery_paths(
-                        failed, v, self.max_recovery_replays):
+            for mass, branch, label, _, count in self.successors(state, v, belief=belief):
+                if label == "fail":
                     paths[v] += 1
                     replays[v] = count
-                    objective = _expected_objective(
-                        branch, self.config, checkpoint, self._belief(branch))
-                    weighted.append((p_fail * mass, objective, "fail"))
+                objective = _expected_objective(
+                    branch, self.config, checkpoint, self._belief(branch))
+                weighted.append((mass, objective, label))
             estimates[v] = _estimate(v, weighted, stop.total)
         return ExactCostComparison(
             baseline=baseline, candidates=estimates, rollouts=0,
