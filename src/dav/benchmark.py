@@ -14,7 +14,8 @@ import random
 from statistics import fmean
 from time import perf_counter
 
-from .experiment_policies import BENCHMARK_POLICIES, make_benchmark_policy
+from .experiment_policies import (AVAILABLE_POLICIES, BENCHMARK_POLICIES,
+                                  EXACT_POLICIES, make_benchmark_policy)
 from .scenarios import PROFILES, SCENARIO_TOPOLOGIES, ScenarioConfig, make_scenario
 from .simulator import SyntheticSimulator
 
@@ -110,7 +111,7 @@ def run_benchmark(*, scenarios, topologies=("chain", "diamond", "fanout"),
             or len(set(topologies)) != len(topologies)
             or len(set(policies)) != len(policies)
             or any(t not in SCENARIO_TOPOLOGIES for t in topologies)
-            or any(p not in BENCHMARK_POLICIES for p in policies)
+            or any(p not in AVAILABLE_POLICIES for p in policies)
             or any(not isinstance(c, ScenarioConfig) for c in scenarios.values())):
         raise ValueError("Invalid benchmark scenarios, topologies or policies")
     rng = random.Random(seed)
@@ -148,7 +149,7 @@ def run_benchmark(*, scenarios, topologies=("chain", "diamond", "fanout"),
                         "scenario_id": scenario_id, "topology": topology,
                         "episode": episode, "policy": name,
                         "environment_seed": environment_seed, "planner_seed": planner_seed,
-                        "graph_seed": graph_seed, "rollouts": rollouts,
+                        "graph_seed": graph_seed, "rollouts": 0 if name in EXACT_POLICIES else rollouts,
                         "posterior_samples": posterior_samples,
                         "nodes": len(state.graph.versions),
                         "edges": state.graph.graph.number_of_edges(),
@@ -210,7 +211,7 @@ def main():
     parser.add_argument("--profiles", nargs="+", choices=tuple(PROFILES), default=["legacy"])
     parser.add_argument("--topologies", nargs="+", choices=SCENARIO_TOPOLOGIES,
                         default=["chain", "diamond", "fanout"])
-    parser.add_argument("--policies", nargs="+", choices=BENCHMARK_POLICIES,
+    parser.add_argument("--policies", nargs="+", choices=AVAILABLE_POLICIES,
                         default=list(BENCHMARK_POLICIES))
     parser.add_argument("--episodes", type=int, default=10)
     parser.add_argument("--rollouts", type=int, default=64)
