@@ -1,11 +1,10 @@
-"""Paired parameterized benchmark with post-episode diagnostic traces.
+"""DAV 配对实验入口：支持增量保存、断点续跑和多进程。
 
-Run python -m dav.benchmark --help. Legacy dav.pilot is unchanged.
+运行 python -m dav.benchmark --help 查看参数；dav.pilot 保持不变。
 """
 from __future__ import annotations
 
 import argparse
-import csv
 from dataclasses import asdict, replace
 import itertools
 import json
@@ -92,15 +91,10 @@ def _episode_row(result, state, config):
     }
 
 
-def run_benchmark(*, scenarios, topologies=("chain", "diamond", "fanout"),
-                  policies=BENCHMARK_POLICIES, episodes=10, rollouts=64,
-                  posterior_samples=5000, seed=0, trace=False):
-    """scenarios: mapping of unique names to immutable ScenarioConfig objects.
-
-    Within each scenario/topology/episode the graph and environment are paired.
-    Common seeds across scenarios/topologies also enable paired sensitivity
-    analysis; those repeated seeds are NOT independent observations.
-    """
+def iter_episode_tasks(*, scenarios, topologies=("chain", "diamond", "fanout"),
+                       policies=BENCHMARK_POLICIES, episodes=10, rollouts=64,
+                       posterior_samples=5000, seed=0, trace=False):
+    """保持原始种子生成顺序；一个任务包含同一环境下的全部配对策略。"""
     if type(episodes) is not int or episodes < 1:
         raise ValueError("episodes must be positive")
     if type(rollouts) is not int or rollouts < 2:
@@ -118,50 +112,74 @@ def run_benchmark(*, scenarios, topologies=("chain", "diamond", "fanout"),
     graph_rng = random.Random(seed ^ 0x444156)
     seeds = [(rng.getrandbits(64), rng.getrandbits(64), graph_rng.getrandbits(64))
              for _ in range(episodes)]
-    rows, traces = [], []
     for scenario_id, scenario in scenarios.items():
-        parameters = asdict(scenario)
-        parameters["target_error_loss"] = parameters.pop("error_loss")
-        parameters["target_blocked_loss"] = parameters.pop("blocked_loss")
         for topology in topologies:
             for episode, (environment_seed, planner_seed, graph_seed) in enumerate(seeds):
-                state, config = make_scenario(topology, scenario, graph_seed=graph_seed)
-                sim = SyntheticSimulator(config, initial_posterior_samples=posterior_samples)
-                expected_world = None
-                for name in policies:
-                    policy = make_benchmark_policy(
-                        name, config, seed=planner_seed, rollouts=rollouts,
-                        posterior_samples=posterior_samples)
-                    start = perf_counter()
-                    try:
-                        result = sim.run(state, policy, seed=environment_seed)
-                    except Exception as exc:
-                        raise RuntimeError(
-                            f"Benchmark failed: scenario={scenario_id} topology={topology} "
-                            f"episode={episode} policy={name} environment_seed={environment_seed} "
-                            f"planner_seed={planner_seed} graph_seed={graph_seed}") from exc
-                    elapsed = perf_counter() - start
-                    if expected_world is None:
-                        expected_world = result.initial_truth
-                    elif expected_world != result.initial_truth:
-                        raise AssertionError("Initial truth differs across paired policies")
-                    row = {
-                        "scenario_id": scenario_id, "topology": topology,
-                        "episode": episode, "policy": name,
-                        "environment_seed": environment_seed, "planner_seed": planner_seed,
-                        "graph_seed": graph_seed, "rollouts": 0 if name in EXACT_POLICIES else rollouts,
-                        "posterior_samples": posterior_samples,
-                        "nodes": len(state.graph.versions),
-                        "edges": state.graph.graph.number_of_edges(),
-                        "targets": len(config.targets),
-                        **parameters, **_episode_row(result, state, config),
-                        "seconds": elapsed,
-                    }
-                    rows.append(row)
-                    if trace:
-                        item = _trace(result, row)
-                        item["initial_edges"] = sorted(state.graph.graph.edges())
-                        traces.append(item)
+                yield (scenario_id, scenario, topology, episode, environment_seed,
+                       planner_seed, graph_seed, tuple(policies), rollouts,
+                       posterior_samples, trace)
+
+
+def run_episode_group(task):
+    """复用原始模拟、指标和轨迹逻辑；完整配对组作为保存单位。"""
+    (scenario_id, scenario, topology, episode, environment_seed,
+     planner_seed, graph_seed, policies, rollouts, posterior_samples, trace) = task
+    parameters = asdict(scenario)
+    parameters["target_error_loss"] = parameters.pop("error_loss")
+    parameters["target_blocked_loss"] = parameters.pop("blocked_loss")
+    rows, traces = [], []
+    state, config = make_scenario(topology, scenario, graph_seed=graph_seed)
+    sim = SyntheticSimulator(config, initial_posterior_samples=posterior_samples)
+    expected_world = None
+    for name in policies:
+        policy = make_benchmark_policy(
+            name, config, seed=planner_seed, rollouts=rollouts,
+            posterior_samples=posterior_samples)
+        start = perf_counter()
+        try:
+            result = sim.run(state, policy, seed=environment_seed)
+        except Exception as exc:
+            raise RuntimeError(
+                f"Benchmark failed: scenario={scenario_id} topology={topology} "
+                f"episode={episode} policy={name} environment_seed={environment_seed} "
+                f"planner_seed={planner_seed} graph_seed={graph_seed}") from exc
+        elapsed = perf_counter() - start
+        if expected_world is None:
+            expected_world = result.initial_truth
+        elif expected_world != result.initial_truth:
+            raise AssertionError("Initial truth differs across paired policies")
+        row = {
+            "scenario_id": scenario_id, "topology": topology,
+            "episode": episode, "policy": name,
+            "environment_seed": environment_seed, "planner_seed": planner_seed,
+            "graph_seed": graph_seed, "rollouts": 0 if name in EXACT_POLICIES else rollouts,
+            "posterior_samples": posterior_samples,
+            "nodes": len(state.graph.versions),
+            "edges": state.graph.graph.number_of_edges(),
+            "targets": len(config.targets),
+            **parameters, **_episode_row(result, state, config),
+            "seconds": elapsed,
+        }
+        rows.append(row)
+        if trace:
+            item = _trace(result, row)
+            item["initial_edges"] = sorted(state.graph.graph.edges())
+            traces.append(item)
+    return rows, traces
+
+
+def run_benchmark(*, scenarios, topologies=("chain", "diamond", "fanout"),
+                  policies=BENCHMARK_POLICIES, episodes=10, rollouts=64,
+                  posterior_samples=5000, seed=0, trace=False):
+    """保留原始内存式 API、串行执行、返回顺序与异常语义。"""
+    rows, traces = [], []
+    for task in iter_episode_tasks(
+            scenarios=scenarios, topologies=topologies, policies=policies,
+            episodes=episodes, rollouts=rollouts, posterior_samples=posterior_samples,
+            seed=seed, trace=trace):
+        batch, batch_traces = run_episode_group(task)
+        rows.extend(batch)
+        traces.extend(batch_traces)
     return rows, traces
 
 
@@ -222,6 +240,10 @@ def main():
     parser.add_argument("--set", action="append", default=[], metavar="KEY=VALUE")
     parser.add_argument("--trace", action="store_true", help="Write offline JSONL episode traces")
     parser.add_argument("--output", type=Path, default=Path("results/benchmark.csv"))
+    parser.add_argument("--workers", type=int, default=1, help="并行进程数（默认 1）")
+    parser.add_argument("--resume", action="store_true", help="从检查点继续，重试未完成或失败的配对组")
+    parser.add_argument("--progress-interval", type=float, default=10,
+                        help="进度刷新间隔（秒）")
     args = parser.parse_args()
     try:
         overrides = _overrides(args.set)
@@ -237,42 +259,20 @@ def main():
                 scenarios[key] = replace(base, verification_budget=v, recovery_budget=r)
     except (ValueError, TypeError) as exc:
         parser.error(str(exc))
-    summary_path = args.output.with_suffix(".summary.csv")
-    manifest_path = args.output.with_suffix(".manifest.json")
-    trace_path = args.output.with_suffix(".trace.jsonl")
-    paths = [args.output, summary_path, manifest_path] + ([trace_path] if args.trace else [])
-    if len(set(paths)) != len(paths) or any(p.exists() for p in paths):
-        parser.error("Output paths collide or already exist; choose a new --output filename")
-    print(f"Running {len(scenarios)*len(args.topologies)*len(args.policies)*args.episodes} episode-policy records",
-          flush=True)
-    rows, traces = run_benchmark(
-        scenarios=scenarios, topologies=tuple(args.topologies), policies=tuple(args.policies),
-        episodes=args.episodes, rollouts=args.rollouts, posterior_samples=args.posterior_samples,
-        seed=args.seed, trace=args.trace)
-    summary = summarize_benchmark(rows)
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    for path, records in ((args.output, rows), (summary_path, summary)):
-        with path.open("x", newline="", encoding="utf-8") as out:
-            writer = csv.DictWriter(out, fieldnames=list(records[0]))
-            writer.writeheader()
-            writer.writerows(records)
-    if args.trace:
-        with trace_path.open("x", encoding="utf-8") as out:
-            for item in traces:
-                out.write(json.dumps(item, allow_nan=False) + "\n")
-    with manifest_path.open("x", encoding="utf-8") as out:
-        json.dump({
-            "seed": args.seed, "episodes": args.episodes, "rollouts": args.rollouts,
-            "posterior_samples": args.posterior_samples, "topologies": args.topologies,
-            "policies": args.policies, "scenarios": {k: asdict(v) for k, v in scenarios.items()},
-            "record_count": len(rows), "trace": args.trace,
-        }, out, indent=2, allow_nan=False)
-    print(f"Wrote {len(rows)} rows to {args.output}")
-    for x in summary:
-        print(f"{x['scenario_id']:23} {x['topology']:12} {x['policy']:24} "
-              f"J={x['total_cost']:.3f} success={x['success']:.3f} "
-              f"completion={x['completion_rate']:.3f} "
-              f"V={x['verification_cost']:.2f} R={x['recovery_cost']:.2f}")
+    from .benchmark_runtime import run_managed
+    try:
+        result = run_managed(
+            output=args.output, scenarios=scenarios, topologies=tuple(args.topologies),
+            policies=tuple(args.policies), episodes=args.episodes, rollouts=args.rollouts,
+            posterior_samples=args.posterior_samples, seed=args.seed, trace=args.trace,
+            workers=args.workers, resume=args.resume, progress_interval=args.progress_interval)
+    except (ValueError, FileExistsError, FileNotFoundError) as exc:
+        parser.error(str(exc))
+    except KeyboardInterrupt:
+        print("实验中断；已提交的配对组保留在检查点中，可使用 --resume 继续。", flush=True)
+        raise SystemExit(130)
+    if result["failed"]:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
