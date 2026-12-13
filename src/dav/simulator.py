@@ -16,6 +16,7 @@ from .policy import PolicyDecision, VerificationPolicy
 from .recovery_engine import RecoveryOutcome
 from .state import BudgetSnapshot, DAVState
 from .transition import execute_verification
+from .joint_actions import JointAction, execute_joint_action
 
 
 @dataclass(frozen=True)
@@ -119,7 +120,13 @@ class SyntheticSimulator:
                 stop_decision = decision
                 break
             before = state.checkpoint()
-            transition = execute_verification(state, decision.version_id, truth, noise)
+            kind = getattr(decision, "action_kind", None)
+            if kind is None:
+                # 原策略保持原有 Verify + Fail 强制恢复语义。
+                transition = execute_verification(state, decision.version_id, truth, noise)
+            else:
+                transition = execute_joint_action(
+                    state, JointAction(kind, decision.version_id), truth, noise)
             truth = transition.truth
             steps.append(EpisodeStep(
                 index=index, decision=decision, observation=transition.observation,
