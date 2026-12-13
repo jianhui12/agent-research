@@ -173,9 +173,9 @@ def test_monte_carlo_agrees_with_analytic_reference_within_sampling_error():
 
 def test_benchmark_exact_policies_are_opt_in_and_paired():
     from dav.benchmark import run_benchmark
-    from dav.experiment_policies import BENCHMARK_POLICIES, AVAILABLE_POLICIES
+    from dav.experiment_policies import BENCHMARK_POLICIES, AVAILABLE_POLICIES, JOINT_POLICIES
     assert len(BENCHMARK_POLICIES) == 17
-    assert set(AVAILABLE_POLICIES) - set(BENCHMARK_POLICIES) == {
+    assert set(AVAILABLE_POLICIES) - set(BENCHMARK_POLICIES) - set(JOINT_POLICIES) == {
         "amcr_exact", "terminal_amcr_exact", "exact_h1", "exact_h2",
         "terminal_exact_h1", "terminal_exact_h2"}
     rows, traces = run_benchmark(
