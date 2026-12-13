@@ -21,7 +21,10 @@ EXTRA_POLICIES = (
 BENCHMARK_POLICIES = (*LEGACY_POLICIES, *EXTRA_POLICIES)
 HORIZON_POLICIES = ("exact_h1", "exact_h2", "terminal_exact_h1", "terminal_exact_h2")
 EXACT_POLICIES = ("amcr_exact", "terminal_amcr_exact", *HORIZON_POLICIES)
-AVAILABLE_POLICIES = (*BENCHMARK_POLICIES, *EXACT_POLICIES)
+# 新策略均显式选择，不改变默认 benchmark 和旧 exact 注册组。
+JOINT_POLICIES = ("joint_r1", "joint_v1r1", "joint_v2r1",
+                  "joint_fail_v2r1", "joint_v2r1_uncached", "joint_v2r2")
+AVAILABLE_POLICIES = (*BENCHMARK_POLICIES, *EXACT_POLICIES, *JOINT_POLICIES)
 
 
 class TerminalPolicy:
@@ -149,6 +152,15 @@ class OptimisticRecoveryEstimator(MonteCarloCostEstimator):
 
 def make_benchmark_policy(name, config, *, seed, rollouts, posterior_samples):
     kwargs = dict(seed=seed, rollouts=rollouts, posterior_samples=posterior_samples)
+    if name in JOINT_POLICIES:
+        from .joint_planner import JointPlanner
+        return JointPlanner(
+            config,
+            verification_depth=0 if name == "joint_r1" else (1 if name == "joint_v1r1" else 2),
+            recovery_depth=2 if name == "joint_v2r2" else 1,
+            failed_only=name == "joint_fail_v2r1",
+            reuse_recovery=name != "joint_v2r1_uncached",
+        )
     if name in HORIZON_POLICIES:
         from .exact_lookahead import ExactHorizonPolicy
         return ExactHorizonPolicy(
