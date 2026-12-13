@@ -14,7 +14,7 @@ from statistics import fmean
 from time import perf_counter
 
 from .experiment_policies import (AVAILABLE_POLICIES, BENCHMARK_POLICIES,
-                                  EXACT_POLICIES, make_benchmark_policy)
+                                  EXACT_POLICIES, JOINT_POLICIES, make_benchmark_policy)
 from .scenarios import PROFILES, SCENARIO_TOPOLOGIES, ScenarioConfig, make_scenario
 from .simulator import SyntheticSimulator
 
@@ -28,6 +28,7 @@ def _trace(result, row):
             "index": s.index,
             "version_id": s.decision.version_id,
             "observation": s.observation,
+            "action_kind": getattr(s.decision, "action_kind", "verify"),
             "true_error": result.final_truth[s.decision.version_id],
             "budget_before": asdict(s.budget_before),
             "budget_after": asdict(s.budget_after),
@@ -61,7 +62,22 @@ def _episode_row(result, state, config):
         and not result.initial_truth[state.current_version_id(t)]
         for t in targets
     )
-    checks = [(s, result.final_truth[s.decision.version_id]) for s in result.steps]
+    # 恢复不是验证器观测；既有 steps / TP / FP / TN / FN 定义保持不变。
+    checks = [(s, result.final_truth[s.decision.version_id]) for s in result.steps
+              if s.observation in ("pass", "fail")]
+    observed = state.observations
+    independent = no_direct_fail = deferred = 0
+    for step in result.steps:
+        v = step.decision.version_id
+        if step.observation == "recover":
+            independent += 1
+            no_direct_fail += observed.get(v) != "fail"
+        else:
+            observed[v] = step.observation
+            deferred += step.observation == "fail" and step.recovery is None
+    decisions = [s.decision for s in result.steps]
+    if result.stop_decision is not None:
+        decisions.append(result.stop_decision)
     events = [e for s in result.steps if s.recovery is not None for e in s.recovery.events]
     o = result.objective
     return {
@@ -73,6 +89,12 @@ def _episode_row(result, state, config):
         "completion_rate": result.completion_rate,
         "correct_output_rate": result.correct_output_rate,
         "steps": len(checks),
+        "action_steps": len(result.steps),
+        "independent_recoveries": independent,
+        "recoveries_without_direct_fail": no_direct_fail,
+        "deferred_failures": deferred,
+        "joint_search_states": sum(getattr(d, "search_states", 0) for d in decisions),
+        "joint_recovery_replays": sum(getattr(d, "recovery_replays", 0) for d in decisions),
         "first_selected": checks[0][0].decision.version_id if checks else "",
         "target_checks": sum(result.final_state.graph.versions[s.decision.version_id].node_id
                              in targets for s, _ in checks),
@@ -152,7 +174,7 @@ def run_episode_group(task):
             "scenario_id": scenario_id, "topology": topology,
             "episode": episode, "policy": name,
             "environment_seed": environment_seed, "planner_seed": planner_seed,
-            "graph_seed": graph_seed, "rollouts": 0 if name in EXACT_POLICIES else rollouts,
+            "graph_seed": graph_seed, "rollouts": 0 if name in (*EXACT_POLICIES, *JOINT_POLICIES) else rollouts,
             "posterior_samples": posterior_samples,
             "nodes": len(state.graph.versions),
             "edges": state.graph.graph.number_of_edges(),
@@ -198,7 +220,9 @@ def summarize_benchmark(rows):
             "initial_correct_count": n_correct,
             **{key: fmean(r[key] for r in group) for key in (
                 "total_cost", "error_loss", "blocked_loss", "success", "completion_rate",
-                "correct_output_rate", "verification_cost", "recovery_cost", "seconds", "steps")},
+                "correct_output_rate", "verification_cost", "recovery_cost", "seconds", "steps",
+                "action_steps", "independent_recoveries", "recoveries_without_direct_fail",
+                "deferred_failures", "joint_search_states", "joint_recovery_replays")},
             "correction_rate": sum(r["corrected"] for r in group) / n_wrong if n_wrong else None,
             "degradation_rate": sum(r["degraded"] for r in group) / n_correct if n_correct else None,
             "target_check_fraction": sum(r["target_checks"] for r in group) / checks if checks else None,
