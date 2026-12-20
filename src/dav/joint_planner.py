@@ -105,7 +105,7 @@ class JointPlanner:
             records.append((mass, child, outcome))
         return records
 
-    def _terminal_recovery(self, state, v, templates):
+    def _terminal_recovery(self, state, v, templates, stop):
         # k=1 时，任何恢复后的验证都无法再改变输出，只会增加非负成本。
         # Verify 不改变图、恢复预算、已观察操作结果，因此同一 verify-only
         # 子树内的恢复分支结构和操作概率相同。只重新条件化错误分布。
@@ -118,10 +118,17 @@ class JointPlanner:
         weighted = []
         for mass, child, outcome in records:
             self._visit()
-            belief = self._belief(child.graph, state.observations)
-            # 旧版本证据保留在图内，新版本不继承标签。
+            # Rollback restores the complete graph and old evidence. With
+            # k=1 remaining, there is no later recovery that could exploit
+            # the newly observed operation results. Its terminal loss equals
+            # STOP exactly; only spent budget differs.
+            if outcome.transaction_status == "rolled_back":
+                loss = stop
+            else:
+                belief = self._belief(child.graph, state.observations)
+                loss = self._loss(child, belief)
             cost = self.config.lambda_r * outcome.recovery_spent
-            weighted.append((mass, cost + self._loss(child, belief)))
+            weighted.append((mass, cost + loss))
         return self._mean(weighted)
 
     def _solve(self, state, h, k, templates=None):
@@ -136,7 +143,7 @@ class JointPlanner:
         estimates = []
         for v in recovery_candidates(state, failed_only=self.failed_only):
             if k == 1:
-                value = self._terminal_recovery(state, v, templates)
+                value = self._terminal_recovery(state, v, templates, stop)
             else:
                 weighted = []
                 for mass, child, outcome in self._branches(state, v):

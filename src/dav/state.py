@@ -16,6 +16,7 @@ from .budget_manager import BudgetManager
 from .error_model import RiskEstimate, infer_error_risks
 from .graph import DependencyGraph
 from .models import NodeStatus
+from .recovery_engine import RECOVERY_SEMANTICS
 
 
 UNUSABLE = {NodeStatus.INVALID, NodeStatus.STALE, NodeStatus.BLOCKED,
@@ -48,7 +49,11 @@ class DAVState:
     """
 
     def __init__(self, graph: DependencyGraph, budgets: BudgetManager, *,
-                 observations: Mapping[str, str] | None = None) -> None:
+                 observations: Mapping[str, str] | None = None,
+                 recovery_semantics: str = "destructive") -> None:
+        if recovery_semantics not in RECOVERY_SEMANTICS:
+            raise ValueError("Unknown recovery semantics")
+        self.recovery_semantics = recovery_semantics
         self.graph = graph
         self.budgets = budgets
         self._observations: dict[str, str] = {}

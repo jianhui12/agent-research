@@ -41,3 +41,10 @@
 ## Quick start
 
 Python package and runnable experiment entry points will be added incrementally. See [DAV research overview](docs/dav/research_overview.md).
+
+### DAV v0.8: transactional recovery (opt-in)
+
+See [transaction-aware joint recovery](docs/dav/transactional_recovery.md).
+Pass `--recovery-semantics destructive transactional` to `dav.benchmark`
+for matched environment comparisons. Existing runs default to destructive
+semantics; use a new output/checkpoint when changing source or semantics.

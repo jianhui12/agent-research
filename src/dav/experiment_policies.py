@@ -147,7 +147,8 @@ class OptimisticRecoveryEstimator(MonteCarloCostEstimator):
         # operational failures. Do not condition on incompatible old draws.
         from .state import DAVState
         optimistic = DAVState(branch.graph, branch.budgets,
-                              observations=branch.observations)
+                              observations=branch.observations,
+                              recovery_semantics=branch.recovery_semantics)
         return super().estimate_many(optimistic, candidate_version_ids)
 
 

@@ -82,6 +82,7 @@ def execute_joint_action(state, action, truth, noise):
     validate_recovery(state, v)
     outcome = RecoveryEngine(
         state.graph, state.budgets,
+        recovery_semantics=state.recovery_semantics,
         success_uniform=lambda a, old: state.recovery_uniform(a, old, noise.recovery_uniform),
     ).recover(v, repair=lambda old: None, recompute=lambda node, parents: None)
     state.record_recovery(outcome)

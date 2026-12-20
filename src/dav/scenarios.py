@@ -10,6 +10,7 @@ from .graph import DependencyGraph
 from .objective import ObjectiveConfig, TaskTarget
 from .pilot import TOPOLOGIES
 from .state import DAVState
+from .recovery_engine import RECOVERY_SEMANTICS
 
 
 FIXED_TOPOLOGIES = {
@@ -48,6 +49,7 @@ class ScenarioConfig:
     random_nodes: int = 12
     random_fan_in: int = 3
     random_targets: int = 3
+    recovery_semantics: str = "destructive"
 
     def __post_init__(self):
         for name in ("intrinsic_error", "propagation", "sensitivity", "specificity",
@@ -65,6 +67,8 @@ class ScenarioConfig:
                 raise ValueError(f"{name} must be finite and nonnegative")
         if min(self.verify_cost_low, self.verify_cost_high, self.target_verify_multiplier) <= 0:
             raise ValueError("Verification costs and target multiplier must be positive")
+        if self.recovery_semantics not in RECOVERY_SEMANTICS:
+            raise ValueError("Unknown recovery semantics")
         if self.recovery_mode not in ("acquire", "derived"):
             raise ValueError("recovery_mode must be acquire or derived")
         if any(type(v) is not int for v in
@@ -150,4 +154,5 @@ def make_scenario(topology: str, config: ScenarioConfig, *, graph_seed: int = 0)
         tuple(TaskTarget(f"D{i}", config.error_loss, config.blocked_loss) for i in targets),
         lambda_v=config.lambda_v, lambda_r=config.lambda_r,
     )
-    return DAVState(graph, BudgetManager(config.verification_budget, config.recovery_budget)), objective
+    return DAVState(graph, BudgetManager(config.verification_budget, config.recovery_budget),
+                    recovery_semantics=config.recovery_semantics), objective

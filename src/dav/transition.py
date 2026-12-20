@@ -55,6 +55,7 @@ def execute_verification(
     if observation == "fail":
         recovery = RecoveryEngine(
             state.graph, state.budgets,
+            recovery_semantics=state.recovery_semantics,
             success_uniform=lambda a, v: state.recovery_uniform(a, v, noise.recovery_uniform),
         ).recover(version_id, repair=lambda old: None,
                   recompute=lambda node_id, parents: None)

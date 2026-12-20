@@ -26,6 +26,7 @@ class JointContinuation:
     next_version_id: str | None
     successor_stop_cost: float
     continuation_cost: float
+    transaction_status: str = "not_transactional"
 
 
 @dataclass(frozen=True)
@@ -86,7 +87,8 @@ class EfficientJointPlanner(JointPlanner):
             mass, label, events, state.budgets.verification_remaining,
             state.budgets.recovery_remaining if recovery_remaining is None else recovery_remaining,
             immediate, "stop" if action is None else action.kind,
-            None if action is None else action.version_id, stop, value)
+            None if action is None else action.version_id, stop, value,
+            "not_transactional" if outcome is None else outcome.transaction_status)
 
     def _records(self, state, v, scope):
         if self.reuse_recovery and v in scope.templates:
@@ -96,12 +98,17 @@ class EfficientJointPlanner(JointPlanner):
             scope.templates[v] = records
         return records
 
-    def _terminal_value(self, state, v, scope, *, record_plan):
+    def _terminal_value(self, state, v, scope, stop, *, record_plan):
         weighted, plans = [], []
         for mass, child, outcome in self._records(state, v, scope):
             self._visit()
-            belief = self._belief(child.graph, state.observations)
-            loss = self._loss(child, belief)
+            # A rolled-back branch has identical terminal error/blocked loss.
+            # Do not repeat variable elimination for identical old evidence.
+            if outcome.transaction_status == "rolled_back":
+                loss = stop
+            else:
+                belief = self._belief(child.graph, state.observations)
+                loss = self._loss(child, belief)
             immediate = self.config.lambda_r*outcome.recovery_spent
             weighted.append((mass, immediate+loss))
             if record_plan:
@@ -151,7 +158,7 @@ class EfficientJointPlanner(JointPlanner):
             for v in candidates:
                 action = JointAction("recover", v)
                 if k == 1:
-                    value, plans = self._terminal_value(state, v, scope, record_plan=root)
+                    value, plans = self._terminal_value(state, v, scope, stop, record_plan=root)
                 else:
                     weighted, records = [], []
                     # 恢复后 graph/Br/M 可能变化，必须创建新 scope。

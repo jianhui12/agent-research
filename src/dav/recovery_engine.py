@@ -6,7 +6,7 @@ UNVERIFIED (not VERIFIED) versions. Callbacks must be replayable/idempotent.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from copy import deepcopy
 import math
 import random
@@ -22,6 +22,7 @@ from .models import ArtifactVersion, NodeStatus
 RepairFunction = Callable[[ArtifactVersion], Any]
 RecomputeFunction = Callable[[str, tuple[ArtifactVersion, ...]], Any]
 UNUSABLE = {NodeStatus.INVALID, NodeStatus.STALE, NodeStatus.BLOCKED, NodeStatus.REPAIRING}
+RECOVERY_SEMANTICS = ("destructive", "transactional")
 
 
 @dataclass(frozen=True)
@@ -43,6 +44,11 @@ class RecoveryOutcome:
     blocked: set[str] = field(default_factory=set)
     events: list[RecoveryEvent] = field(default_factory=list)
     recovery_spent: float = 0.0
+    # On rollback, replacements is empty: discarded candidates are not graph
+    # versions or evidence, and their provisional IDs are local to this attempt.
+    transaction_status: str = "not_transactional"
+    discarded_replacements: dict[str, str] = field(default_factory=dict)
+    discarded_blocked: set[str] = field(default_factory=set)
 
     @property
     def success(self) -> bool:
@@ -56,7 +62,11 @@ class RecoveryEngine:
         self, graph: DependencyGraph, budgets: BudgetManager,
         *, rng: random.Random | None = None,
         success_uniform: Callable[[str, str], float] | None = None,
+        recovery_semantics: str = "destructive",
     ) -> None:
+        if recovery_semantics not in RECOVERY_SEMANTICS:
+            raise ValueError("Unknown recovery semantics")
+        self.recovery_semantics = recovery_semantics
         self.graph = graph
         self.budgets = budgets
         self.rng = rng if rng is not None else random.Random()
@@ -64,6 +74,54 @@ class RecoveryEngine:
         self.success_uniform = success_uniform
 
     def recover(
+        self, source_version_id: str, repair: RepairFunction,
+        recompute: RecomputeFunction,
+    ) -> RecoveryOutcome:
+        if self.recovery_semantics == "transactional":
+            return self._recover_transaction(source_version_id, repair, recompute)
+        return self._recover_destructive(source_version_id, repair, recompute)
+
+    def _recover_transaction(self, source_version_id, repair, recompute):
+        """Stage the *same* recovery macro on a private graph, not a live DAG.
+
+        Commit only when every intended operation completed. Otherwise discard
+        the staged graph. The actual budget ledger and observable operation
+        results are never rolled back. Values/callbacks must be deepcopy-safe
+        and free of irreversible external side effects.
+        """
+        staged = deepcopy(self.graph)
+        engine = RecoveryEngine(staged, self.budgets, rng=self.rng,
+                                success_uniform=self.success_uniform)
+        engine._sequence = self._sequence
+        outcome = engine._recover_destructive(source_version_id, repair, recompute)
+        # The legacy engine tracks blocked descendants separately; a failed
+        # source can have no descendants. Check successful source AND all scope.
+        if (outcome.success
+                and set(outcome.replacements) == outcome.affected | {source_version_id}
+                and all(event.outcome == "succeeded" for event in outcome.events)):
+            # Keep the public graph object identity; replace its owned contents
+            # only after the candidate DAG has passed the lineage check.
+            staged.validate_graph()
+            self.graph.__dict__.update(staged.__dict__)
+            self._sequence = engine._sequence
+            outcome.transaction_status = "committed"
+            return outcome
+        outcome.transaction_status = "rolled_back"
+        outcome.discarded_replacements = dict(outcome.replacements)
+        outcome.discarded_blocked = {
+            v for v in outcome.affected | {source_version_id}
+            if staged.versions[v].status == NodeStatus.BLOCKED
+        }
+        outcome.replacements.clear()
+        outcome.blocked.clear()
+        outcome.repaired_version_id = None
+        # No event may claim a committed version that does not exist. Keep
+        # operational success/failure labels and costs, plus provisional IDs
+        # in discarded_replacements for the offline audit.
+        outcome.events = [replace(event, new_version_id=None) for event in outcome.events]
+        return outcome
+
+    def _recover_destructive(
         self, source_version_id: str, repair: RepairFunction,
         recompute: RecomputeFunction,
     ) -> RecoveryOutcome:

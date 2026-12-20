@@ -28,6 +28,7 @@ class ContinuationBranch:
     second_action: str | None
     stop_cost: float
     planned_cost: float
+    transaction_status: str = "not_transactional"
 
 
 @dataclass(frozen=True)
@@ -128,7 +129,9 @@ class ExactTwoStepEstimator(ExactCostEstimator):
                     recovery_remaining=budget.recovery_remaining,
                     second_action=best.version_id,
                     stop_cost=immediate + child.baseline.expected_total,
-                    planned_cost=immediate + best.expected_total))
+                    planned_cost=immediate + best.expected_total,
+                    transaction_status=("not_transactional" if recovery is None
+                                        else recovery.transaction_status)))
 
             mass_sum = math.fsum(b[0] for b in branches)
             if not math.isclose(mass_sum, 1., abs_tol=1e-10, rel_tol=1e-10):

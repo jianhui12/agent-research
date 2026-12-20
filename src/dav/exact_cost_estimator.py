@@ -81,6 +81,7 @@ def _recovery_paths(failed_state, version_id, limit):
         branch = failed_state.fork()
         noise = _RecoveryPrefix(failed_state, prefix)
         outcome = RecoveryEngine(branch.graph, branch.budgets,
+                                 recovery_semantics=branch.recovery_semantics,
                                  success_uniform=noise).recover(
             version_id, repair=lambda old: None,
             recompute=lambda node, parents: None)

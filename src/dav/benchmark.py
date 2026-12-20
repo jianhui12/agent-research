@@ -17,6 +17,7 @@ from .experiment_policies import (AVAILABLE_POLICIES, BENCHMARK_POLICIES,
                                   EXACT_POLICIES, JOINT_POLICIES, make_benchmark_policy)
 from .scenarios import PROFILES, SCENARIO_TOPOLOGIES, ScenarioConfig, make_scenario
 from .simulator import SyntheticSimulator
+from .recovery_engine import RECOVERY_SEMANTICS
 
 
 def _trace(result, row):
@@ -40,11 +41,14 @@ def _trace(result, row):
                 "blocked": sorted(recovery.blocked),
                 "events": [asdict(e) for e in recovery.events],
                 "spent": recovery.recovery_spent,
+                "transaction_status": recovery.transaction_status,
+                "discarded_replacements": recovery.discarded_replacements,
+                "discarded_blocked": sorted(recovery.discarded_blocked),
             },
         })
     return {
         **{k: row[k] for k in ("scenario_id", "topology", "episode", "policy",
-                                "environment_seed", "planner_seed", "graph_seed")},
+                                "environment_seed", "planner_seed", "graph_seed", "recovery_semantics")},
         "initial_truth": result.initial_truth,
         "final_truth": result.final_truth,
         "steps": steps,
@@ -78,7 +82,9 @@ def _episode_row(result, state, config):
     decisions = [s.decision for s in result.steps]
     if result.stop_decision is not None:
         decisions.append(result.stop_decision)
-    events = [e for s in result.steps if s.recovery is not None for e in s.recovery.events]
+    recoveries = [s.recovery for s in result.steps if s.recovery is not None]
+    rollbacks = [o for o in recoveries if o.transaction_status == "rolled_back"]
+    events = [e for o in recoveries for e in o.events]
     o = result.objective
     return {
         "total_cost": o.total, "error_loss": o.error_loss, "blocked_loss": o.blocked_loss,
@@ -108,6 +114,10 @@ def _episode_row(result, state, config):
         "false_positive": sum(not e and s.observation == "fail" for s, e in checks),
         "true_negative": sum(not e and s.observation == "pass" for s, e in checks),
         "false_negative": sum(e and s.observation == "pass" for s, e in checks),
+        "transaction_commits": sum(o.transaction_status == "committed" for o in recoveries),
+        "transaction_rollbacks": len(rollbacks),
+        "discarded_candidate_versions": sum(len(o.discarded_replacements) for o in rollbacks),
+        "rollback_recovery_cost": sum(o.recovery_spent for o in rollbacks),
         "recovery_failed_events": sum(e.outcome == "failed" for e in events),
         "recovery_budget_exhausted_events": sum(e.outcome == "budget_exhausted" for e in events),
         "recovery_blocked_input_events": sum(e.outcome == "blocked_input" for e in events),
@@ -222,6 +232,7 @@ def summarize_benchmark(rows):
         checks = sum(r["steps"] for r in group)
         summary.append({
             "scenario_id": scenario, "topology": topology, "policy": policy,
+            "recovery_semantics": group[0].get("recovery_semantics", "destructive"),
             "episodes": len(group), "initial_wrong_count": n_wrong,
             "initial_correct_count": n_correct,
             **{key: fmean(r[key] for r in group) for key in (
@@ -231,6 +242,9 @@ def summarize_benchmark(rows):
                 "deferred_failures", "joint_search_states", "joint_recovery_replays",
                 "joint_memo_hits", "joint_memo_entries", "joint_bound_evaluations",
                 "joint_bound_skips", "joint_pi_cells", "joint_pruned_verifications")},
+            **{key: fmean(r.get(key, 0) for r in group) for key in (
+                "transaction_commits", "transaction_rollbacks",
+                "discarded_candidate_versions", "rollback_recovery_cost")},
             "correction_rate": sum(r["corrected"] for r in group) / n_wrong if n_wrong else None,
             "degradation_rate": sum(r["degraded"] for r in group) / n_correct if n_correct else None,
             "target_check_fraction": sum(r["target_checks"] for r in group) / checks if checks else None,
@@ -270,6 +284,8 @@ def main():
     parser.add_argument("--verification-budgets", nargs="+", type=float)
     parser.add_argument("--recovery-budgets", nargs="+", type=float)
     parser.add_argument("--set", action="append", default=[], metavar="KEY=VALUE")
+    parser.add_argument("--recovery-semantics", nargs="+", choices=RECOVERY_SEMANTICS,
+                        help="恢复机制实验轴；默认 destructive，可同时指定两种机制")
     parser.add_argument("--trace", action="store_true", help="Write offline JSONL episode traces")
     parser.add_argument("--output", type=Path, default=Path("results/benchmark.csv"))
     parser.add_argument("--workers", type=int, default=1, help="并行进程数（默认 1）")
@@ -279,16 +295,22 @@ def main():
     args = parser.parse_args()
     try:
         overrides = _overrides(args.set)
+        if args.recovery_semantics is not None and "recovery_semantics" in overrides:
+            raise ValueError("Use --recovery-semantics OR --set recovery_semantics, not both")
         scenarios = {}
         for name in args.profiles:
             base = replace(PROFILES[name], **overrides)
-            for v, r in itertools.product(
+            for v, r, semantics in itertools.product(
                 args.verification_budgets or [base.verification_budget],
-                args.recovery_budgets or [base.recovery_budget]):
+                args.recovery_budgets or [base.recovery_budget],
+                args.recovery_semantics or [base.recovery_semantics]):
                 key = f"{name}_v{v:g}_r{r:g}"
+                if semantics != "destructive":
+                    key += "_txn"
                 if key in scenarios:
                     raise ValueError(f"Duplicate scenario: {key}")
-                scenarios[key] = replace(base, verification_budget=v, recovery_budget=r)
+                scenarios[key] = replace(base, verification_budget=v, recovery_budget=r,
+                                         recovery_semantics=semantics)
     except (ValueError, TypeError) as exc:
         parser.error(str(exc))
     from .benchmark_runtime import run_managed
