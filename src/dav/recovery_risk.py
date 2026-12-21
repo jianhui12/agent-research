@@ -39,6 +39,22 @@ def estimate_recovery_risk(state: DAVState, version_id: str, config: ObjectiveCo
     Every rollback is an identity coupling of the old target vector. All
     successful paths use the same DAG in the synthetic transactional engine.
     """
+    template = _operation_template(state, version_id, max_recovery_replays)
+    return _conditional_risk(state, template, config, max_factor_variables)
+
+
+@dataclass(frozen=True)
+class _OperationTemplate:
+    version_id: str
+    candidate: DAVState | None
+    p_commit: float
+    p_rollback: float
+    spent: float
+    replays: int
+
+
+def _operation_template(state, version_id, max_recovery_replays):
+    """Reusable only within one decision's verification-only subtree."""
     if state.recovery_semantics != "transactional":
         raise ValueError("Expected transactional recovery")
     if type(max_recovery_replays) is not int or max_recovery_replays < 1:
@@ -63,6 +79,17 @@ def estimate_recovery_risk(state: DAVState, version_id: str, config: ObjectiveCo
         raise ArithmeticError("Invalid recovery probability mass")
     pc, pr = pc / total, pr / total
     spent = math.fsum(costs) / total
+    return _OperationTemplate(version_id, candidate, pc, pr, spent, count)
+
+
+def _conditional_risk(state, template, config, max_factor_variables):
+    """Recondition the success graph on this branch's verification evidence."""
+    pc, pr, spent = template.p_commit, template.p_rollback, template.spent
+    candidate = template.candidate
+    if candidate is not None and candidate.observations != state.observations:
+        # Read-only view for inference. Never execute actions from this view.
+        candidate = DAVState(candidate.graph, candidate.budgets, observations=state.observations,
+                             recovery_semantics="transactional")
     success = joint_loss_distribution(state, candidate if candidate is not None else state,
                                       config, max_factor_variables=max_factor_variables)
     masses = {}
@@ -71,5 +98,5 @@ def estimate_recovery_risk(state: DAVState, version_id: str, config: ObjectiveCo
             if weight:
                 masses[key] = masses.get(key, 0.) + weight * pair.probability
     dist = JointLossDistribution(tuple(LossPair(a, b, p) for (a, b), p in sorted(masses.items())))
-    return RecoveryRisk(version_id, dist, pc, spent,
-                        dist.expected_new + config.lambda_r * spent, count)
+    return RecoveryRisk(template.version_id, dist, pc, spent,
+                        dist.expected_new + config.lambda_r * spent, template.replays)

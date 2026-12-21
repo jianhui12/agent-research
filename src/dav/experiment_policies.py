@@ -22,7 +22,16 @@ BENCHMARK_POLICIES = (*LEGACY_POLICIES, *EXTRA_POLICIES)
 HORIZON_POLICIES = ("exact_h1", "exact_h2", "terminal_exact_h1", "terminal_exact_h2")
 EXACT_POLICIES = ("amcr_exact", "terminal_amcr_exact", *HORIZON_POLICIES)
 # 新策略均显式选择，不改变默认 benchmark 和旧 exact 注册组。
-JOINT_POLICIES = ("joint_r1", "joint_v1r1", "joint_v2r1",
+RISK_POLICIES = {
+    "risk_joint_eta01": ("eta", .1),
+    "risk_joint_eta025": ("eta", .25),
+    "risk_joint_eta05": ("eta", .5),
+    "risk_joint_eta10": ("eta", 1.),
+    "risk_joint_eps025": ("epsilon", .25),
+    "risk_joint_eps05": ("epsilon", .5),
+    "risk_joint_adaptive": ("adaptive", .1),
+}
+JOINT_POLICIES = (*RISK_POLICIES, "joint_r1", "joint_v1r1", "joint_v2r1",
                   "joint_fail_v2r1", "joint_v2r1_uncached", "joint_v2r2",
                   "joint_v2r1_memo", "joint_v2r1_bound", "joint_v2r1_efficient")
 AVAILABLE_POLICIES = (*BENCHMARK_POLICIES, *EXACT_POLICIES, *JOINT_POLICIES)
@@ -159,6 +168,10 @@ def make_benchmark_policy(name, config, *, seed, rollouts, posterior_samples):
         return EfficientJointPlanner(config, verification_depth=2, recovery_depth=1,
                                      memoize=name != "joint_v2r1_bound",
                                      bound_pruning=name != "joint_v2r1_memo")
+    if name in RISK_POLICIES:
+        from .risk_joint_planner import RiskJointPlanner
+        method, parameter = RISK_POLICIES[name]
+        return RiskJointPlanner(config, method=method, parameter=parameter)
     if name in JOINT_POLICIES:
         from .joint_planner import JointPlanner
         return JointPlanner(

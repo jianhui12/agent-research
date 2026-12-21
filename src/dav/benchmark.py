@@ -7,6 +7,7 @@ from __future__ import annotations
 import argparse
 from dataclasses import asdict, replace
 import itertools
+import math
 import json
 from pathlib import Path
 import random
@@ -14,13 +15,29 @@ from statistics import fmean
 from time import perf_counter
 
 from .experiment_policies import (AVAILABLE_POLICIES, BENCHMARK_POLICIES,
-                                  EXACT_POLICIES, JOINT_POLICIES, make_benchmark_policy)
+                                  EXACT_POLICIES, JOINT_POLICIES, RISK_POLICIES,
+                                  make_benchmark_policy)
 from .scenarios import PROFILES, SCENARIO_TOPOLOGIES, ScenarioConfig, make_scenario
 from .simulator import SyntheticSimulator
 from .recovery_engine import RECOVERY_SEMANTICS
 
 
-def _trace(result, row):
+def _commit_delta(outcome, result, config):
+    """Offline target loss change at this commit, before subsequent actions.
+
+    Transactional benchmark worlds start fully available and stay so. Version
+    truth is immutable; the final truth map retains every historic version.
+    """
+    if outcome.transaction_status != "committed":
+        return None
+    weights = {t.logical_node_id: t.error_loss for t in config.targets}
+    truth = result.final_truth
+    versions = result.final_state.graph.versions
+    return math.fsum(weights.get(versions[old].node_id, 0.) * (truth[new] - truth[old])
+                     for old, new in outcome.replacements.items())
+
+
+def _trace(result, row, config):
     """Offline only: truth is never passed to make_policy or decide."""
     steps = []
     for s in result.steps:
@@ -41,6 +58,7 @@ def _trace(result, row):
                 "blocked": sorted(recovery.blocked),
                 "events": [asdict(e) for e in recovery.events],
                 "spent": recovery.recovery_spent,
+                "commit_loss_delta": _commit_delta(recovery, result, config),
                 "transaction_status": recovery.transaction_status,
                 "discarded_replacements": recovery.discarded_replacements,
                 "discarded_blocked": sorted(recovery.discarded_blocked),
@@ -85,6 +103,8 @@ def _episode_row(result, state, config):
     recoveries = [s.recovery for s in result.steps if s.recovery is not None]
     rollbacks = [o for o in recoveries if o.transaction_status == "rolled_back"]
     events = [e for o in recoveries for e in o.events]
+    deltas = [_commit_delta(o, result, config) for o in recoveries
+              if o.transaction_status == "committed"]
     o = result.objective
     return {
         "total_cost": o.total, "error_loss": o.error_loss, "blocked_loss": o.blocked_loss,
@@ -114,7 +134,12 @@ def _episode_row(result, state, config):
         "false_positive": sum(not e and s.observation == "fail" for s, e in checks),
         "true_negative": sum(not e and s.observation == "pass" for s, e in checks),
         "false_negative": sum(e and s.observation == "pass" for s, e in checks),
-        "transaction_commits": sum(o.transaction_status == "committed" for o in recoveries),
+        "transaction_commits": len(deltas),
+        "harmful_commits": sum(d > 0 for d in deltas),
+        "beneficial_commits": sum(d < 0 for d in deltas),
+        "realized_degradation": math.fsum(max(d, 0.) for d in deltas),
+        "realized_improvement": math.fsum(max(-d, 0.) for d in deltas),
+        "risk_stops": sum(d.reason == "risk_stop" for d in decisions),
         "transaction_rollbacks": len(rollbacks),
         "discarded_candidate_versions": sum(len(o.discarded_replacements) for o in rollbacks),
         "rollback_recovery_cost": sum(o.recovery_spent for o in rollbacks),
@@ -146,6 +171,9 @@ def iter_episode_tasks(*, scenarios, topologies=("chain", "diamond", "fanout"),
             or any(p not in AVAILABLE_POLICIES for p in policies)
             or any(not isinstance(c, ScenarioConfig) for c in scenarios.values())):
         raise ValueError("Invalid benchmark scenarios, topologies or policies")
+    if set(policies).intersection(RISK_POLICIES) and any(
+            c.recovery_semantics != "transactional" for c in scenarios.values()):
+        raise ValueError("Risk policies require --recovery-semantics transactional")
     rng = random.Random(seed)
     graph_rng = random.Random(seed ^ 0x444156)
     seeds = [(rng.getrandbits(64), rng.getrandbits(64), graph_rng.getrandbits(64))
@@ -200,7 +228,7 @@ def run_episode_group(task):
         }
         rows.append(row)
         if trace:
-            item = _trace(result, row)
+            item = _trace(result, row, config)
             item["initial_edges"] = sorted(state.graph.graph.edges())
             traces.append(item)
     return rows, traces
@@ -230,6 +258,9 @@ def summarize_benchmark(rows):
         n_wrong = sum(not r["initial_success"] for r in group)
         n_correct = len(group) - n_wrong
         checks = sum(r["steps"] for r in group)
+        commits = sum(r.get("transaction_commits", 0) for r in group)
+        harmful = sum(r.get("harmful_commits", 0) for r in group)
+        costs = sorted((r["total_cost"] for r in group), reverse=True)
         summary.append({
             "scenario_id": scenario, "topology": topology, "policy": policy,
             "recovery_semantics": group[0].get("recovery_semantics", "destructive"),
@@ -245,10 +276,15 @@ def summarize_benchmark(rows):
             **{key: fmean(r.get(key, 0) for r in group) for key in (
                 "transaction_commits", "transaction_rollbacks",
                 "discarded_candidate_versions", "rollback_recovery_cost")},
+            **{key: fmean(r.get(key, 0) for r in group) for key in (
+                "harmful_commits", "beneficial_commits", "realized_degradation",
+                "realized_improvement", "risk_stops")},
+            "harmful_commit_rate": harmful / commits if commits else None,
+            "worst_5pct_mean_cost": fmean(costs[:math.ceil(len(costs)/20)]),
             "correction_rate": sum(r["corrected"] for r in group) / n_wrong if n_wrong else None,
             "degradation_rate": sum(r["degraded"] for r in group) / n_correct if n_correct else None,
             "target_check_fraction": sum(r["target_checks"] for r in group) / checks if checks else None,
-            "active_stop_rate": fmean(r["stop_reason"] == "no_positive_gain" for r in group),
+            "active_stop_rate": fmean(r["stop_reason"] in ("no_positive_gain", "risk_stop") for r in group),
             **{key: sum(r[key] for r in group) for key in (
                 "true_positive", "false_positive", "true_negative", "false_negative",
                 "recovery_failed_events", "recovery_budget_exhausted_events",
