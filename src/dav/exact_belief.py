@@ -94,11 +94,14 @@ class ExactBelief:
             self._evidence[v] = _likelihood(graph, v, label)
 
     def _eliminate(self, query):
-        if query is not None and query not in self.graph.versions:
-            raise KeyError(query)
-        relevant = set(self.observations)
-        if query is not None:
-            relevant.add(query)
+        return self._eliminate_except(set() if query is None else {query})
+
+    def _eliminate_except(self, keep):
+        for version in keep:
+            if version not in self.graph.versions:
+                raise KeyError(version)
+        _guard(keep, self.limit)
+        relevant = set(self.observations) | keep
         pending = list(relevant)
         while pending:
             for parent in self.graph.graph.predecessors(pending.pop()):
@@ -111,7 +114,7 @@ class ExactBelief:
                 self._cpts[v] = _cpt(self.graph, v, self.limit)
             factors.append(self._cpts[v])
         factors.extend(self._evidence.values())
-        remaining = relevant - {query}
+        remaining = relevant - keep
         while remaining:
             def key(v):
                 return (len({u for f in factors if v in f.scope for u in f.scope}), v)
@@ -149,3 +152,13 @@ class ExactBelief:
 
     def marginals(self, version_ids: Iterable[str]):
         return {v: self.marginal(v) for v in dict.fromkeys(version_ids)}
+
+    def joint_probabilities(self, version_ids: Iterable[str]):
+        """Return (sorted unique axes, posterior tensor), index 1 means error.
+
+        Repeated IDs represent the same random variable. An empty query
+        checks that evidence is possible and returns a scalar unit mass.
+        """
+        factor, _ = self._eliminate_except(set(version_ids))
+        norm = np.logaddexp.reduce(factor.values.ravel())
+        return factor.scope, np.exp(factor.values - norm)
