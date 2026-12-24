@@ -43,3 +43,12 @@ def test_unauthorized_verify_change_is_detected():
              stop_decision={}, targets=[dict(completed=True,correct=True)], stop_reason="stop")
     with pytest.raises(ValueError):
         audit["inspect_trace"](t,Counter(success=1),"R")
+
+
+def test_delete_whole_cluster_and_count_reversals():
+    x = np.array([[-4.,0.,6.],[4.,2.,0.]])
+    s = np.array([[1,0,-1],[0,1,0]])
+    a = audit["paired_diagnostics"](x,s)
+    assert (a["cheaper"],a["tied"],a["costlier"]) == (1,2,3)
+    assert (a["gained"],a["lost"]) == (2,1)
+    assert (a["leave_one_min"],a["leave_one_max"]) == (.5,2.)

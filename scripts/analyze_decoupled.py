@@ -136,6 +136,18 @@ def intervals(values, lengths):
     return np.percentile(weights @ values / len(values), [2.5,97.5], axis=0)
 
 
+def paired_diagnostics(delta, success):
+    """输入的每列对应一个环境种子。删一簇时同步删除两个拓扑。"""
+    per_cluster = delta.mean(axis=0)
+    deleted = ((per_cluster.sum()-per_cluster)/(len(per_cluster)-1)
+               if len(per_cluster)>1 else None)
+    return dict(cheaper=int((delta<0).sum()), tied=int((delta==0).sum()),
+                costlier=int((delta>0).sum()), gained=int((success>0).sum()),
+                lost=int((success<0).sum()), min_delta=delta.min(), max_delta=delta.max(),
+                leave_one_min=None if deleted is None else deleted.min(),
+                leave_one_max=None if deleted is None else deleted.max())
+
+
 def summarize(runs):
     rows = [r for r in runs.values()]
     lengths = [len(r)//(2*len(POLICIES)) for r in rows]
@@ -167,6 +179,10 @@ def summarize(runs):
             a = dict(topology=group,contrast=name)
             for j, col in enumerate(("J","success_pp","harm_per100")):
                 a[col],a[col+"_low"],a[col+"_high"] = mean[j], low[j], high[j]
+            if len(CONTRAST[name]) == 2:
+                def paired(field):
+                    return sum(w*series(p,field,tops) for p,w in CONTRAST[name].items())
+                a.update(paired_diagnostics(paired("total_cost"), paired("success")))
             differences.append(a)
     return summaries, differences
 

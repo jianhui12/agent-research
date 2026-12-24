@@ -56,3 +56,10 @@ bash scripts/run_decoupled.sh 58 100 40
 - `*_policies.csv` 中 J 为均值，success 为成功任务数，harm_pct 是有害提交占全部提交的百分比。path_diff、stop_diff、cost_diff、success_diff 统计各策略与 Z 不一致的任务数。verify_changes、recovery_changes、deferrals、early_recoveries 分别计数相对当前最低成本首动作的验证换点、恢复换点、恢复改验证、验证改恢复。
 - 对风险规划器，planned 表示实际执行的验证次数，followed 表示获取观测后下一步与原计划相同的次数，包含后续停止。J 组缺少条件计划，不报告该比值。
 - `*_contrasts.csv` 的差值方向见上表。success_pp 是成功率差（百分点），harm_per100 是每百任务的有害提交次数差，分母与 harm_pct 不同。J 为两策略的平均成本差，交互项按上述四项相加减。区间不作为多轮筛选后的显著性证明。
+
+## 解释策略差异时的检查
+
+1. 区分停止动作与原因标签。J 在原始动作排序表为空时记录 `no_feasible_candidate`，Z 在可枚举的计划列表为空时使用该标签。若只出现 stop_diff，先核对同一组的实际动作与最终状态，不将标签差异计作风险主动停止。
+2. 两两比较中，cheaper、tied、costlier 是成本降低、相同、增加的任务数，gained、lost 是成功状态发生翻转的任务数。四项交互不定义这五项计数。min_delta 和 max_delta 是单个任务的极端成本差。
+3. leave_one_min 和 leave_one_max 给出每次移除一个完整环境种子簇后，剩余任务平均成本差的范围。汇总两个拓扑时同时删除同种子的两个任务。此处按剩余任务数重新计算均值，不固定各运行权重。这是对极端样本影响的诊断，不是置信区间。主要结果保留所有任务。
+4. 解释 RD−R 时须同时看 VRD−VR。前者冻结验证换点，后者允许验证换点。二者的差异可能来自滚动策略访问不同状态，不能把其中一组的结论外推到全部验证策略。
