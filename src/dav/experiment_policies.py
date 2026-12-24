@@ -42,6 +42,7 @@ RISK_POLICIES = {
     "risk_joint_eps025": ("epsilon", .25),
     "risk_joint_eps05": ("epsilon", .5),
     "risk_joint_adaptive": ("adaptive", .1),
+    "target_priority": ("adaptive", 0.),
     "risk_joint_zero": ("adaptive", 0.),
     **{name: ("adaptive", .1) for name in DECOUPLED_SCOPES},
     **{name: ("adaptive", .1) for name in TIMING_POLICIES},
@@ -183,6 +184,9 @@ def make_benchmark_policy(name, config, *, seed, rollouts, posterior_samples):
         return EfficientJointPlanner(config, verification_depth=2, recovery_depth=1,
                                      memoize=name != "joint_v2r1_bound",
                                      bound_pruning=name != "joint_v2r1_memo")
+    if name == "target_priority":
+        from .target_priority import TargetPriority
+        return TargetPriority(config)
     if name in TIMING_POLICIES:
         from .recovery_timing import TimingPlanner
         scope, rule = TIMING_POLICIES[name]
