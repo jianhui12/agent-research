@@ -44,6 +44,18 @@ class RiskDecision:
     recovery_replays: int
     verification_depth: int = 1
     recovery_depth: int = 1
+    scope: str = "full"
+
+
+# For each minimum-Q action kind, list the permitted kinds after reranking.
+# Missing keys freeze the entire original plan, including its continuation.
+_SCOPES = {
+    "verify_only": {"verify": ("verify",)},
+    "recover_only": {"recover": ("recover",)},
+    "within_kind": {"verify": ("verify",), "recover": ("recover",)},
+    "defer": {"recover": ("recover", "verify")},
+    "within_defer": {"verify": ("verify",), "recover": ("recover", "verify")},
+}
 
 
 def _key(value):
@@ -67,11 +79,19 @@ def _frontier(plans):
             best = _key(plan.expected_degradation)
 
 
-def _choose_plan(plans, stop, method, parameter):
+def _choose_plan(plans, stop, method, parameter, *, scope="full"):
     # STOP has D=0, so any plan no cheaper than STOP is dominated.
     tol = 1e-12 * max(1., abs(stop.expected_total))
     candidates = [stop, *(p for p in plans if p.expected_total < stop.expected_total - tol)]
     best = min(candidates, key=_order)
+    if scope != "full":
+        if method != "adaptive" or scope not in _SCOPES:
+            raise ValueError("Unknown scope or non-adaptive scoped policy")
+        # Restrict BEFORE dominance filtering. A forbidden action may dominate
+        # the safest eligible action. Never reset the cost cap to a local Q*.
+        allowed = _SCOPES[scope].get(best.kind)
+        candidates = ([p for p in candidates if p.kind in allowed]
+                      if allowed else [best])
     frontier = tuple(_frontier(candidates))
     limit = None
     if method == "eta":
@@ -94,10 +114,12 @@ def _choose_plan(plans, stop, method, parameter):
 class RiskJointPlanner(JointPlanner):
     """One verification and one recovery per plan, with a shared root constraint."""
 
-    def __init__(self, config, *, method, parameter, max_factor_variables=18,
+    def __init__(self, config, *, method, parameter, scope="full", max_factor_variables=18,
                  max_recovery_replays=4096, max_search_states=50000, max_total_replays=100000):
         if method not in ("eta", "epsilon", "adaptive"):
             raise ValueError("Expected eta, epsilon or adaptive")
+        if scope != "full" and (scope not in _SCOPES or method != "adaptive"):
+            raise ValueError("Scope must be full or a supported adaptive scope")
         if (type(parameter) not in (int, float) or not math.isfinite(parameter)
                 or parameter < 0 or (method == "adaptive" and parameter >= 1)):
             raise ValueError("Expected nonnegative finite parameter; adaptive rho must be < 1")
@@ -106,6 +128,7 @@ class RiskJointPlanner(JointPlanner):
                          max_recovery_replays=max_recovery_replays,
                          max_search_states=max_search_states, max_total_replays=max_total_replays)
         self.method, self.parameter = method, parameter
+        self.scope = scope
 
     def _recoveries(self, state, templates):
         for template in templates:
@@ -153,7 +176,8 @@ class RiskJointPlanner(JointPlanner):
         if templates:
             for v in feasible_candidates(state):
                 plans.extend(self._verify_plans(state, v, belief, templates))
-        selected, best, cap, frontier = _choose_plan(plans, stop, self.method, self.parameter)
+        selected, best, cap, frontier = _choose_plan(
+            plans, stop, self.method, self.parameter, scope=self.scope)
         reason = selected.kind
         if selected.kind == "stop":
             reason = "no_positive_gain" if plans else "no_feasible_candidate"
@@ -162,4 +186,4 @@ class RiskJointPlanner(JointPlanner):
         return RiskDecision(selected.version_id, reason, selected.kind, stop.expected_total,
                             selected.expected_total, selected.expected_degradation,
                             self.method, self.parameter, cap, best, selected, frontier,
-                            self.states, self.replays)
+                            self.states, self.replays, scope=self.scope)

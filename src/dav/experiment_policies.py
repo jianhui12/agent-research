@@ -22,6 +22,13 @@ BENCHMARK_POLICIES = (*LEGACY_POLICIES, *EXTRA_POLICIES)
 HORIZON_POLICIES = ("exact_h1", "exact_h2", "terminal_exact_h1", "terminal_exact_h2")
 EXACT_POLICIES = ("amcr_exact", "terminal_amcr_exact", *HORIZON_POLICIES)
 # 新策略均显式选择，不改变默认 benchmark 和旧 exact 注册组。
+DECOUPLED_SCOPES = {
+    "risk_joint_verify_only": "verify_only",
+    "risk_joint_recover_only": "recover_only",
+    "risk_joint_within": "within_kind",
+    "risk_joint_defer": "defer",
+    "risk_joint_within_defer": "within_defer",
+}
 RISK_POLICIES = {
     "risk_joint_eta01": ("eta", .1),
     "risk_joint_eta025": ("eta", .25),
@@ -30,6 +37,8 @@ RISK_POLICIES = {
     "risk_joint_eps025": ("epsilon", .25),
     "risk_joint_eps05": ("epsilon", .5),
     "risk_joint_adaptive": ("adaptive", .1),
+    "risk_joint_zero": ("adaptive", 0.),
+    **{name: ("adaptive", .1) for name in DECOUPLED_SCOPES},
 }
 JOINT_POLICIES = (*RISK_POLICIES, "joint_r1", "joint_v1r1", "joint_v2r1",
                   "joint_fail_v2r1", "joint_v2r1_uncached", "joint_v2r2",
@@ -171,7 +180,8 @@ def make_benchmark_policy(name, config, *, seed, rollouts, posterior_samples):
     if name in RISK_POLICIES:
         from .risk_joint_planner import RiskJointPlanner
         method, parameter = RISK_POLICIES[name]
-        return RiskJointPlanner(config, method=method, parameter=parameter)
+        return RiskJointPlanner(config, method=method, parameter=parameter,
+                                scope=DECOUPLED_SCOPES.get(name, "full"))
     if name in JOINT_POLICIES:
         from .joint_planner import JointPlanner
         return JointPlanner(

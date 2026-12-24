@@ -117,7 +117,7 @@ def test_closed_loop_metrics_are_offline_and_keep_original_objective():
     rows, traces = run_benchmark(scenarios={"txn": scenario()}, topologies=["diamond"],
                                  policies=["joint_v1r1", *RISK_POLICIES],
                                  episodes=2, seed=55, trace=True)
-    assert len(rows) == len(traces) == 16
+    assert len(rows) == len(traces) == 2 * (1 + len(RISK_POLICIES))
     assert sum(r["transaction_commits"] for r in rows) > 0
     for r, t in zip(rows, traces):
         assert r["verification_cost"] <= 3 and r["recovery_cost"] <= 4
