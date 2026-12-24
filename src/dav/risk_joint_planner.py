@@ -176,6 +176,10 @@ class RiskJointPlanner(JointPlanner):
         if templates:
             for v in feasible_candidates(state):
                 plans.extend(self._verify_plans(state, v, belief, templates))
+        return self._decide_from_plans(state, plans, stop)
+
+    def _decide_from_plans(self, state, plans, stop):
+        """保留完整候选集供恢复时机比较，原有策略的排序与日志不变。"""
         selected, best, cap, frontier = _choose_plan(
             plans, stop, self.method, self.parameter, scope=self.scope)
         reason = selected.kind

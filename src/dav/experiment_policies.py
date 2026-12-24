@@ -29,6 +29,11 @@ DECOUPLED_SCOPES = {
     "risk_joint_defer": "defer",
     "risk_joint_within_defer": "within_defer",
 }
+TIMING_POLICIES = {
+    f"timing_{prefix}_{rule}": (scope, rule)
+    for prefix, scope in (("rd", "defer"), ("f", "full"))
+    for rule in ("value", "reserve", "both")
+}
 RISK_POLICIES = {
     "risk_joint_eta01": ("eta", .1),
     "risk_joint_eta025": ("eta", .25),
@@ -39,6 +44,7 @@ RISK_POLICIES = {
     "risk_joint_adaptive": ("adaptive", .1),
     "risk_joint_zero": ("adaptive", 0.),
     **{name: ("adaptive", .1) for name in DECOUPLED_SCOPES},
+    **{name: ("adaptive", .1) for name in TIMING_POLICIES},
 }
 JOINT_POLICIES = (*RISK_POLICIES, "joint_r1", "joint_v1r1", "joint_v2r1",
                   "joint_fail_v2r1", "joint_v2r1_uncached", "joint_v2r2",
@@ -177,6 +183,10 @@ def make_benchmark_policy(name, config, *, seed, rollouts, posterior_samples):
         return EfficientJointPlanner(config, verification_depth=2, recovery_depth=1,
                                      memoize=name != "joint_v2r1_bound",
                                      bound_pruning=name != "joint_v2r1_memo")
+    if name in TIMING_POLICIES:
+        from .recovery_timing import TimingPlanner
+        scope, rule = TIMING_POLICIES[name]
+        return TimingPlanner(config, scope=scope, rule=rule)
     if name in RISK_POLICIES:
         from .risk_joint_planner import RiskJointPlanner
         method, parameter = RISK_POLICIES[name]
