@@ -43,6 +43,7 @@ RISK_POLICIES = {
     "risk_joint_eps05": ("epsilon", .5),
     "risk_joint_adaptive": ("adaptive", .1),
     "target_priority": ("adaptive", 0.),
+    "verification_density": ("adaptive", 0.),
     "risk_joint_zero": ("adaptive", 0.),
     **{name: ("adaptive", .1) for name in DECOUPLED_SCOPES},
     **{name: ("adaptive", .1) for name in TIMING_POLICIES},
@@ -187,6 +188,9 @@ def make_benchmark_policy(name, config, *, seed, rollouts, posterior_samples):
     if name == "target_priority":
         from .target_priority import TargetPriority
         return TargetPriority(config)
+    if name == "verification_density":
+        from .verification_density import VerificationDensity
+        return VerificationDensity(config)
     if name in TIMING_POLICIES:
         from .recovery_timing import TimingPlanner
         scope, rule = TIMING_POLICIES[name]
