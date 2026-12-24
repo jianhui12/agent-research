@@ -47,3 +47,12 @@ bash scripts/run_decoupled.sh 58 100 40
 ```
 
 结果前缀为 `results/decoupled_v093_<每拓扑轮数>_seed<种子>`，包含清单、逐任务 CSV、汇总表、轨迹、错误记录和 SQLite 检查点。核对清单、源码摘要及失败组数后再分析。运行日志和原始结果保留在实验机。
+
+## 结果复核
+
+三批实验全部完成后，在相同环境下运行 `python scripts/analyze_decoupled.py`。程序读取原始输出，只更新 `results/audit_v093/` 下的小型统计表。默认对每个运行分层，按环境种子簇重复抽样 10,000 次，随机种子固定为 93057。每次保留同一簇的所有策略与两个拓扑，取 2.5% 和 97.5% 分位数。未作多重比较校正。
+
+- `dev` 只含开发集，`57` 和 `58` 分别为单轮验证，`validation` 合并两轮验证，不含开发样本。`cases56.csv` 保留指定的 8 个开发任务在各策略下的实际路径。
+- `*_policies.csv` 中 J 为均值，success 为成功任务数，harm_pct 是有害提交占全部提交的百分比。path_diff、stop_diff、cost_diff、success_diff 统计各策略与 Z 不一致的任务数。verify_changes、recovery_changes、deferrals、early_recoveries 分别计数相对当前最低成本首动作的验证换点、恢复换点、恢复改验证、验证改恢复。
+- 对风险规划器，planned 表示实际执行的验证次数，followed 表示获取观测后下一步与原计划相同的次数，包含后续停止。J 组缺少条件计划，不报告该比值。
+- `*_contrasts.csv` 的差值方向见上表。success_pp 是成功率差（百分点），harm_per100 是每百任务的有害提交次数差，分母与 harm_pct 不同。J 为两策略的平均成本差，交互项按上述四项相加减。区间不作为多轮筛选后的显著性证明。
