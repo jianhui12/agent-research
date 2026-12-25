@@ -128,6 +128,8 @@ def actions(m,mode):
         return m.d,direct
     joined=copy(m)
     joined.w=np.column_stack((m.w,w))
+    # The transform obtains its column count from d, including both blocks.
+    joined.d=np.r_[m.d,w.sum(0)]
     t=spectrum(joined)
     prev1=prev2=None
     for k in reversed(range(len(a))):
