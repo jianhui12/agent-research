@@ -25,7 +25,7 @@ def joint(s,obs,keep):
 
 class Law:
     """Rows are configurations of observable graph variables, never true labels."""
-    def __init__(self,s,c,vs,sources):
+    def __init__(self,s,c,vs,sources,*,template=_operation_template,keep_success=False):
         self.c=c
         active={v for _,v in _partition(s,c)[0]}|set(vs)
         self.axes,mass=joint(s,s.observations,active)
@@ -34,9 +34,11 @@ class Law:
         self.old=np.broadcast_to(loss_grid(s,c,self.axes),mass.shape).reshape(-1)
         self.sources=[None]+sources
         self.g=np.zeros((mass.size,len(self.sources)))
+        if keep_success:
+            self.delta=np.zeros_like(self.g)
         self.replays=0
         for i,u in enumerate(sources,1):
-            t=_operation_template(s,u,4096)
+            t=template(s,u,4096)
             self.replays+=t.replays
             self.g[:,i]=-c.lambda_r*t.spent
             if t.candidate is None:
@@ -51,8 +53,11 @@ class Law:
             if not np.allclose(q.sum(axis=remove),mass,atol=1e-10,rtol=1e-9):
                 raise ArithmeticError("counterfactual changed old marginal")
             future=(q*loss_grid(after,c,axes)).sum(axis=remove).reshape(-1)
-            self.g[:,i]+=t.p_commit*(self.old-np.divide(future,self.mass,
-                out=np.zeros_like(future),where=self.mass>0))
+            delta=self.old-np.divide(future,self.mass,
+                out=np.zeros_like(future),where=self.mass>0)
+            self.g[:,i]+=t.p_commit*delta
+            if keep_success:
+                self.delta[:,i]=delta
         self.test={}
         for v in vs:
             a=s.graph.versions[v]
@@ -138,6 +143,8 @@ def two(m):
 
 class Rolling:
     """One policy per simulated episode. Rebuild after every recovery."""
+    law_class=Law
+
     def __init__(self,c,limit,search):
         self.c,self.limit,self.search=c,limit,search
         self.used=0
@@ -162,7 +169,7 @@ class Rolling:
             if self.limit-self.used<1+len(sources):
                 raise ArithmeticError("insufficient opening budget")
             with count_eliminations(self.charge):
-                self.law=Law(s,self.c,vs,sources)
+                self.law=self.law_class(s,self.c,vs,sources)
         m=Menu(s,self.law,vs)
         gain,kind,v=self.search(m)
         if gain+1e-8<m.v1[0]:
