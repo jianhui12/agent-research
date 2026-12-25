@@ -79,8 +79,16 @@ class BoundaryPlanner(PathPlanner):
         q, u, v = _pair_cost(menu, _pairs(state, self.config.targets, ops))
         if q >= d.expected_total - 1e-12 * max(1., abs(stop.expected_total)):
             return d
+        q, u, v, info = self._sequence(state, ops, menu, (q, u, v), None)
         first = replace(menu[u], expected_total=q)
-        return self._output(d, first, dict(tail=[u, v], original_q=d.expected_total))
+        detail = dict(tail=[u, v], original_q=d.expected_total)
+        if info is not None:
+            detail["order"] = info
+        return self._output(d, first, detail)
+
+    def _sequence(self, state, ops, menu, pair, context):
+        """Optional refinement only where a two-terminal plan already won."""
+        return (*pair, None)
 
     def _output(self, d, first, evidence):
         # expected_degradation describes only the first planned transaction.
@@ -116,6 +124,8 @@ class BoundaryPlanner(PathPlanner):
         # For the incumbent, reuse its already evaluated continuation by label.
         old = {y: (u, gc + gb) for _, y, u, gc, gb in e["verify_labels"]}
 
+        orders = []
+
         def evaluate(w):
             rows, risks, actions, exposure = [], [], [], []
             for prob, label, menu in self.menus[w]:
@@ -139,7 +149,10 @@ class BoundaryPlanner(PathPlanner):
                 pair, a, b = _pair_cost(menu, pairs)
                 second = None
                 if pair < q - tol:
-                    q, u, second = pair, a, b
+                    q, u, second, info = self._sequence(
+                        state, ops, menu, (pair, a, b), (w, label))
+                    if info is not None:
+                        orders.append((w, label, info))
                 rows.append((prob, q))
                 risks.append((prob, menu[u].expected_degradation))
                 actions.append((label, u, second))
@@ -181,4 +194,6 @@ class BoundaryPlanner(PathPlanner):
                       wr=wr, wv=wv, unit=unit, slack=slack, veto=veto,
                       changed=(result.action_kind, result.version_id)
                               != (first.kind, first.version_id))
+        if orders:
+            detail["orders"] = orders
         return self._output(result, first, detail)
