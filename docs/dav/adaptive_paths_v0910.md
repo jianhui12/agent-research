@@ -38,3 +38,15 @@ python -m pytest -q
 python scripts/score_paths.py results/source_v098_grid.jsonl results/paths_v0910_grid.jsonl
 python -m dav.benchmark --profiles derived --topologies fanout random_dag --policies risk_joint_zero dynamic_pair guarded_dynamic path_commit path_blind path_adaptive --verification-budgets 5 --recovery-budgets 10 --recovery-semantics transactional --episodes 120 --seed 61 --workers 40 --trace --output results/paths_v0910_dev61.csv
 ```
+
+## 补充机制检验，何时单凭回滚后验证就能翻转首步
+
+这是开发实验完成后构造的解析例，未纳入正式样本。与前面的双输出例相比，令 B 的错误率为 0.04，A 每次成功提交后的新版本错误率为 0.06。其余参数相同。A 回滚时若不验证直接修 B，条件成本为 16.5。若保留验证再按需修 B，条件成本为 16 + 0.25 + 0.04 × 0.5 = 16.27。由于回滚概率为 0.5，这个选择使根节点的恢复估值降低 0.115。
+
+提交后检查新版 A。若通过，直接修 B。若失败，再尝试修 A。失败分支再次修 A 后仍错的概率为 0.5 + 0.5 × 0.06，B 的剩余期望损失为 0.8。提交后的条件成本为
+
+    C = 0.25 + 0.94 × 0.5 + 0.06 × (10.6 + 0.25 + 0.8) = 1.419
+
+先查 B 的成本固定为 9.12。只允许回滚后直接重选时，先修 A 的成本为 9.2095，首步选验证。允许回滚后验证时，先修 A 的成本为 9.0945，首步改为恢复 A。完整 V1R2 的四个首动成本为先修 A 9.0945、先查 B 9.12、先修 B 9.35、先查 A 9.43。这里额外验证价值 0.115 超过原有的 0.0895 首步差距。若把 A 的残余错误率改为 0.10，先修 A 的估值从 9.4525 降到 9.3375，两者均低于先查 B 的 9.52，最优动作不变。
+
+一般而言，当其他条件固定，只有回滚后额外验证的概率加权净值严格超过原本先修相对先查的劣势（含平局）时，才会把首步由查改为修。此例证明翻转可以发生，不代表其在真实任务中的频率或平均收益。

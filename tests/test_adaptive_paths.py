@@ -16,13 +16,13 @@ from dav.objective import ObjectiveConfig, TaskTarget
 from dav.joint_planner import JointPlanner
 
 
-def two_outputs():
+def two_outputs(b_error=.2, a_residual=0.):
     graph = DependencyGraph()
-    for v, p, cost, prob in [("A", .8, 1, .5), ("B", .2, 2, 1.)]:
+    for v, p, cost, prob in [("A", .8, 1, .5), ("B", b_error, 2, 1.)]:
         graph.add_logical_node(v)
         graph.add_version(v, intrinsic_error_prob=p, verifier_sensitivity=1.,
                           verifier_specificity=1., verify_cost=1, repair_cost=cost,
-                          repair_success_prob=prob, repair_residual_error_prob=0.)
+                          repair_success_prob=prob, repair_residual_error_prob=a_residual if v=="A" else 0.)
     state = DAVState(graph, BudgetManager(1, 3), recovery_semantics="transactional")
     return state, ObjectiveConfig(tuple(TaskTarget(v, 20, 30) for v in ("A", "B")),
                                   lambda_v=.25, lambda_r=.25)
@@ -89,3 +89,25 @@ def test_rollback_cache_is_local_and_conditioned():
     assert p.decide(s).paths["q_recover"] == pytest.approx(8.6)
     with pytest.raises(ValueError):
         PathPlanner(c,mode="invalid")
+
+
+@pytest.mark.parametrize("residual,blind_first,verify,blind,adaptive", [
+    (.06, "verify", 9.12, 9.2095, 9.0945),
+    (.10, "recover", 9.52, 9.4525, 9.3375)])
+def test_value_of_preserving_a_check_after_rollback(residual, blind_first, verify, blind, adaptive):
+    # Post-study mechanism examples. Only change the available rollback actions.
+    s,c = two_outputs(.04, residual)
+    b = PathPlanner(c,mode="blind").decide(s)
+    a = PathPlanner(c,mode="adaptive").decide(s)
+    ref = JointPlanner(c, verification_depth=1, recovery_depth=2).decide(s)
+    exact = {(e.action.kind,e.action.version_id):e.expected_total for e in ref.ranking}
+    assert b.action_kind == blind_first
+    assert a.action_kind == "recover" and a.version_id=="A@v1"
+    assert a.paths["q_verify"] == b.paths["q_verify"] == pytest.approx(verify)
+    assert b.paths["q_recover"] == pytest.approx(blind)
+    assert a.paths["q_recover"] == pytest.approx(adaptive)
+    assert a.paths["rollback_check_gain"] == pytest.approx(.115)
+    assert a.paths["commit_plan"]["by_label"] == (("pass","B@v1"), ("fail","A@v2"))
+    assert exact["verify","B@v1"] == pytest.approx(verify)
+    assert exact["recover","A@v1"] == pytest.approx(adaptive)
+    assert ref.expected_total == pytest.approx(adaptive)
