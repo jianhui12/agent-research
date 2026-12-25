@@ -74,7 +74,7 @@ def brute(s, c):
     return results
 
 
-@pytest.mark.parametrize("replay,old_fail,pc,rho",product((False,True),(False,True),(.8,.97),(.55,.9)))
+@pytest.mark.parametrize("replay,old_fail,pc,rho",list(product((False,True),(False,True),(.8,.97),(.55,.9))))
 def test_paths_vs_affine(replay,old_fail,pc,rho):
     before,_,c=base((replay,old_fail,"none",pc,rho))
     s=DAVState(before.graph, BudgetManager(1,4), observations=before.observations,
@@ -120,3 +120,38 @@ def test_waiting_strictly_beats_both_birth_and_finish():
     assert support(hull,.34,.25).stage==2
     assert [-.625+.5*7.32+.34*t.saved-.25*t.reach for t in pts] == pytest.approx(
         [2.9125,2.9525,2.9100])
+
+
+@pytest.mark.parametrize("alpha", [0., .95, 1.])
+def test_identical_marginals_different_optimal_decisions(alpha):
+    from dav.graph import DependencyGraph
+    from dav.objective import ObjectiveConfig, TaskTarget
+    g=DependencyGraph()
+    for node in ("H","X"):
+        g.add_logical_node(node)
+    g.add_version("H",intrinsic_error_prob=.2,verify_cost=2,repair_cost=2)
+    eps=.2*(1-alpha)
+    g.add_version("X",intrinsic_error_prob=eps,verifier_sensitivity=.9,
+                  verifier_specificity=.9,verify_cost=1,recompute_cost=1,
+                  recompute_success_prob=1.,metadata={"repair_mode":"replay"})
+    link=("H@v1","X@v1")
+    g.record_execution("initial","compute",[link[0]],[link[1]],
+                       edge_metadata={link:{"propagation_prob":alpha/(1-eps)}})
+    g.validate_graph()
+    s=DAVState(g,BudgetManager(1,1),recovery_semantics="transactional")
+    c=ObjectiveConfig((TaskTarget("X",20,30),),lambda_r=.25,lambda_v=.25)
+    after=next(t for _,t,o,_ in recover_successors(s,"X@v1")
+               if o.transaction_status=="committed")
+    posterior=ExactBelief(after.graph,after.observations)
+    assert posterior.marginal("X@v1")==pytest.approx(.2)
+    assert posterior.marginal("X@v2")==pytest.approx(.2)
+    _,joint=posterior.joint_probabilities(("X@v1","X@v2"))
+    assert joint[1,1]==pytest.approx(.04+.16*alpha**2)
+    plans=plan(s,c)["plans"]
+    gross=2.56*(1-alpha**2)
+    assert plans["full"]["gain"]==pytest.approx(max(0.,gross-.50))
+    assert plans["free"]["gain"]==pytest.approx(max(0.,gross-.315))
+    assert plans["free"]["choice"][0]==("before" if alpha==0 else "stop")
+    if alpha==.95:
+        assert plans["decorrelated"]["choice"][0]=="probe"
+        assert plans["decorrelated"]["gain"]==pytest.approx(-.2504)
