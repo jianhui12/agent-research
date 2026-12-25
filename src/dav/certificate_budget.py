@@ -87,6 +87,9 @@ class BudgetPlanner(ScreenedPlanner):
     def _template(self, state, u):
         return _operation_template(state, u, self.max_recovery_replays)
 
+    def _root_risk(self, state, template):
+        return _conditional_risk(state,template,self.config,self.max_factor_variables)
+
     def _run(self, state):
         a = self.last
         usable, _ = _partition(state, self.config)
@@ -110,7 +113,7 @@ class BudgetPlanner(ScreenedPlanner):
             t = self._template(state, u)
             self._charge_replays(t.replays)
             self._visit()
-            r = _conditional_risk(state, t, self.config, self.max_factor_variables)
+            r = self._root_risk(state,t)
             templates[u], risks[u] = t, r
             plans.append(RiskPlan("recover", u, r.expected_total,
                                   r.distribution.expected_degradation))

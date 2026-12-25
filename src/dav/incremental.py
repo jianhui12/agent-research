@@ -52,6 +52,12 @@ class Incremental(StructuralReuse, Interruptible):
     def _menu(self, probe):
         return PricedMenu(probe,self)
 
+    def _indexed(self, probe):
+        return IndexedMenu(probe,self)
+
+    def _extend(self, chosen):
+        return 0
+
     def _finish_search(self, chosen, gap, share, room, state):
         return self.calls >= share and chosen.kind != "stop"
 
@@ -59,7 +65,7 @@ class Incremental(StructuralReuse, Interruptible):
         if self.variant=="reuse":
             return super()._search(state,belief,templates,plans,stop,direct,eps,current,risks,targets)
         a = self.last
-        menus = [IndexedMenu(p,self) for p in self.probes]
+        menus = [self._indexed(p) for p in self.probes]
         left = self.remaining
         share = max(1,int(max(0,left-direct)//(1+state.budgets.verification_remaining)))
         a.update(share=share,cells=[],reserve=direct)
@@ -76,6 +82,8 @@ class Incremental(StructuralReuse, Interruptible):
             gap = max(0.,cap-gain)
             if cap < gain-eps:
                 break
+            if self.remaining<=direct:
+                left += self._extend(chosen)
             if self.remaining<=direct:
                 a["blocked"] = True
                 break
