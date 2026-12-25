@@ -84,6 +84,11 @@ class RecheckPlanner(RiskJointPlanner):
                     best_q, check = q, v
         return pc, checks, check, pc * (loss - blind), pc * (blind - best_q)
 
+    evidence_class = RecheckEvidence
+
+    def _evaluate(self, state, direct, plans):
+        return self._option(state, direct.version_id), {}
+
     def _decide_from_plans(self, state, plans, stop):
         d = super()._decide_from_plans(state, plans, stop)
         if d.action_kind != "verify" or not last_check(state, d.version_id):
@@ -91,15 +96,16 @@ class RecheckPlanner(RiskJointPlanner):
         direct = min((p for p in plans if p.kind == "recover"), key=_order, default=None)
         if direct is None:
             return d
-        pc, checks, check, blind, info = self._option(state, direct.version_id)
+        option, extra = self._evaluate(state, direct, plans)
+        pc, checks, check, blind, info = option
         q = direct.expected_total - blind - info
         tol = 1e-12 * max(1., abs(stop.expected_total))
         switch = (bool(checks) and q < stop.expected_total - tol
                   if self.rule == "reserve" else q < d.expected_total - tol)
-        evidence = RecheckEvidence(
+        evidence = self.evidence_class(
             self.rule, direct.version_id, direct.expected_total,
             min(stop.expected_total, direct.expected_total) - d.expected_total,
-            pc, checks, check, blind, info, q, switch)
+            pc, checks, check, blind, info, q, switch, **extra)
         if switch:
             # D refers to the first transaction only. The continuation is
             # priced here, never queued: a fresh decision follows execution.
