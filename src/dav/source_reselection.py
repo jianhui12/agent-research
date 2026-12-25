@@ -48,11 +48,15 @@ class SourcePlanner(RecheckPlanner):
     def _pool(self, state, child, direct, plans, checks, belief):
         return shortlist(state, child, direct, plans, self.rule), {}
 
+    def _transaction_details(self, state, op):
+        return {}
+
     def _evaluate(self, state, direct, plans):
         op = _operation_template(state, direct.version_id, self.max_recovery_replays)
         self._charge_replays(op.replays)
         child, pc = op.candidate, op.p_commit
-        empty = (pc, (), None, 0., 0.), dict(sources=(), blind_source=None, by_label=())
+        txn = self._transaction_details(state, op)
+        empty = (pc, (), None, 0., 0.), dict(sources=(), blind_source=None, by_label=(), **txn)
         if child is None or not pc:
             return empty
         targets = {child.current_version_id(t.logical_node_id) for t in self.config.targets}
@@ -92,4 +96,4 @@ class SourcePlanner(RecheckPlanner):
         if set(cache) != set(sources):
             raise AssertionError("replay trees differ from the screened sources")
         return ((pc, checks, check, pc*(loss-blind), pc*(blind-best)),
-                dict(sources=sources, blind_source=source, by_label=labels, **details))
+                dict(sources=sources, blind_source=source, by_label=labels, **details, **txn))
