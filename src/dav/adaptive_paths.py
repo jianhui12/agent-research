@@ -162,4 +162,9 @@ class PathPlanner(DynamicPlanner):
                     expected_degradation=selected.expected_degradation,
                     cost_limit=None, recovery_depth=2, search_states=self.states,
                     recovery_replays=self.replays)
-        return PathDecision(**vars(d), paths=detail)
+        result = PathDecision(**vars(d), paths=detail)
+        return self._refine(state, result, ops, commit, rollbacks, book)
+
+    def _refine(self, state, result, ops, commit, rollbacks, book):
+        """Optionally revisit verification roots using this decision's menus."""
+        return result

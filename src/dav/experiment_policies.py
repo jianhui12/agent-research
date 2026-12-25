@@ -49,6 +49,7 @@ RISK_POLICIES = {
     "parent_pair": ("adaptive", 0.),
     **{"guarded_" + k: ("adaptive", 0.) for k in ("pair", "dynamic", "parent")},
     **{"path_" + k: ("adaptive", 0.) for k in ("commit", "blind", "adaptive")},
+    **{"boundary_" + k: ("adaptive", 0.) for k in ("tail", "single", "fixed", "near", "safe")},
     "dynamic_pair": ("adaptive", 0.),
     "risk_joint_zero": ("adaptive", 0.),
     **{name: ("adaptive", .1) for name in DECOUPLED_SCOPES},
@@ -207,6 +208,9 @@ def make_benchmark_policy(name, config, *, seed, rollouts, posterior_samples):
     if name in ("path_commit", "path_blind", "path_adaptive"):
         from .adaptive_paths import PathPlanner
         return PathPlanner(config, mode=name.removeprefix("path_"))
+    if name.startswith("boundary_") and name in RISK_POLICIES:
+        from .boundary_search import BoundaryPlanner
+        return BoundaryPlanner(config, rule=name.removeprefix("boundary_"))
     if name == "dynamic_pair":
         from .dynamic_sources import DynamicPlanner
         return DynamicPlanner(config)

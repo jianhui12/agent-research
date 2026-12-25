@@ -137,6 +137,9 @@ class RiskJointPlanner(JointPlanner):
             yield RiskPlan("recover", risk.version_id, risk.expected_total,
                            risk.distribution.expected_degradation)
 
+    def _label_menu(self, v, prob, label, options):
+        """Optional local record before single-recovery dominance pruning."""
+
     def _verify_plans(self, state, v, belief, templates):
         # Do not allocate epsilon independently on PASS and FAIL. Compare
         # all nondominated contingent pairs under one root-level constraint.
@@ -145,7 +148,9 @@ class RiskJointPlanner(JointPlanner):
             self._visit()
             loss = self._loss(child, self._belief(child.graph, child.observations))
             stop = RiskPlan("stop", None, loss, 0.)
-            options = _frontier([stop, *self._recoveries(child, templates)])
+            menu = [stop, *self._recoveries(child, templates)]
+            self._label_menu(v, prob, label, menu)
+            options = _frontier(menu)
             branches.append([(prob, label, plan) for plan in options])
         cost = self.config.lambda_v * state.graph.versions[v].verify_cost
         for combo in product(*branches):
