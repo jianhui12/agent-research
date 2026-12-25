@@ -5,6 +5,8 @@ only ancestors of queried variables and observed versions are needed.
 """
 from __future__ import annotations
 
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 import math
 from typing import Iterable
@@ -13,6 +15,19 @@ import numpy as np
 
 from .error_model import _prob
 from .joint_sampler import PosteriorSamplingError
+
+
+_on_elimination = ContextVar("dav_on_elimination", default=None)
+
+
+@contextmanager
+def count_eliminations(charge):
+    """Account only uncached inference calls in the current decision context."""
+    token = _on_elimination.set(charge)
+    try:
+        yield
+    finally:
+        _on_elimination.reset(token)
 
 
 class ExactLimitExceeded(RuntimeError):
@@ -97,6 +112,9 @@ class ExactBelief:
         return self._eliminate_except(set() if query is None else {query})
 
     def _eliminate_except(self, keep):
+        charge = _on_elimination.get()
+        if charge is not None:
+            charge()
         for version in keep:
             if version not in self.graph.versions:
                 raise KeyError(version)
