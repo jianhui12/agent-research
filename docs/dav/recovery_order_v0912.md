@@ -59,3 +59,9 @@ python -m dav.benchmark "${common[@]}" --episodes 2 --seed 1070 --workers 2 --ou
 python scripts/score_order.py results/source_v098_grid.jsonl results/order_v0912_grid.jsonl
 python -m dav.benchmark "${common[@]}" --episodes 120 --seed 61 --workers 40 --output results/order_v0912_dev61.csv
 ```
+
+## 留出验证已封存
+
+开发与留出作业的冻结提交均为 `3c5ca8c22ee3678aa40bf2c1d90c46b6752f9324`。种子 81 的一次性确认已完成。正式配对只包含 risk_joint_zero 与 order_safe，配置沿用开发集，每拓扑 200，400 个配对任务，800 条策略记录。分析时核对开发与留出的环境、规划、图种子均无交集，并分别报告两个集合。不得将这批留出结果用于再次选型或合并为开发集显著性证据。
+
+独立确认要求主指标差值区间上界小于零，任务失败数、有害提交数与大范围回滚支出均不超过 Z，p95 不超过 Z 的 110%。验证与重算之间的观测、同一逻辑来源再次恢复以及计划偏离均为诊断。新版候选只在双末端优于原计划时扩展顺序。应区分这类局部选择与其他状态的滚动恢复，不能将整条轨迹的成本差归因于单个模块。保留 Z 为基线。
