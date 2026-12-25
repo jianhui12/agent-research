@@ -51,6 +51,8 @@ RISK_POLICIES = {
     **{"path_" + k: ("adaptive", 0.) for k in ("commit", "blind", "adaptive")},
     **{"boundary_" + k: ("adaptive", 0.) for k in ("tail", "single", "fixed", "near", "safe")},
     **{"order_" + k: ("adaptive", 0.) for k in ("tail", "leaf", "up", "joint", "safe")},
+    **{"retry_" + k: ("adaptive", 0.)
+       for k in ("stop", "local", "total", "damage", "preserve")},
     "dynamic_pair": ("adaptive", 0.),
     "risk_joint_zero": ("adaptive", 0.),
     **{name: ("adaptive", .1) for name in DECOUPLED_SCOPES},
@@ -215,6 +217,9 @@ def make_benchmark_policy(name, config, *, seed, rollouts, posterior_samples):
     if name.startswith("order_") and name in RISK_POLICIES:
         from .recovery_order import OrderPlanner
         return OrderPlanner(config, variant=name.removeprefix("order_"))
+    if name.startswith("retry_") and name in RISK_POLICIES:
+        from .retry_preservation import RetryPlanner
+        return RetryPlanner(config, mode=name.removeprefix("retry_"))
     if name == "dynamic_pair":
         from .dynamic_sources import DynamicPlanner
         return DynamicPlanner(config)

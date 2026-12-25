@@ -64,6 +64,9 @@ class DAVState:
         # Observed operation outcomes, keyed exactly as ScenarioNoise.
         # Repeated attempts on the same old version reuse the event draw.
         self._recovery_results: dict[tuple[str, str], bool] = {}
+        # Only successful transactions create addressable versions. A source
+        # can itself be a replay, so action names cannot identify the source.
+        self._batches: dict[str, tuple[tuple[str, str], ...]] = {}
         self._origin = self.checkpoint()
 
     @property
@@ -88,6 +91,19 @@ class DAVState:
             if key in self._recovery_results and self._recovery_results[key] != success:
                 raise RuntimeError(f"Inconsistent repeated recovery event: {key}")
             self._recovery_results[key] = success
+
+        if (self.recovery_semantics == "transactional"
+                and outcome.transaction_status == "committed"):
+            source = outcome.replacements[outcome.source_version_id]
+            self._batches[source] = tuple(outcome.replacements.items())
+
+    def committed_batch(self, source):
+        """Old -> new for the transaction rooted at this new source version."""
+        return dict(self._batches.get(source, ()))
+
+    def recovery_predecessors(self):
+        """Immediate predecessor of every version from a recorded commit."""
+        return {new: old for batch in self._batches.values() for old, new in batch}
 
     def recovery_uniform(self, action, version_id, fresh_uniform):
         """Condition a hypothetical draw on an already observed event."""
