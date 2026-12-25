@@ -176,6 +176,10 @@ class RiskJointPlanner(JointPlanner):
         if templates:
             for v in feasible_candidates(state):
                 plans.extend(self._verify_plans(state, v, belief, templates))
+        return self._finish(state, plans, stop, templates, belief)
+
+    def _finish(self, state, plans, stop, templates, belief):
+        """Expose the current root's templates without retaining state across decisions."""
         return self._decide_from_plans(state, plans, stop)
 
     def _decide_from_plans(self, state, plans, stop):

@@ -48,6 +48,7 @@ RISK_POLICIES = {
     **{"reselect_" + rule: ("adaptive", 0.) for rule in ("pair", "all")},
     "parent_pair": ("adaptive", 0.),
     **{"guarded_" + k: ("adaptive", 0.) for k in ("pair", "dynamic", "parent")},
+    **{"path_" + k: ("adaptive", 0.) for k in ("commit", "blind", "adaptive")},
     "dynamic_pair": ("adaptive", 0.),
     "risk_joint_zero": ("adaptive", 0.),
     **{name: ("adaptive", .1) for name in DECOUPLED_SCOPES},
@@ -203,6 +204,9 @@ def make_benchmark_policy(name, config, *, seed, rollouts, posterior_samples):
         from .rollback_guard import GuardedDynamic, GuardedPair, GuardedParent
         return {"guarded_pair": GuardedPair, "guarded_dynamic": GuardedDynamic,
                 "guarded_parent": GuardedParent}[name](config)
+    if name in ("path_commit", "path_blind", "path_adaptive"):
+        from .adaptive_paths import PathPlanner
+        return PathPlanner(config, mode=name.removeprefix("path_"))
     if name == "dynamic_pair":
         from .dynamic_sources import DynamicPlanner
         return DynamicPlanner(config)
