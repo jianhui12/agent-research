@@ -45,6 +45,9 @@ class SourcePlanner(RecheckPlanner):
         super().__init__(config, rule="joint", **kwargs)
         self.rule = mode
 
+    def _pool(self, state, child, direct, plans, checks, belief):
+        return shortlist(state, child, direct, plans, self.rule), {}
+
     def _evaluate(self, state, direct, plans):
         op = _operation_template(state, direct.version_id, self.max_recovery_replays)
         self._charge_replays(op.replays)
@@ -52,12 +55,13 @@ class SourcePlanner(RecheckPlanner):
         empty = (pc, (), None, 0., 0.), dict(sources=(), blind_source=None, by_label=())
         if child is None or not pc:
             return empty
-        sources = shortlist(state, child, direct, plans, self.rule)
-        if not sources:
-            return empty
         targets = {child.current_version_id(t.logical_node_id) for t in self.config.targets}
         checks = tuple(sorted(v for v in feasible_candidates(child)
                               if v in targets and v not in state.graph.versions))
+        belief = self._belief(child.graph, child.observations)
+        sources, details = self._pool(state, child, direct, plans, checks, belief)
+        if not sources:
+            return empty
         cache = {}
 
         def choose(s, loss):
@@ -71,7 +75,6 @@ class SourcePlanner(RecheckPlanner):
             return best, action
 
         self._visit()
-        belief = self._belief(child.graph, child.observations)
         loss = self._loss(child, belief)
         blind, source = choose(child, loss)
         best, check, labels = blind, None, ()
@@ -86,5 +89,7 @@ class SourcePlanner(RecheckPlanner):
             q = self.config.lambda_v * child.graph.versions[v].verify_cost + self._mean(values)
             if q < best - 1e-12:
                 best, check, labels = q, v, tuple(actions)
+        if set(cache) != set(sources):
+            raise AssertionError("replay trees differ from the screened sources")
         return ((pc, checks, check, pc*(loss-blind), pc*(blind-best)),
-                dict(sources=sources, blind_source=source, by_label=labels))
+                dict(sources=sources, blind_source=source, by_label=labels, **details))
