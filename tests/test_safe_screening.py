@@ -43,11 +43,13 @@ def test_do_not_scale_commit_twice():
     assert old == pytest.approx((.25,.25))
 
 
-@pytest.mark.parametrize("replay,sen,spe", product((True,False), (0.,.1,.9,1.), (0.,.1,.9,1.)))
+@pytest.mark.parametrize("replay,sen,spe", list(product((True,False), (0.,.1,.9,1.), (0.,.1,.9,1.))))
 def test_every_menu_and_all_budgets(replay, sen, spe):
     state, c = instance(replay)
-    for a in state.graph.versions.values():
-        a.verifier_sensitivity, a.verifier_specificity = sen, spe
+    # Keep the instrument that generated the existing evidence unchanged.
+    for v, a in state.graph.versions.items():
+        if v not in state.observations:
+            a.verifier_sensitivity, a.verifier_specificity = sen, spe
     oracle = Oracle(c, state)
     intervals = {}
     for mode in VARIANTS:
