@@ -84,7 +84,6 @@ def _operation_template(state, version_id, max_recovery_replays):
 
 def _conditional_risk(state, template, config, max_factor_variables):
     """Recondition the success graph on this branch's verification evidence."""
-    pc, pr, spent = template.p_commit, template.p_rollback, template.spent
     candidate = template.candidate
     if candidate is not None and candidate.observations != state.observations:
         # Read-only view for inference. Never execute actions from this view.
@@ -92,6 +91,12 @@ def _conditional_risk(state, template, config, max_factor_variables):
                              recovery_semantics="transactional")
     success = joint_loss_distribution(state, candidate if candidate is not None else state,
                                       config, max_factor_variables=max_factor_variables)
+    return _mix_risk(template, config, success)
+
+
+def _mix_risk(template, config, success):
+    """Same transactional mixture for fresh or cached loss layouts."""
+    pc, pr, spent = template.p_commit, template.p_rollback, template.spent
     masses = {}
     for pair in success.pairs:
         for key, weight in (((pair.old, pair.new), pc), ((pair.old, pair.old), pr)):

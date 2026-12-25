@@ -84,6 +84,9 @@ class BudgetPlanner(ScreenedPlanner):
         self.index += 1
         return decision
 
+    def _template(self, state, u):
+        return _operation_template(state, u, self.max_recovery_replays)
+
     def _run(self, state):
         a = self.last
         usable, _ = _partition(state, self.config)
@@ -104,7 +107,7 @@ class BudgetPlanner(ScreenedPlanner):
         stop = RiskPlan("stop", None, self._loss(state, belief), 0.)
         templates, risks, plans = {}, {}, []
         for u in sources:
-            t = _operation_template(state, u, self.max_recovery_replays)
+            t = self._template(state, u)
             self._charge_replays(t.replays)
             self._visit()
             r = _conditional_risk(state, t, self.config, self.max_factor_variables)

@@ -42,16 +42,19 @@ class PartialMenu:
     def upper(self):
         return max(self.caps.values(), default=-inf)
 
-    def query(self, state, belief, template, root_risk, config, limit):
-        """One elimination. The selected branch includes the old loss too."""
+    def _price(self, state, belief, template, config, limit):
         if self.branch is None:
             self.branch = min(verify_successors(state, self.p.version, belief),
                               key=lambda x: x[0])
         prob, child, label = self.branch
+        return prob, label, _conditional_risk(child, template, config, limit)
+
+    def query(self, state, belief, template, root_risk, config, limit):
+        """One elimination. The selected branch includes the old loss too."""
         u = template.version_id
         if u in self.exact:
             raise ArithmeticError("repeated query")
-        risk = _conditional_risk(child, template, config, limit)
+        prob, label, risk = self._price(state, belief, template, config, limit)
         # All values are weighted, including degradation. No division by q.
         part = prob*(risk.distribution.expected_old-risk.expected_total)
         harm = prob*risk.distribution.expected_degradation
@@ -62,9 +65,12 @@ class PartialMenu:
             raise ArithmeticError("invalid complement")
         self.exact[u] = x
         self.harm[u] = (harm, max(0., other)) if label=="fail" else (max(0., other), harm)
+        self._updated(u, x, d-x)
+        return x
+
+    def _updated(self, u, x, y):
         # Branch caps shrink even when the newly solved source is a loser.
         self.caps = unresolved(self.p.rows, self.exact, self.p.fee)
-        return x
 
     def best(self, baseline):
         # For risk-neutral value the branches separate. If both prefer the
@@ -91,9 +97,12 @@ class Interruptible(BudgetPlanner):
         super().__init__(config, mode="joint", **kwargs)
         self.ordering = ordering
 
+    def _menu(self, probe):
+        return PartialMenu(probe)
+
     def _search(self, state, belief, templates, plans, stop, direct, eps, current, risks, targets):
         a = self.last
-        menus = [PartialMenu(p) for p in self.probes]
+        menus = [self._menu(p) for p in self.probes]
         initial = self.remaining
         room = max(0, initial-direct)
         share = max(1, int(room//(1+state.budgets.verification_remaining)))
