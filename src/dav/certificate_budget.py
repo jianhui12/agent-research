@@ -130,6 +130,10 @@ class BudgetPlanner(ScreenedPlanner):
             if a["bounds"] != width:
                 raise ArithmeticError("bound tariff changed")
             schedule(self.probes, "lower", self.rng)
+        return self._search(state, belief, templates, plans, stop, direct, eps, current, risks, targets)
+
+    def _search(self, state, belief, templates, plans, stop, direct, eps, current, risks, targets):
+        a = self.last
         todo = list(self.probes)
         n = len(state.graph.logical_nodes)
         # Upper bound for next root + probe tables + one batch + its direct fallback.
