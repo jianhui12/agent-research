@@ -44,6 +44,7 @@ RISK_POLICIES = {
     "risk_joint_adaptive": ("adaptive", .1),
     "target_priority": ("adaptive", 0.),
     "verification_density": ("adaptive", 0.),
+    **{"recheck_" + rule: ("adaptive", 0.) for rule in ("blind", "reserve", "joint")},
     "risk_joint_zero": ("adaptive", 0.),
     **{name: ("adaptive", .1) for name in DECOUPLED_SCOPES},
     **{name: ("adaptive", .1) for name in TIMING_POLICIES},
@@ -191,6 +192,9 @@ def make_benchmark_policy(name, config, *, seed, rollouts, posterior_samples):
     if name == "verification_density":
         from .verification_density import VerificationDensity
         return VerificationDensity(config)
+    if name in ("recheck_blind", "recheck_reserve", "recheck_joint"):
+        from .joint_recheck import RecheckPlanner
+        return RecheckPlanner(config, rule=name.removeprefix("recheck_"))
     if name in TIMING_POLICIES:
         from .recovery_timing import TimingPlanner
         scope, rule = TIMING_POLICIES[name]
