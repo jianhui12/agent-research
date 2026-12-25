@@ -46,6 +46,7 @@ RISK_POLICIES = {
     "verification_density": ("adaptive", 0.),
     **{"recheck_" + rule: ("adaptive", 0.) for rule in ("blind", "reserve", "joint")},
     **{"reselect_" + rule: ("adaptive", 0.) for rule in ("pair", "all")},
+    "parent_pair": ("adaptive", 0.),
     "dynamic_pair": ("adaptive", 0.),
     "risk_joint_zero": ("adaptive", 0.),
     **{name: ("adaptive", .1) for name in DECOUPLED_SCOPES},
@@ -194,6 +195,9 @@ def make_benchmark_policy(name, config, *, seed, rollouts, posterior_samples):
     if name == "verification_density":
         from .verification_density import VerificationDensity
         return VerificationDensity(config)
+    if name == "parent_pair":
+        from .parent_sources import ParentPlanner
+        return ParentPlanner(config)
     if name == "dynamic_pair":
         from .dynamic_sources import DynamicPlanner
         return DynamicPlanner(config)
