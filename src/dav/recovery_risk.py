@@ -51,6 +51,7 @@ class _OperationTemplate:
     p_rollback: float
     spent: float
     replays: int
+    rollback_balances: tuple[tuple[float, float], ...] = ()
 
 
 def _operation_template(state, version_id, max_recovery_replays):
@@ -60,6 +61,7 @@ def _operation_template(state, version_id, max_recovery_replays):
     if type(max_recovery_replays) is not int or max_recovery_replays < 1:
         raise ValueError("max_recovery_replays must be a positive integer")
     commits, rollbacks, costs = [], [], []
+    balances = []
     candidate = None
     for mass, child, outcome, count in recover_successors(
             state, version_id, max_recovery_replays=max_recovery_replays):
@@ -71,6 +73,7 @@ def _operation_template(state, version_id, max_recovery_replays):
             commits.append(mass)
         elif outcome.transaction_status == "rolled_back":
             rollbacks.append(mass)
+            balances.append((mass,child.budgets.recovery_remaining))
         else:
             raise ValueError("Unexpected recovery status")
     pc, pr = math.fsum(commits), math.fsum(rollbacks)
@@ -79,7 +82,8 @@ def _operation_template(state, version_id, max_recovery_replays):
         raise ArithmeticError("Invalid recovery probability mass")
     pc, pr = pc / total, pr / total
     spent = math.fsum(costs) / total
-    return _OperationTemplate(version_id, candidate, pc, pr, spent, count)
+    return _OperationTemplate(version_id, candidate, pc, pr, spent, count,
+                              tuple((p/total,r) for p,r in balances))
 
 
 def _conditional_risk(state, template, config, max_factor_variables):

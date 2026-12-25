@@ -52,6 +52,9 @@ class Incremental(StructuralReuse, Interruptible):
     def _menu(self, probe):
         return PricedMenu(probe,self)
 
+    def _finish_search(self, chosen, gap, share, room, state):
+        return self.calls >= share and chosen.kind != "stop"
+
     def _search(self, state, belief, templates, plans, stop, direct, eps, current, risks, targets):
         if self.variant=="reuse":
             return super()._search(state,belief,templates,plans,stop,direct,eps,current,risks,targets)
@@ -76,7 +79,7 @@ class Incremental(StructuralReuse, Interruptible):
             if self.remaining<=direct:
                 a["blocked"] = True
                 break
-            if self.calls>=share and chosen.kind!="stop":
+            if self._finish_search(chosen, gap, share, left-direct, state):
                 break
             # At query zero v0.9.18 uses the original lower-bound schedule.
             i = (live.top[-1] if self.calls else
@@ -99,7 +102,7 @@ class Incremental(StructuralReuse, Interruptible):
                            plan.expected_total<stop.expected_total-tol else (inf,))
             if self.calls==1:
                 first = choices[ranked.top[-1]]
-                a.update(first=first.kind,
+                a.update(first=first.kind,first_gain=stop.expected_total-first.expected_total,
                          gap1=max(0.,-live.top[0]-(stop.expected_total-first.expected_total)))
         # Preserve the original evaluated-plan frontier in the public result.
         final = self._decide_from_plans(state,plans+[p for p in choices[:-1] if p is not None],stop)

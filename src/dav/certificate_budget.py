@@ -120,6 +120,12 @@ class BudgetPlanner(ScreenedPlanner):
         current = self._decide_from_plans(state, plans, stop)
         eps = 1e-9 * max(1., stop.expected_total, *(r.expected_total for r in plans))
         versions = set(feasible_candidates(state)) if risks else set()
+        return self._prepare(state, belief, templates, plans, stop, direct, eps, current,
+                             risks, targets, versions)
+
+    def _prepare(self, state, belief, templates, plans, stop, direct, eps, current,
+                 risks, targets, versions):
+        a = self.last
         # Every probe needs one old joint and a cached or fresh marginal.
         width = len(versions)+len(versions-targets)
         if versions and self.remaining < width + direct:
