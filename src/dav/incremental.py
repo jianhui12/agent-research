@@ -102,7 +102,8 @@ class Incremental(StructuralReuse, Interruptible):
                            plan.expected_total<stop.expected_total-tol else (inf,))
             if self.calls==1:
                 first = choices[ranked.top[-1]]
-                a.update(first=first.kind,first_gain=stop.expected_total-first.expected_total,
+                self._first_priced_gain = stop.expected_total-first.expected_total
+                a.update(first=first.kind,
                          gap1=max(0.,-live.top[0]-(stop.expected_total-first.expected_total)))
         # Preserve the original evaluated-plan frontier in the public result.
         final = self._decide_from_plans(state,plans+[p for p in choices[:-1] if p is not None],stop)

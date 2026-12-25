@@ -140,7 +140,7 @@ class Terminal(Incremental):
         a["residual"] = max(a["residual"],missing)
         a["certificate"] = a["residual"]+eps
         if a["first"] is not None:
-            a["gap1"] = max(a["gap1"],self.closed_cap-a["first_gain"])
+            a["gap1"] = max(a["gap1"],self.closed_cap-self._first_priced_gain)
         if missing>eps and not opened:
             a["blocked"] = True
         return d

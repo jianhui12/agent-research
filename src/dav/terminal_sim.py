@@ -61,7 +61,7 @@ def annotate(a, result, cache, config):
             noise += t["innovation"]
             credit[kind] += t["credit"]
         parent = t
-        path += (t["plan"][0],t["plan"][1])
+        path += ((t["plan"][0],t["plan"][1]),)
     noise += a["error"]+a["blocked_loss"]-tr[-1]["q"]
     if abs(tr[0]["q"]-sum(credit.values())+noise-a["j"])>1e-7:
         raise ArithmeticError("realized decomposition")
