@@ -49,6 +49,8 @@ class Conditional(base.Branch):
             if p<=0:
                 continue
             w=p*weight
+            if hasattr(self,'_account_outcome'):
+                self._account_outcome(w,e)
             self.cash+=w*self.c.lambda_r*e.recovery_spent
             self.number+=1
             self.open+=w

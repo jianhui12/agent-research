@@ -33,7 +33,8 @@ class Law:
             # Shared inputs must be conditioned on before multiplying two
             # fresh transaction moments. Never read their realized labels.
             active.update(node.current_version_id for node in s.graph.logical_nodes.values())
-        self.axes,mass=joint(s,s.observations,active)
+        infer=getattr(self,"_joint_provider",joint)
+        self.axes,mass=infer(s,s.observations,active)
         self.width=len(self.axes)
         self.mass=mass.reshape(-1)
         self.old=np.broadcast_to(loss_grid(s,c,self.axes),mass.shape).reshape(-1)
@@ -53,7 +54,7 @@ class Law:
             if observe_success is not None:
                 new=after.current_version_id(s.graph.versions[u].node_id)
                 keep.add(new)
-            axes,q=joint(after,s.observations,keep)
+            axes,q=infer(after,s.observations,keep)
             self.width=max(self.width,len(axes))
             remove=tuple(i for i,v in enumerate(axes) if v not in active)
             if tuple(v for v in axes if v in active)!=self.axes:

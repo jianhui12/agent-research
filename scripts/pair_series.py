@@ -165,10 +165,10 @@ if __name__=="__main__":
             process(x.revision,x.prefix+str(seed),seed,num,32,False)
     if x.also_heterogeneous:
         from itertools import permutations
-        assert x.revision==36
+        assert x.revision in (36,37)
         cycle=tuple(permutations((5,15,40)))
         if x.smoke:
-            process(36,x.prefix+"_weighted",1094,2,2,True,cycle)
+            process(x.revision,x.prefix+"_weighted",1058+x.revision,2,2,True,cycle)
         else:
             for seed,num in ((61,120),(62,240)):
-                process(36,x.prefix+"_weighted"+str(seed),seed,num,32,False,cycle)
+                process(x.revision,x.prefix+"_weighted"+str(seed),seed,num,32,False,cycle)
