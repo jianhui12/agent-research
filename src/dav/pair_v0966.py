@@ -25,8 +25,10 @@ def build(law,b,a):
     return incoming,base,need
 
 
-def integrate(law,b,a,limit=LIMIT):
+def integrate(law,b,a,limit=LIMIT,project=None):
     incoming,base,need=build(law,b,a)
+    if project is not None:
+        law=project(law,incoming,need)
     positions={v:i for i,v in enumerate(reversed(law.axes))}
     packed=np.arange(len(law.mass))
     def error(v):
