@@ -28,6 +28,11 @@ class Law:
     def __init__(self,s,c,vs,sources,*,template=_operation_template,keep_success=False):
         self.c=c
         active={v for _,v in _partition(s,c)[0]}|set(vs)
+        observe_success=getattr(self,"observe_success",None)
+        if observe_success is not None:
+            # Shared inputs must be conditioned on before multiplying two
+            # fresh transaction moments. Never read their realized labels.
+            active.update(node.current_version_id for node in s.graph.logical_nodes.values())
         self.axes,mass=joint(s,s.observations,active)
         self.width=len(self.axes)
         self.mass=mass.reshape(-1)
@@ -45,6 +50,9 @@ class Law:
                 continue
             after=t.candidate
             keep=active|{v for _,v in _partition(after,c)[0]}
+            if observe_success is not None:
+                new=after.current_version_id(s.graph.versions[u].node_id)
+                keep.add(new)
             axes,q=joint(after,s.observations,keep)
             self.width=max(self.width,len(axes))
             remove=tuple(i for i,v in enumerate(axes) if v not in active)
@@ -55,6 +63,8 @@ class Law:
             future=(q*loss_grid(after,c,axes)).sum(axis=remove).reshape(-1)
             delta=self.old-np.divide(future,self.mass,
                 out=np.zeros_like(future),where=self.mass>0)
+            if observe_success is not None:
+                observe_success(i,t,new,axes,q,remove)
             self.g[:,i]+=t.p_commit*delta
             if keep_success:
                 self.delta[:,i]=delta
