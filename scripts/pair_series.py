@@ -20,9 +20,14 @@ def spec(n):
 
 
 def episode(arg):
-    n,t=arg
+    n,t,*variation=arg
     _,sc,top,ep,seed,planner,graph,_,rollouts,samples,_=t
     s,c=make_scenario(top,sc,graph_seed=graph)
+    if variation:
+        from dataclasses import replace
+        weights=variation[0][ep%len(variation[0])]
+        assert len(c.targets)==len(weights) and sum(t.error_loss for t in c.targets)==sum(weights)
+        c=replace(c,targets=tuple(replace(t,error_loss=w) for t,w in zip(c.targets,weights)))
     mod=spec(n)
     arms=mod.ARMS
     names=list(arms)
@@ -78,12 +83,14 @@ def episode(arg):
         answers[u]=a
     rec=dict(topology=top,episode=ep,environment_seed=seed,graph_seed=graph,
              planner_seed=planner,first=names[start],limit=limit,arms=answers)
+    if variation:
+        rec.update(weights=weights)
     if hasattr(mod,"audit"):
         mod.audit(rec)
     return rec
 
 
-def process(n,root,seed,num,workers,smoke):
+def process(n,root,seed,num,workers,smoke,variation=None):
     source="results/cross_v0914_dev"+str(61 if smoke else seed)+".manifest.json"
     ref=json.load(open(source))
     assert ref["source_sha256"]=="077f856d2cdcc1b2b23f554b4b7160deb5b15b546a8ecbaf0c82c229667a8985"
@@ -102,6 +109,8 @@ def process(n,root,seed,num,workers,smoke):
     m=dict(**args,revision=n,commit=head,pid=os.getpid(),source_sha256=_source_digest(),workers=workers,
            input_manifest=source,policies=modes,scenarios=ref["scenarios"],rate=32,status="running",
            total_groups=len(tasks),completed_groups=0,failed_this_run=0,record_count=0)
+    if variation:
+        m["target_weight_cycle"]=variation
     def save():
         path("manifest.json").write_text(json.dumps(m,indent=2))
     save()
@@ -109,7 +118,7 @@ def process(n,root,seed,num,workers,smoke):
     with path("errors.jsonl").open("x") as error,path("jsonl").open("x") as out:
         try:
             with ProcessPoolExecutor(workers) as pool:
-                for t,r in zip(tasks,pool.map(episode,[(n,t) for t in tasks])):
+                for t,r in zip(tasks,pool.map(episode,[(n,t,variation) if variation else (n,t) for t in tasks])):
                     assert (r["topology"],r["episode"])==t[2:4]
                     assert (r["environment_seed"],r["planner_seed"],r["graph_seed"])==t[4:7]
                     print(json.dumps(r,allow_nan=False,separators=(",",":")),file=out,flush=True)
@@ -147,9 +156,19 @@ if __name__=="__main__":
     parser.add_argument("revision",type=int)
     parser.add_argument("prefix")
     parser.add_argument("--smoke",action="store_true")
+    parser.add_argument("--also-heterogeneous",action="store_true")
     x=parser.parse_args()
     if x.smoke:
         process(x.revision,x.prefix,1058+x.revision,2,2,True)
     else:
         for seed,num in ((61,120),(62,240)):
             process(x.revision,x.prefix+str(seed),seed,num,32,False)
+    if x.also_heterogeneous:
+        from itertools import permutations
+        assert x.revision==36
+        cycle=tuple(permutations((5,15,40)))
+        if x.smoke:
+            process(36,x.prefix+"_weighted",1094,2,2,True,cycle)
+        else:
+            for seed,num in ((61,120),(62,240)):
+                process(36,x.prefix+"_weighted"+str(seed),seed,num,32,False,cycle)
