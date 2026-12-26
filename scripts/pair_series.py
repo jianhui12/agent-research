@@ -40,6 +40,8 @@ def episode(arg):
         p=Watch(Incremental(c,limit=limit,seed=planner),False) if fn is None else (
             mod.make(u,c,limit) if hasattr(mod,"make") else Rolling(c,limit,fn))
         begin=perf_counter()
+        if hasattr(p,"bind_planner_seed"):
+            p.bind_planner_seed(planner)
         result=sim.run(s,p,seed=seed)
         runs[u]=(result,p,perf_counter()-begin)
     answers={}
