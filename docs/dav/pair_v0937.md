@@ -41,3 +41,7 @@ s=0.8 时成本交叉点为 67/424。p=0.1 时验证省 0.123，p=0.25 时直修
 ## 复现
 
 在原工作目录设置 PYTHONPATH=src，运行 python scripts/timing_fraction37.py 和 python -m pytest -q。先分别执行 python -Bu scripts/timing_cases37.py 新前缀 --smoke 及 python -Bu scripts/pair_series.py 37 另一新前缀 --also-heterogeneous --smoke。移除 --smoke 并换新前缀，先核验精确小图，后运行完整任务。依赖同目录 v0.9.14 与 v0.9.36 已核验开发归档。严禁将多个到达相同历史的情节当作独立的精确条件。
+
+### 驱动核对
+
+首次集成冒烟暴露了策略注册错误。公共驱动只允许 fast 的注册值为 None，其他策略均须标明实现类。专项测试已加入这个断言。失败冒烟计入调试记录，未作为正式结果，修复不改阈值、预算、假设或比较对象。

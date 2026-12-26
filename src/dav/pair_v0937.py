@@ -8,7 +8,6 @@ from .pair_v0936 import (OrderBranch,EPS,ETA,base,prior,stable,MaskLaw,reach,gap
 from .transport37 import Kernels,TransportLaw
 
 MODES=("freeze","local","limited","open","guard","priced")
-ARMS={**{k:prev.ARMS[k] for k in ("fast","check","sharp")},**dict.fromkeys(MODES)}
 EXTRA=prev.EXTRA+("timing","switched","direct_now","verify_now","kernels","hits","interrupted")
 MAX_EXPANSIONS=384
 
@@ -211,6 +210,8 @@ class Switch(base.Corrected):
                 m.meta.update(direct_now=int(chosen==k and k<len(m.d)),
                               verify_now=int(chosen==k and k>=len(m.d)))
         return stable.action(m,q,chosen)
+
+ARMS={**{k:prev.ARMS[k] for k in ("fast","check","sharp")},**dict.fromkeys(MODES,Switch)}
 
 def make(u,c,limit):
     return Switch(c,limit,u) if u in MODES else prev.make(u,c,limit)

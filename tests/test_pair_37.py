@@ -79,3 +79,10 @@ def test_zero_unobservable_change():
     p=Switch(c,224,"priced")
     p.decide(s)
     assert not p.fired and len(p.log)==1
+
+def test_benchmark_dispatch():
+    from dav.pair_v0937 import ARMS,MODES,make
+    s,c=history()
+    assert [u for u,cls in ARMS.items() if cls is None]==["fast"]
+    for u in MODES:
+        assert isinstance(make(u,c,224),ARMS[u])
