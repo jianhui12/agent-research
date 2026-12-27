@@ -255,7 +255,14 @@ class V159(V158):
         return apply(self.o["v"],{j:proposal[j] for j in self.seen})
 
 
+class V160(V158):
+    def query(self,left):
+        return super().query(left) if self.group else None
+
+
 def make_policy(cal,arm,o):
+    if arm=='v160':
+        return V160(cal,arm,o)
     if arm=='v159':
         return V159(cal,arm,o)
     if arm=='v158':
