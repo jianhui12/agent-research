@@ -81,8 +81,11 @@ def choose(rows):
 
 
 def make_task(kind, ep, chosen=()):
-    s, c, meta = rp.task(SEEDS[kind], ep)
-    tier = schedule(kind, ep, chosen)
+    return draw_task(SEEDS[kind],ep,schedule(kind,ep,chosen))
+
+
+def draw_task(seed, ep, tier):
+    s, c, meta = rp.task(seed, ep)
     rng = random.Random(meta["case"])
     # root lower/upper factor ranges, maximum additive offset
     roots = {"easy": (5,24,2,5,19), "anchor": (11,49,2,9,49),

@@ -1,0 +1,14 @@
+{
+  "selected": "v103",
+  "extra": [
+    "v102",
+    "v106",
+    "v110"
+  ],
+  "base": "fast",
+  "seed": 10291,
+  "n": 64,
+  "training": "a080252ffdb89ceb71798100096c1abedafb964b9aa5b7e7f9ce56c095faebc5",
+  "criteria": "R/N lower CI > 0, two-sided exact p < 0.05, no new damage or missed rescues, nondecreasing success, J no higher, R > D",
+  "dev_head": "28433374be6da130bb1868eebcfbf11caf3fd919"
+}
