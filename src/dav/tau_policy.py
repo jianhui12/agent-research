@@ -212,7 +212,44 @@ class V157(V156):
         return options[0] if all(c==options[0] for c in options) else {}
 
 
+class V158(Policy):
+    def __init__(self,cal,arm,o):
+        super().__init__(cal,arm,o)
+        self.group={}
+        if o["k"]<2:
+            return
+        for group in sorted(o.get("links",[]),key=len,reverse=True):
+            sides={}
+            for i,v in group:
+                sides.setdefault(v[o["v"][i]],i)
+            if len(sides)==2 and len(group)<=2*o["k"]:
+                self.group=dict(group)
+                self.reps=list(sides.values())
+                break
+
+    def query(self,left):
+        if not self.group:
+            return super().query(left)
+        return self.reps[len(self.seen)],self.role
+
+    def commit(self,i,z):
+        if not self.group:
+            return super().commit(i,z)
+        self.seen[i]=z
+        v=self.o["v"]
+        if len(self.seen)!=2 or None in self.seen.values():
+            return v
+        targets={self.group[j][y] for j,y in self.seen.items()}
+        if len(targets)!=1:
+            return v
+        target=targets.pop()
+        moves={j:values.index(target) for j,values in self.group.items() if values[v[j]]!=target}
+        return apply(v,moves) if len(moves)<=self.o["k"] else v
+
+
 def make_policy(cal,arm,o):
+    if arm=='v158':
+        return V158(cal,arm,o)
     if arm=='v157':
         return V157(cal,arm,o)
     if arm=='v156':
