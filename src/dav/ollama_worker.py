@@ -51,7 +51,7 @@ class Worker:
     def __init__(self, cid):
         self.cid = cid
 
-    def api(self, path, payload=None, timeout=90):
+    def api(self, path, payload=None, timeout=240):
         raw = sp.run(["docker", "exec", "-i", self.cid, "/bin/bash", "-c", BRIDGE,
                       "dav", "GET" if payload is None else "POST", path],
                      input=json.dumps(payload).encode() if payload is not None else b"",
