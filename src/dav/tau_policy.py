@@ -317,7 +317,28 @@ class V162(V158):
         return self.value(i,self.sources[i],True)>0
 
 
+class V163(V162):
+    def value(self,i,role,post=False):
+        mass=diff=0.
+        for r in self.cal.rows:
+            if r["domain"]!=self.o["domain"] or role not in r["reviews"]:
+                continue
+            v,s=r["v"],r["scores"]
+            for j,z in enumerate(r["reviews"][role]):
+                if bucket(r,j)!=bucket(self.o,i):
+                    continue
+                change=z["value"] not in (None,v[j])
+                if change or not post:
+                    mass+=1/len(v)
+                if change:
+                    u=apply(v,{j:z["value"]})
+                    diff+=(s[key(u)]["y"]-s[key(v)]["y"])/len(v)
+        return (diff+super().value(i,role,post))/(1+mass)
+
+
 def make_policy(cal,arm,o):
+    if arm=='v163':
+        return V163(cal,arm,o)
     if arm=='v161':
         return V161(cal,arm,o)
     if arm=='v160':
