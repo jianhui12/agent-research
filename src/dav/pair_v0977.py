@@ -14,6 +14,7 @@ def option(m,w,i,b):
 
 
 def rank(m,w,current,b):
+    b=np.asarray(b,dtype=float)
     best=option(m,w,current,b)
     first=best[0]
     for i in range(m.n):
