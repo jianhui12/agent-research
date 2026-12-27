@@ -472,7 +472,73 @@ class V170(V169):
         return self.schedule.pop(0) if self.schedule else None
 
 
+class V171(V169):
+    def empirical(self,first,second,left,condition=None):
+        i,a=first
+        total=effect=0.
+        for r in self.cal.rows:
+            if r["domain"]!=self.o["domain"] or a not in r["reviews"]:
+                continue
+            scores,v=r["scores"],r["v"]
+            for u,ans in enumerate(r["reviews"][a]):
+                if bucket(r,u)!=bucket(self.o,i):
+                    continue
+                changed=ans["value"] not in (None,v[u])
+                if condition is not None and changed!=condition:
+                    continue
+                x=apply(v,{u:ans["value"]}) if changed else v
+                cost=ans["cost"]+(scores[key(x)]["cost"] if changed else 0.)
+                if second is None:
+                    total+=1/len(v)
+                    if cost<=left:
+                        effect+=(scores[key(x)]["y"]-scores[key(v)]["y"])/len(v)
+                    continue
+                j,b=second
+                if r["k"]<2 or b not in r["reviews"]:
+                    continue
+                for w,z in enumerate(r["reviews"][b]):
+                    if u==w or bucket(r,w)!=bucket(self.o,j):
+                        continue
+                    weight=1/(len(v)*(len(v)-1))
+                    total+=weight
+                    if z["value"] in (None,v[w]):
+                        continue
+                    y=apply(x,{w:z["value"]})
+                    dt=z["cost"]+scores[key(y)]["cost"]
+                    if dt+(cost if condition is None else 0.)<=left:
+                        effect+=weight*(scores[key(y)]["y"]-scores[key(x)]["y"])
+        return effect/(1+total)
+
+    def choose(self,avail,left):
+        if self.group:
+            return super().choose(avail,left)
+        pool=[(i,a) for i in avail for a in self.providers]
+        if not pool:
+            return None
+        # Compress identical slot types. A second occurrence is enough for K=2.
+        kept=[]
+        counts=defaultdict(int)
+        for i,a in pool:
+            label=(bucket(self.o,i),a)
+            if counts[label]<2:
+                kept.append((i,a))
+            counts[label]+=1
+        def score(first):
+            if self.seen:
+                i=next(iter(self.seen))
+                changed=self.seen[i] not in (None,self.o["v"][i])
+                return self.empirical((i,self.sources[i]),first,left,changed)
+            direct=self.empirical(first,None,left)
+            if self.o["k"]<2:
+                return direct
+            return direct+max([0.]+[self.empirical(first,q,left) for q in kept if q[0]!=first[0]])
+        value,choice=max(((score(p),p) for p in kept),key=lambda t:t[0])
+        return choice if value>0 else None
+
+
 def make_policy(cal,arm,o):
+    if arm=='v171':
+        return V171(cal,arm,o)
     if arm=='v170':
         return V170(cal,arm,o)
     if arm=='v169':
