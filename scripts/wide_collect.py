@@ -70,12 +70,12 @@ def main():
     mode=a.kind
     seed,count=BATCH[mode]
     info={"model_prompt":"commit_bank.step/a","review":"wide_bank.call/add"}
-    if mode=="hold":
+    if mode in ("hold","livecheck"):
         from dav.wide_online import online
         f=json.loads(a.freeze.read_text())
-        assert (f["seed"],f["n"])==(seed,count)
+        assert (f["seed"],f["n"])==BATCH["hold"]
         info.update(freeze=f)
-        callback=partial(online,freeze=f)
+        callback=partial(online,freeze=f,kind=mode)
     else:
         callback=partial(build,kind=mode)
     collect(a,range(count),count,seed,None,mode,callback,info)

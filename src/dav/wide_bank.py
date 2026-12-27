@@ -6,7 +6,7 @@ from time import monotonic
 from . import real_pilot as rp
 from .commit_bank import key, step
 
-BATCH={"smoke":(12201,2), "d1":(12261,12), "d2":(12262,12),
+BATCH={"livecheck":(12203,2),"smoke":(12201,2), "d1":(12261,12), "d2":(12262,12),
        "d3":(12263,16), "hold":(12291,64)}
 
 
@@ -15,7 +15,7 @@ def task(kind,ep):
     assert 0<=ep<count
     case=seed*1000+ep
     g=random.Random(case)
-    depth={"smoke":3,"d1":3,"d2":4,"d3":5,"hold":5+(ep//4)%2}[kind]
+    depth={"livecheck":3,"smoke":3,"d1":3,"d2":4,"d3":5,"hold":5+(ep//4)%2}[kind]
     fork=ep%2
     hard=(ep//2)%2
     spec=[[g.randint(88,399) if hard else g.randint(19,99),
