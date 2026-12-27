@@ -395,7 +395,23 @@ class V165(V164):
         return super().commit(i,z)
 
 
+class V166(V164):
+    def query(self,left):
+        if self.group:
+            return super().query(left)
+        avail=[j for j in self.order if j not in self.seen]
+        while avail:
+            j,a=self.choose(avail,left)
+            self.sources[j]=a
+            if self.keep(j):
+                return j,a
+            avail.remove(j)
+        return None
+
+
 def make_policy(cal,arm,o):
+    if arm=='v166':
+        return V166(cal,arm,o)
     if arm=='v165':
         return V165(cal,arm,o)
     if arm=='v164':
