@@ -95,7 +95,29 @@ class V153(Policy):
         return (max(possible,key=self.net),self.role) if possible else None
 
 
+class V154(Policy):
+    def net(self,i,post=False):
+        b=bucket(self.o,i)
+        total=diff=0.
+        for r in self.cal.rows:
+            if r["domain"]!=self.o["domain"]:
+                continue
+            v,s=r["v"],r["scores"]
+            for j,z in enumerate(r["reviews"][self.role]):
+                if bucket(r,j)!=b:
+                    continue
+                ok=z["value"] is not None and z["value"]!=v[j]
+                if not post or ok:
+                    total+=1/len(v)
+                if ok:
+                    u=apply(v,{j:z["value"]})
+                    diff+=(s[key(u)]["y"]-s[key(v)]["y"])/len(v)
+        return (diff+super().net(i,post))/(1+total)
+
+
 def make_policy(cal,arm,o):
+    if arm=='v154':
+        return V154(cal,arm,o)
     if arm=='v153':
         return V153(cal,arm,o)
     return Policy(cal,arm,o)
