@@ -82,6 +82,10 @@ def episode(arg):
             a[k]=total(k)
         if abs(a["j"]-a["error"]-a["blocked"]-.25*(a["verify"]+a["recover"]))>1e-8:
             raise ArithmeticError("objective")
+        if hasattr(mod,"suffix_stats") and u!="fast":
+            # Evaluation-only reconstruction, after the episode is over.
+            changes=[_commit_delta(e,r,c) or 0. for e in events]
+            a.update(mod.suffix_stats(a,changes,events))
         answers[u]=a
     rec=dict(topology=top,episode=ep,environment_seed=seed,graph_seed=graph,
              planner_seed=planner,first=names[start],limit=limit,arms=answers)
