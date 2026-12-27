@@ -64,6 +64,8 @@ def load_bank(p):
     buf=(p/"bank.jsonl").read_bytes()
     records=[json.loads(s) for s in buf.splitlines()]
     assert len({r["id"] for r in records})==m["done"]
+    from .tau_links import annotate
+    annotate(records,p.parent/"external_tau_59a200c")
     return records,sha256(buf).hexdigest()
 
 

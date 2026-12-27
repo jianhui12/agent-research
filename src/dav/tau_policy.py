@@ -8,7 +8,7 @@ from .tau_metric import q90
 
 
 def observe(row):
-    return {k:row[k] for k in ("id","x","v","k","domain")}
+    return dict({k:row[k] for k in ("id","x","v","k","domain")},links=row.get("links",[]))
 
 
 def apply(v,updates):
@@ -163,7 +163,39 @@ class V155(Policy):
         return apply(self.o["v"],max(choices,key=lambda t:t[0])[1])
 
 
+class V156(Policy):
+    def __init__(self,cal,arm,o):
+        super().__init__(cal,arm,o)
+        self.bundle=self.propose()
+
+    def propose(self):
+        plans=[]
+        for group in self.o.get("links",[]):
+            for target in sorted(set(group[0][1])):
+                need={i:target_values.index(target) for i,target_values in group
+                      if target_values[self.o["v"][i]]!=target}
+                if 0<len(need)<=self.o["k"] and len(need)<len(group):
+                    plans.append((len(need),-len(group),target,need))
+        return min(plans,key=lambda t:t[:3])[-1] if plans else {}
+
+    def query(self,left):
+        if not self.bundle:
+            return super().query(left)
+        if any(v!=self.bundle[i] for i,v in self.seen.items()):
+            return None
+        return next(((i,self.role) for i in self.bundle if i not in self.seen),None)
+
+    def commit(self,i,z):
+        if not self.bundle:
+            return super().commit(i,z)
+        self.seen[i]=z
+        v=self.o["v"]
+        return apply(v,self.bundle) if self.seen==self.bundle else v
+
+
 def make_policy(cal,arm,o):
+    if arm=='v156':
+        return V156(cal,arm,o)
     if arm=='v155':
         return V155(cal,arm,o)
     if arm=='v154':
