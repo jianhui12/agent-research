@@ -74,7 +74,7 @@ def materialize(r,v,values,shadow):
 
 def arm(r,name,shadow=False):
     start=monotonic()
-    v,values=plan(r,name)
+    v,values=plan(r,name,shadow)
     final,writes=materialize(r,v,values,shadow)
     trace,requests=v.billing()
     sec=monotonic()-start+sum(a["seconds"] for a in requests)+r["initial"]["seconds"]

@@ -1,5 +1,6 @@
 """Policies see only current values, graph structure and paid observations."""
 import importlib
+import json
 from random import Random
 from .commit_bank import key
 
@@ -8,6 +9,7 @@ class View:
     def __init__(self, r):
         self.parent=tuple(r["parent"])
         self.scale=tuple(r["specs"]["D"+str(i)][1] for i in range(7))
+        self.digits=tuple(len(str(r['specs']['D'+str(i)][2])) for i in range(7))
         self.old=tuple(r["old"])
         self.oldx=tuple(r["oldx"])
         self.__bank=r["table"]
@@ -37,6 +39,15 @@ class View:
             self.__paid[k]=self.__checks[str(i)]
         return self.__paid[k]["value"]
 
+    def product(self,i,x):
+        # Only expose an intermediate field of an already purchased request.
+        item=self.__paid[("a",i,x)]
+        try:
+            p=json.loads(item["raw"])["product"]
+            return p if type(p) is int else None
+        except (ValueError,KeyError,TypeError):
+            return None
+
     def billing(self):
         return list(self.__paid),list(self.__paid.values())
 
@@ -54,7 +65,7 @@ class View:
         return [j for j in self.leaves(i) if self.prefix[j]!=self.old[j]]
 
 
-def plan(r,name):
+def plan(r,name,shadow=False):
     v=View(r)
     if name not in ("none","root7"):
         for i in range(4,7):
@@ -100,4 +111,11 @@ def plan(r,name):
             continue
         v.rejected.append(i)
         covered.update(scope)
+    if not shadow and policy and hasattr(policy,"protect"):
+        for j in range(4,7):
+            if any(j in v.closure(i) for i in v.accepted):
+                continue
+            if v.prefix[j]!=v.old[j] and v.old[j] is not None and policy.protect(v,j):
+                # The leaf was staged, not committed. Its old parent version is still live.
+                v.prefix[j]=values[j]=v.old[j]
     return v,values
