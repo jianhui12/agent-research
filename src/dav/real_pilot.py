@@ -118,12 +118,13 @@ def planner(u,c,case):
     return None
 
 
-def execute(u,initial,c,meta,book):
+def execute(u,initial,c,meta,book,*,review=None):
     s=initial.fork()
     targets=[t.logical_node_id for t in c.targets]
     p=planner(u,c,meta["case"])
     index=len(book.log)
     events=[]
+    veto=None
     cost=0.
     for _ in range(18):
         start=monotonic()
@@ -152,6 +153,14 @@ def execute(u,initial,c,meta,book):
             s.record_verification(v,label or "fail")
             event.update(label=label or "fail",invalid=int(label is None))
         elif act=="recover":
+            if review is not None:
+                t=monotonic()
+                gate=review(s,v,targets,events,meta)
+                cost+=monotonic()-t
+                if not gate["allow"]:
+                    veto=gate
+                    break
+                event["gate"]=gate
             before=current(s)
             out=recover(s,v,meta,book)
             event.update(status=out.transaction_status,spent=out.recovery_spent,
@@ -166,7 +175,10 @@ def execute(u,initial,c,meta,book):
     fees=s.costs_since()
     assert 0<=used<=224 and 0<=fees.verification<=5 and 0<=fees.recovery<=10
     assert len(ids)==fees.verification+fees.recovery
-    return s,dict(actions=events,ids=ids,planning_s=cost,ve=used,**book.metrics(ids))
+    trace=dict(actions=events,ids=ids,planning_s=cost,ve=used,**book.metrics(ids))
+    if review is not None:
+        trace["veto"]=veto
+    return s,trace
 
 
 def expected(spec,inputs):
