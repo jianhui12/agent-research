@@ -1,0 +1,17 @@
+{
+  "selected": "v141",
+  "n": 96,
+  "seed": 13291,
+  "paired": "full",
+  "dev_commit": "f2d49a64b0eff31ed3c0f40a8654abd701a69674",
+  "bootstrap": 13231,
+  "exploratory": false,
+  "others": [
+    "v132",
+    "v135",
+    "v137",
+    "v138",
+    "v139",
+    "v140"
+  ]
+}
