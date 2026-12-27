@@ -451,7 +451,30 @@ class V169(V164):
         return proposal
 
 
+class V170(V169):
+    schedule=None
+
+    def query(self,left):
+        if self.group:
+            return super().query(left)
+        if self.schedule is None:
+            self.schedule=[]
+            avail=list(self.order)
+            for _ in range(self.o["k"]):
+                j,a=self.choose(avail,left)
+                self.sources[j]=a
+                matrix=self.o.get("scope",{}).get(j)
+                old=self.o["v"][j]
+                feasible=matrix is None or any(ok and z!=old for z,ok in enumerate(matrix[old]))
+                if self.keep(j) and feasible:
+                    self.schedule.append((j,a))
+                avail.remove(j)
+        return self.schedule.pop(0) if self.schedule else None
+
+
 def make_policy(cal,arm,o):
+    if arm=='v170':
+        return V170(cal,arm,o)
     if arm=='v169':
         return V169(cal,arm,o)
     if arm=='v168':
