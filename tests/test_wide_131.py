@@ -8,7 +8,10 @@ sample=runpy.run_path(str(Path(__file__).with_name('test_wide_eval.py')))['sampl
 
 
 def test_policy_131():
+    from dav.wide_extra import extend
+    fixed=runpy.run_path(str(Path(__file__).with_name('test_wide_bank.py')))['Fixed']
     t,r=sample()
+    r['table'].extend(extend(t,r,fixed())['table'])
     name='v131'
     a=evaluate(t,r,['initial','leaf',name,'all_'+name])['arms']
     assert a[name]['w']<=t['budgets'][1] and a[name]['q']<=t['budgets'][0]
