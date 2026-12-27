@@ -1,0 +1,29 @@
+{
+  "selected": "v151",
+  "ranked": [
+    "v151",
+    "v150",
+    "v149"
+  ],
+  "exploratory": false,
+  "variants": [
+    "v151",
+    "vprev",
+    "vfree",
+    "vunit",
+    "vopen",
+    "v150",
+    "v149",
+    "v148",
+    "v146"
+  ],
+  "seed": 14291,
+  "n": 96,
+  "bootstrap": 14231,
+  "dev_commit": "9d767c9cbf91d0fff64eddfb80619620da149452",
+  "controls": [
+    "v141",
+    "all151",
+    "symbolic"
+  ]
+}
