@@ -115,7 +115,57 @@ class V154(Policy):
         return (diff+super().net(i,post))/(1+total)
 
 
+class V155(Policy):
+    @staticmethod
+    def shape(o,i,j):
+        x,y=o["x"][i],o["x"][j]
+        return x["op"]==y["op"],sorted([x["kind"],y["kind"]])
+
+    def interaction(self,i,j,post=False):
+        want=self.shape(self.o,i,j)
+        total=mass=0.
+        for r in self.cal.rows:
+            if r["k"]<2:
+                continue
+            v,s=r["v"],r["scores"]
+            ans=r["reviews"][self.role]
+            for u in range(len(v)):
+                for w in range(u):
+                    if self.shape(r,u,w)!=want:
+                        continue
+                    a,b=ans[u]["value"],ans[w]["value"]
+                    change=a not in (None,v[u]) and b not in (None,v[w])
+                    unit=2/(len(v)*(len(v)-1))
+                    if change or not post:
+                        mass+=unit
+                    if change:
+                        def y(d):
+                            return s[key(apply(v,d))]["y"]
+                        total+=unit*(y({u:a,w:b})-y({u:a})-y({w:b})+y({}))
+        return total/(1+mass)
+
+    def priority(self,i,left):
+        if self.o["k"]==1:
+            return self.net(i)
+        if self.seen:
+            j=next(iter(self.seen))
+            return self.net(i)+(self.interaction(i,j) if self.seen[j] not in (None,self.o["v"][j]) else 0)
+        return self.net(i)+max([0.]+[self.net(j)+self.interaction(i,j) for j in self.order if j!=i])
+
+    def commit(self,i,z):
+        single=super().commit(i,z)
+        changed=[j for j,a in self.seen.items() if a not in (None,self.o["v"][j])]
+        if len(changed)!=2:
+            return single
+        j,k=changed
+        choices=[(0.,{}),(self.net(j,True),{j:self.seen[j]}),(self.net(k,True),{k:self.seen[k]}),
+                 (self.net(j,True)+self.net(k,True)+self.interaction(j,k,True),self.seen)]
+        return apply(self.o["v"],max(choices,key=lambda t:t[0])[1])
+
+
 def make_policy(cal,arm,o):
+    if arm=='v155':
+        return V155(cal,arm,o)
     if arm=='v154':
         return V154(cal,arm,o)
     if arm=='v153':
