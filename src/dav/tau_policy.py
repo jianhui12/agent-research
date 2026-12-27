@@ -355,7 +355,49 @@ class V164(V163):
         return not (harms and not gains)
 
 
+class V165(V164):
+    challenge=None
+
+    def revoke(self,i,other):
+        source=self.sources[i]
+        total=gain=0.
+        for r in self.cal.rows:
+            v,s=r["v"],r["scores"]
+            if other not in r["reviews"]:
+                continue
+            for j,z in enumerate(r["reviews"][source]):
+                if bucket(r,j)!=bucket(self.o,i) or z["value"] in (None,v[j]):
+                    continue
+                total+=1/len(v)
+                if r["reviews"][other][j]["value"]==v[j]:
+                    u=apply(v,{j:z["value"]})
+                    gain+=(s[key(v)]["y"]-s[key(u)]["y"])/len(v)
+        return gain/(1+total)
+
+    def query(self,left):
+        if self.group or not self.seen:
+            return super().query(left)
+        i=next(iter(self.seen))
+        if self.seen[i] in (None,self.o["v"][i]) or not self.keep(i):
+            return super().query(left)
+        remaining=[j for j in self.order if j not in self.seen]
+        best=max([0.]+[self.value(j,a) for j in remaining for a in self.providers])
+        gain,a=max((self.revoke(i,a),a) for a in self.providers if a!=self.sources[i])
+        if gain>best:
+            self.challenge=i
+            return i,a
+        return super().query(left)
+
+    def commit(self,i,z):
+        if self.challenge is not None:
+            v=self.o["v"]
+            return v if z==v[i] else apply(v,self.seen)
+        return super().commit(i,z)
+
+
 def make_policy(cal,arm,o):
+    if arm=='v165':
+        return V165(cal,arm,o)
     if arm=='v164':
         return V164(cal,arm,o)
     if arm=='v163':
