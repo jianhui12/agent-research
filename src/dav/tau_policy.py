@@ -291,6 +291,32 @@ class V161(V160):
         return v
 
 
+class V162(V158):
+    def __init__(self,cal,arm,o):
+        super().__init__(cal,arm,o)
+        self.providers=[arm] if arm in ("qwen","mistral") else ["other","mistral","qwen","same"]
+        self.sources={}
+
+    def value(self,i,role,post=False):
+        g,h=self.cal.rates(self.o,i,role,post)
+        return g-h
+
+    def choose(self,avail,left):
+        return max(((i,a) for i in avail for a in self.providers),
+                   key=lambda t:self.value(*t))
+
+    def query(self,left):
+        avail=[self.reps[len(self.seen)]] if self.group else [i for i in self.order if i not in self.seen]
+        choice=self.choose(avail,left)
+        if choice is not None:
+            i,a=choice
+            self.sources[i]=a
+        return choice
+
+    def keep(self,i):
+        return self.value(i,self.sources[i],True)>0
+
+
 def make_policy(cal,arm,o):
     if arm=='v161':
         return V161(cal,arm,o)
@@ -310,4 +336,6 @@ def make_policy(cal,arm,o):
         return V154(cal,arm,o)
     if arm=='v153':
         return V153(cal,arm,o)
+    if arm in ("qwen","mistral","v162"):
+        return V162(cal,arm,o)
     return Policy(cal,arm,o)
