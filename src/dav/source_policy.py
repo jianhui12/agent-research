@@ -7,6 +7,7 @@ from .commit_bank import key
 class View:
     def __init__(self, r):
         self.parent=tuple(r["parent"])
+        self.scale=tuple(r["specs"]["D"+str(i)][1] for i in range(7))
         self.old=tuple(r["old"])
         self.oldx=tuple(r["oldx"])
         self.__bank=r["table"]
