@@ -78,5 +78,24 @@ class Policy:
                      if v is not None and self.keep(j)})
 
 
+class V153(Policy):
+    def query(self,left):
+        def lower(i):
+            b=bucket(self.o,i)
+            values=defaultdict(float)
+            for r in self.cal.rows:
+                v=r["v"]
+                scores=r["scores"]
+                for j,z in enumerate(r["reviews"][self.role]):
+                    if bucket(r,j)==b and z["value"] is not None:
+                        u=apply(v,{j:z["value"]})
+                        values[r["group"]]+=(scores[key(u)]["y"]-scores[key(v)]["y"])/len(v)
+            return sum(values.values())-max([0.]+list(values.values()))
+        possible=[i for i in self.order if i not in self.seen and lower(i)>1e-10]
+        return (max(possible,key=self.net),self.role) if possible else None
+
+
 def make_policy(cal,arm,o):
+    if arm=='v153':
+        return V153(cal,arm,o)
     return Policy(cal,arm,o)
