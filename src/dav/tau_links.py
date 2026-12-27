@@ -19,6 +19,19 @@ def links(plan):
     return [group for group in groups.values() if len(group)>1]
 
 
+def support(plan,slots):
+    out={}
+    for _,_,i,options,_ in plan:
+        if i is None:
+            continue
+        text=" ".join(line[6:] for line in slots[i]["prompt"].splitlines()
+                      if line.startswith("user: ")).casefold()
+        fields=[k for k in options[0] if any(t[k]!=options[0][k] for t in options)]
+        out[i]=[sum(isinstance(t[k],str) and len(t[k].strip())>=3 and t[k].casefold() in text
+                    for k in fields) for t in options]
+    return out
+
+
 def annotate(records,root):
     wanted={r["id"]:r for r in records}
     for phase,rows in split_inputs(Path(root)).items():
@@ -27,7 +40,8 @@ def annotate(records,root):
         for d,_,r in rows:
             tid=d+"-"+str(r["task_id"])
             if tid in wanted:
-                _,plan=prepare(d,r["task_id"],r["traj"])
+                slots,plan=prepare(d,r["task_id"],r["traj"])
                 wanted[tid]["links"]=links(plan)
+                wanted[tid]["support"]=support(plan,slots)
     if not all("links" in r for r in records):
         raise ValueError("missing transaction structure")

@@ -8,7 +8,7 @@ from .tau_metric import q90
 
 
 def observe(row):
-    return dict({k:row[k] for k in ("id","x","v","k","domain")},links=row.get("links",[]))
+    return dict({k:row[k] for k in ("id","x","v","k","domain","support") if k in row},links=row.get("links",[]))
 
 
 def apply(v,updates):
@@ -193,7 +193,28 @@ class V156(Policy):
         return apply(v,self.bundle) if self.seen==self.bundle else v
 
 
+class V157(V156):
+    def propose(self):
+        ranked=[]
+        support=self.o.get("support",{})
+        for group in self.o.get("links",[]):
+            for target in sorted(set(group[0][1])):
+                change={i:v.index(target) for i,v in group if v[self.o["v"][i]]!=target}
+                if not 0<len(change)<=self.o["k"] or len(change)==len(group):
+                    continue
+                gain=sum(support[i][z]-support[i][self.o["v"][i]] for i,z in change.items() if i in support)
+                if gain>=0:
+                    ranked.append(((len(change),-gain),change))
+        if not ranked:
+            return {}
+        best=min(s for s,_ in ranked)
+        options=[c for s,c in ranked if s==best]
+        return options[0] if all(c==options[0] for c in options) else {}
+
+
 def make_policy(cal,arm,o):
+    if arm=='v157':
+        return V157(cal,arm,o)
     if arm=='v156':
         return V156(cal,arm,o)
     if arm=='v155':

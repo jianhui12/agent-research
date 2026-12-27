@@ -53,8 +53,9 @@ def episode(box,w,d,g,record,phase,cal,arms):
     slots,plan=prepare(d,record["task_id"],record["traj"])
     draft=[draw(w,slots,tid,"draft",i,Q) for i in range(len(slots))]
     r=base(slots,tid,g,d,phase,plan,draft)
-    from .tau_links import links
+    from .tau_links import links,support
     r["links"]=links(plan)
+    r["support"]=support(plan,slots)
     init=box.execute(d,actions(plan,r["v"]))
     setup=perf_counter()-t
     order=list(arms)
