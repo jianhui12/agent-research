@@ -20,6 +20,7 @@ def main():
     p.add_argument("--base",required=True)
     p.add_argument("--other",nargs="*",default=[])
     p.add_argument("--smoke",action="store_true")
+    p.add_argument("--supplement",type=Path)
     a=p.parse_args()
     batches=[]
     rows=[]
@@ -36,6 +37,23 @@ def main():
         assert a.target==f["selected"] and a.base=="all_"+a.target and not a.other and modes==["hold"]
     elif not a.smoke:
         assert modes==["d1","d2","d3"][:len(modes)]
+    supplement=None
+    if a.supplement:
+        from dav.wide_engine import index
+        d=a.supplement
+        assert "hold" not in modes
+        u=json.loads((d/"manifest.json").read_text())
+        raw=(d/"panel.jsonl").read_bytes()
+        assert u["status"]=="complete" and u["digest"]==src["digest"]
+        assert not (d/"errors.jsonl").stat().st_size
+        assert all(u["source"][b["mode"]]==b["sha256"] for b in batches)
+        supplement=sha256(raw).hexdigest()
+        assert supplement==u["sha256"]
+        extra={r["case"]:r for r in map(json.loads,raw.splitlines())}
+        assert len(extra)==u["completed"]==u["total"]
+        for t,r in rows:
+            r["table"].extend(extra[t["case"]]["table"])
+            index(r["table"])
     variants=list(dict.fromkeys([a.target]+a.other))
     names=list(dict.fromkeys(["initial","leaf","legacy","full",a.base]+variants+
                 ["all_"+k for k in variants]+["off_"+a.target]))
@@ -46,7 +64,7 @@ def main():
            pid=os.getpid(),base=a.base,target=a.target,seed=[b["seed"] for b in batches],
            batches=[b["sha256"] for b in batches],budgets=[b["budgets"] for b in batches],bootstrap=12231,
            arms=names,total=len(rows),completed=0,status="running",
-           records=0,digest=src["digest"])
+           records=0,supplement=supplement,digest=src["digest"])
     def save():
         m["elapsed_s"]=time.monotonic()-start
         (d/"manifest.tmp").write_text(json.dumps(m,indent=2))

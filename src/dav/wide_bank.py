@@ -62,6 +62,9 @@ def call(w,t,role,i,x):
     else:
         if role=="initial":
             text=rp.prompt(role,rp.expression([x,b,c],[x]))
+        elif role=="add2":
+            text=(f"Calculate {c} + {x} as a column addition. Carry to the next digit "
+                  "from right to left. Return JSON with integer result. /no_think")
         elif role=="add":
             text=(f"Independently add the integers {x} and {c}. Check the carries. "
                   "Return JSON with integer result. /no_think")

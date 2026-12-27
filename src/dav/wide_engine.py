@@ -17,6 +17,7 @@ class Rule:
     probe: object=None
     review: object=None
     accept: object=None
+    repeat: object=None
 
 
 def old_probe(i,x,y,b,c,leaf):
@@ -55,7 +56,7 @@ class Meter:
     def read(self,role,i,x):
         k=role,i,x
         if k not in self.paid:
-            self.q+=int(role=="add")
+            self.q+=int(role in ("add","add2"))
             self.a+=int(role=="a")
             assert self.q<=self.t["budgets"][0] and self.a<=self.t["budgets"][1]
             item=self.lookup(*k)
@@ -124,6 +125,11 @@ def run(t,old,name,lookup,live=False):
             if proposal is not None and (not cfg.accept or cfg.accept(prod,proposal,c)):
                 y=proposal
                 used=True
+            if (cfg.repeat and cfg.repeat(prod,proposal,c) and meter.q<t["budgets"][0]):
+                retry=meter.read("add2",i,prod)["value"]
+                if not cfg.repeat(prod,retry,c):
+                    y=retry
+                    used=True
         notes.append([i,checked,used])
         if not force and not cfg.full:
             if y is None or y==y0:
