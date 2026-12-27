@@ -1,0 +1,13 @@
+{
+  "selected": "v119",
+  "n": 96,
+  "seed": 11291,
+  "base": "v103",
+  "dev_commit": "820ad90ebcaf5220d7ce59f125a811c4882f3e75",
+  "bootstrap": 11231,
+  "others": [
+    "v112",
+    "v114",
+    "v118"
+  ]
+}
