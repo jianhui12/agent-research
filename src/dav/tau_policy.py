@@ -427,7 +427,22 @@ class V167(V164):
         return self.schedule.pop(0) if self.schedule else None
 
 
+class V168(V166):
+    def commit(self,i,z):
+        u=super().commit(i,z)
+        v=self.o["v"]
+        for group in self.o.get("links",[]):
+            def spread(state):
+                return len({mapping[state[j]] for j,mapping in group})
+            if spread(v)==1 and spread(u)>1:
+                return getattr(self,"safe",v)
+        self.safe=u
+        return u
+
+
 def make_policy(cal,arm,o):
+    if arm=='v168':
+        return V168(cal,arm,o)
     if arm=='v167':
         return V167(cal,arm,o)
     if arm=='v166':
