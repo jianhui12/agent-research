@@ -336,7 +336,28 @@ class V163(V162):
         return (diff+super().value(i,role,post))/(1+mass)
 
 
+class V164(V163):
+    def keep(self,i):
+        if not super().keep(i):
+            return False
+        source=self.sources[i]
+        gains=harms=0
+        for r in self.cal.rows:
+            v,s=r["v"],r["scores"]
+            for j,z in enumerate(r["reviews"].get(source,[])):
+                if (r["x"][j]["name"]!=self.o["x"][i]["name"] or
+                        bucket(r,j)!=bucket(self.o,i) or z["value"] in (None,v[j])):
+                    continue
+                u=apply(v,{j:z["value"]})
+                diff=s[key(u)]["y"]-s[key(v)]["y"]
+                gains+=diff>0
+                harms+=diff<0
+        return not (harms and not gains)
+
+
 def make_policy(cal,arm,o):
+    if arm=='v164':
+        return V164(cal,arm,o)
     if arm=='v163':
         return V163(cal,arm,o)
     if arm=='v161':
