@@ -1,5 +1,5 @@
 """A single staged union of all changed paths. No reference output enters the policy."""
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from copy import deepcopy
 from importlib import import_module
 from statistics import median
@@ -24,6 +24,8 @@ class Node:
     future_cost: float
     multiplier: int
     digits: int
+    better: bool=False
+    peers: int=0
 
 
 def context(t,old,meta,i,covered):
@@ -92,9 +94,20 @@ def materialize(t,old,out,writes):
     return live
 
 
+def band_check(z,rows,old):
+    # Local evidence about priority bands only. Never inspect or compare tags.
+    bands={r[0]:("gold","red","blue").index(r[3]) for r in rows if r[1:3]==("E","open")}
+    if old not in bands:
+        return z
+    rank=bands[old]
+    return replace(z,better=any(b<rank for b in bands.values()),
+                   peers=sum(b==rank for b in bands.values()))
+
+
 def run(t,old,meta,name,lookup,live=False):
     probe=policy(name)
     start=monotonic()
+    use_bands=name.startswith("v") and getattr(import_module(".impact"+name[1:],__package__),"use_bands",False)
     w=t["w"]
     tool=Tools(t)
     out=list(old)
@@ -102,6 +115,13 @@ def run(t,old,meta,name,lookup,live=False):
     writes=set()
     touched=set()
     examined=[]
+    def inspect(i):
+        z=context(t,old,meta,i,touched)
+        if use_bands and z.choices>1 and not z.alarm:
+            j=i-w if z.leaf else i
+            rows=tool.join(j,[old[p] for p in t["parents"][j]]) if z.leaf else tool.query(i,"")
+            z=band_check(z,rows,old[j])
+        return probe(z)
     def ask(*args):
         k=signature(*args)
         if k not in paid:
@@ -110,7 +130,7 @@ def run(t,old,meta,name,lookup,live=False):
         return paid[k]
     try:
         for i in range(w+1):
-            if not probe(context(t,old,meta,i,touched)):
+            if not inspect(i):
                 continue
             examined.append(i)
             y,_=resolve(t,i,[],tool,ask)
@@ -119,7 +139,7 @@ def run(t,old,meta,name,lookup,live=False):
                 out[i]=y
                 touched.update(a for a in range(w) if i in t["parents"][w+1+a])
         for h,i in enumerate(t["leaves"]):
-            if h not in touched and not probe(context(t,old,meta,i,touched)):
+            if h not in touched and not inspect(i):
                 continue
             examined.append(i)
             j=i-w
