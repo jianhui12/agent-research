@@ -26,7 +26,7 @@ class View:
 
 
 def propose(name, view, train):
-    if name.startswith("v"):
+    if name.startswith("v") and name[1:].isdigit():
         return import_module(".cc"+name[1:],__package__).select(view,train)
     out = []
     for i,old in enumerate(view.old):

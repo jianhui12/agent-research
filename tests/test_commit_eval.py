@@ -37,3 +37,8 @@ def test_no_signal_no_promotion():
     a=arm(r,"v102",[])
     d=compare([a],[a],bootstrap([r]))
     assert not d["pass_dev"] and d["p"]==1 and d["saved"][4]==1
+
+
+def test_vote_is_a_control_not_a_version():
+    assert arm(row(),"vote",[])["saved"]==1
+    assert arm(row(),"always_a",[])["calls"]==3
