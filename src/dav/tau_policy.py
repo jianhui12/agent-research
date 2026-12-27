@@ -260,7 +260,40 @@ class V160(V158):
         return super().query(left) if self.group else None
 
 
+class V161(V160):
+    @staticmethod
+    def score(v,u,seen):
+        return 1/(1+sum(v[i]!=x and i not in seen for i,x in enumerate(u)))
+
+    @classmethod
+    def cutoff(cls,cal):
+        harmful=defaultdict(lambda:-1.)
+        for r in cal.rows:
+            group=r["group"]
+            harmful[group]=max(harmful[group],-1.)
+            p=V160(cal,"v160",observe(r))
+            if not p.group:
+                continue
+            for i in p.reps:
+                u=p.commit(i,r["reviews"]["other"][i]["value"])
+            v=r["v"]
+            s=r["scores"]
+            if u!=v and s[key(v)]["y"] and not s.get(key(u),{}).get("y",0):
+                harmful[group]=max(harmful[group],cls.score(v,u,p.seen))
+        rank=(9*(len(harmful)+1)+9)//10
+        return (sorted(harmful.values())+[float("inf")])[rank-1]
+
+    def commit(self,i,z):
+        u=super().commit(i,z)
+        v=self.o["v"]
+        if u==v or self.score(v,u,self.seen)>self.cutoff(self.cal):
+            return u
+        return v
+
+
 def make_policy(cal,arm,o):
+    if arm=='v161':
+        return V161(cal,arm,o)
     if arm=='v160':
         return V160(cal,arm,o)
     if arm=='v159':
