@@ -26,13 +26,13 @@ def run(t,initial,name,pay):
         z=replace(context(t,old,meta,i,covered),better=m["better"],peers=m["peers"])
         reachable=[] if leaf else [w+1+h for h in range(w)
                     if i in t["parents"][w+1+h] and h not in covered]
-        p=dict(rest=[v for u,v in enumerate(belief) if u!=j],tool=m["tool"]/unit,
+        p=dict(prior=belief[:j],later=belief[j+1:],rest=[v for u,v in enumerate(belief) if u!=j],tool=m["tool"]/unit,
                tool_future=sum(meta[u]["tool"]/unit for u in reachable),
                exposed=[belief[u] for u in reachable])
         audit=dict(i=i,forced=forced,before=belief[j],tied=z.peers>1)
         audit["take"]=take=bool(forced or direct or dense or
                     (probe(z) if legacy else policy.trigger(z,p)))
-        audit.update({k:v for k,v in p.items() if k not in ("rest","exposed")})
+        audit.update({k:v for k,v in p.items() if k not in ("rest","exposed","prior","later")})
         events.append(audit)
         if not take:
             continue
