@@ -1,0 +1,20 @@
+{
+  "phase": "h2",
+  "arms": [
+    "v164",
+    "qwen",
+    "mistral",
+    "v158",
+    "self",
+    "random",
+    "v162",
+    "v170",
+    "v171",
+    "v169"
+  ],
+  "bank_sha256": "59b748d5f537d3280a1911b96db87862d8b3b251ce399902df17fa75cb92955c",
+  "selection": "按预注册的开发晋级序列 v158→v164→v169，选 v169。主要消融 v164 使用相同路由、去掉对象保留约束。另有固定 qwen、mistral、v158（Gemma）、self（Phi）、random、全局路由 v162、压缩 v170、滚动 v171。相同初答、时限和复核上限，比较单臂实际用时、共同完成次数。另以半时限共同截取前缀评估时限敏感性。即使机制对照获胜也须击败最强可部署对照才能称为独立优势。",
+  "budget": "K=min(2,writes), time=K*cal(p90 review+p90 replay)",
+  "metric": "whole-task Y, no exclusion for tool error or late review",
+  "seed": 15219
+}
