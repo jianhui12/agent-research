@@ -32,6 +32,17 @@ def support(plan,slots):
     return out
 
 
+def scope(plan):
+    from collections import Counter
+    out={}
+    for _,_,i,options,_ in plan:
+        if i is None or "item_ids" not in options[0]:
+            continue
+        bags=[Counter(t["item_ids"]) for t in options]
+        out[i]=[[a<=b for b in bags] for a in bags]
+    return out
+
+
 def annotate(records,root):
     wanted={r["id"]:r for r in records}
     for phase,rows in split_inputs(Path(root)).items():
@@ -42,6 +53,7 @@ def annotate(records,root):
             if tid in wanted:
                 slots,plan=prepare(d,r["task_id"],r["traj"])
                 wanted[tid]["links"]=links(plan)
+                wanted[tid]["scope"]=scope(plan)
                 wanted[tid]["support"]=support(plan,slots)
     if not all("links" in r for r in records):
         raise ValueError("missing transaction structure")

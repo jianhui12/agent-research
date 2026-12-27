@@ -8,7 +8,7 @@ from .tau_metric import q90
 
 
 def observe(row):
-    return dict({k:row[k] for k in ("id","x","v","k","domain","support") if k in row},links=row.get("links",[]))
+    return dict({k:row[k] for k in ("id","x","v","k","domain","support","scope") if k in row},links=row.get("links",[]))
 
 
 def apply(v,updates):
@@ -440,7 +440,20 @@ class V168(V166):
         return u
 
 
+class V169(V164):
+    def commit(self,i,z):
+        proposal=super().commit(i,z)
+        v=self.o["v"]
+        for j,matrix in self.o.get("scope",{}).items():
+            if not matrix[v[j]][proposal[j]]:
+                return getattr(self,"last_safe",v)
+        self.last_safe=proposal
+        return proposal
+
+
 def make_policy(cal,arm,o):
+    if arm=='v169':
+        return V169(cal,arm,o)
     if arm=='v168':
         return V168(cal,arm,o)
     if arm=='v167':

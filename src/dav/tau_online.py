@@ -6,14 +6,13 @@ from pathlib import Path
 from random import Random
 
 from .tau_tasks import Sandbox,split_inputs,prepare,actions,grade,reference,seed,PIN
-from .tau_worker import worker,Q,G,P,M
+from .tau_worker import worker,Q,G
 from .tau_bank import options,base,draw,key,dump,revision
 from .tau_replay import result,controls,load_bank
 from .tau_policy import observe,Calibration,make_policy
 from .tau_metric import stats
 
 MODELS={"same":Q,"other":G}
-SECOND={"same":P,"other":G,"qwen":Q,"mistral":M}
 
 
 def live(box,w,cal,r,slots,plan,arm,initial):
@@ -33,8 +32,7 @@ def live(box,w,cal,r,slots,plan,arm,initial):
         if request is None:
             break
         i,a=request
-        role="same" if a=="qwen" else a
-        z=draw(w,slots,o["id"],role,i,cal.providers[a])
+        z=draw(w,slots,o["id"],a,i,MODELS[a])
         u=pol.commit(i,z["value"])
         state=history[-1]
         if u!=v and perf_counter()-t<=deadline:
@@ -53,11 +51,12 @@ def episode(box,w,d,g,record,phase,cal,arms):
     tid=d+"-"+str(record["task_id"])
     t=perf_counter()
     slots,plan=prepare(d,record["task_id"],record["traj"])
-    draft=[draw(w,slots,tid,"draft",i,cal.providers["same"]) for i in range(len(slots))]
+    draft=[draw(w,slots,tid,"draft",i,Q) for i in range(len(slots))]
     r=base(slots,tid,g,d,phase,plan,draft)
-    from .tau_links import links,support
+    from .tau_links import links,support,scope
     r["links"]=links(plan)
     r["support"]=support(plan,slots)
+    r["scope"]=scope(plan)
     init=box.execute(d,actions(plan,r["v"]))
     setup=perf_counter()-t
     order=list(arms)
@@ -78,7 +77,6 @@ def episode(box,w,d,g,record,phase,cal,arms):
 
 def main():
     p=options()
-    p.add_argument("--extra",type=Path)
     p.add_argument("--freeze",type=Path,required=True)
     p.add_argument("--bank",type=Path,required=True)
     p.add_argument("--phase",choices=["check","h1","h2"],required=True)
@@ -88,8 +86,6 @@ def main():
     records,h=load_bank(a.bank)
     assert cfg["bank_sha256"]==h
     cal=Calibration([r for r in records if r["phase"]=="cal"])
-    assert bool(a.extra)==(cfg["phase"]=="h2")
-    cal.providers=SECOND if a.extra else MODELS
     arms=cfg["arms"]
     assert len(arms)==len(set(arms))
     box=Sandbox(a.root)
