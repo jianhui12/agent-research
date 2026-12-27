@@ -68,6 +68,7 @@ class Pay:
         self.live=live
         self.paid={}
         self.extra=0.
+        self.loader_s=0.
         self.fresh=0
         self.used_tools=0
         self.tool_time=0.
@@ -86,7 +87,10 @@ class Pay:
                 self.used_tools+=1
                 self.new_tool_time+=z["seconds"]
             else:
-                z=self.worker().infer(text,False,seed)
+                before=monotonic()
+                worker=self.worker()
+                self.loader_s+=monotonic()-before
+                z=worker.infer(text,False,seed)
                 self.fresh+=1
             self.bank[k]=dict(z,i=i,ps=list(ps),role=role,prompt=text,seed=seed)
         else:
@@ -100,7 +104,7 @@ class Pay:
 
     def stats(self):
         ls=[z for z in self.paid.values() if z["role"]!="tool"]
-        return dict(requests=list(self.paid),tools=len(self.paid)-len(ls),tool_s=self.tool_time,
+        return dict(loader_s=self.loader_s,requests=list(self.paid),tools=len(self.paid)-len(ls),tool_s=self.tool_time,
             calls=len(ls),tokens=sum(z["input"]+z["output"] for z in ls),
             invalid=sum(z["invalid"] for z in ls),model_s=sum(z["model_s"] for z in ls),
             service=sum(z["seconds"] for z in ls),live=self.live)
@@ -115,4 +119,4 @@ def initialize(t,pay):
         r=pay.get(i,ps,"initial",prompt(z["value"],"initial"))
         old.append(r["value"])
         meta.append(describe(z["value"],r["value"],r["seconds"],z["seconds"]))
-    return dict(old=old,meta=meta,init=pay.stats(),init_s=monotonic()-start)
+    return dict(old=old,meta=meta,init=pay.stats(),init_s=monotonic()-start-pay.loader_s)

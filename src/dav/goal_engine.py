@@ -65,7 +65,7 @@ def run(t,initial,name,pay):
     stamp=monotonic()
     materialize(t,old,out,writes)
     graph_s=monotonic()-stamp
-    elapsed=monotonic()-started+pay.extra
+    elapsed=monotonic()-started+pay.extra-pay.loader_s
     stats=pay.stats()
     count=sum(z["take"] for z in events)
     assert count==stats["tools"]<=t["budgets"][1]
