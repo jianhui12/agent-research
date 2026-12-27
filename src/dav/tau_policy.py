@@ -247,7 +247,17 @@ class V158(Policy):
         return apply(v,moves) if len(moves)<=self.o["k"] else v
 
 
+class V159(V158):
+    def commit(self,i,z):
+        proposal=super().commit(i,z)
+        if not self.group:
+            return proposal
+        return apply(self.o["v"],{j:proposal[j] for j in self.seen})
+
+
 def make_policy(cal,arm,o):
+    if arm=='v159':
+        return V159(cal,arm,o)
     if arm=='v158':
         return V158(cal,arm,o)
     if arm=='v157':
