@@ -18,6 +18,9 @@ def run(t,initial,name,pay):
     out=list(old);covered=set();writes=set();events=[]
     unit=max(.001,median(m["cost"] for m in meta))
     belief=[.70 if m["alarm"] or m["better"] else 1/m["peers"] for m in meta]
+    certified=policy.certificates(t,initial) if hasattr(policy,"certificates") else set()
+    for j in certified:
+        belief[j]=1.
     for i in list(range(w+1))+t["leaves"]:
         leaf=i>w
         j=i-w if leaf else i
@@ -26,7 +29,7 @@ def run(t,initial,name,pay):
         z=replace(context(t,old,meta,i,covered),better=m["better"],peers=m["peers"])
         reachable=[] if leaf else [w+1+h for h in range(w)
                     if i in t["parents"][w+1+h] and h not in covered]
-        p=dict(prior=belief[:j],later=belief[j+1:],rest=[v for u,v in enumerate(belief) if u!=j],tool=m["tool"]/unit,
+        p=dict(certified=j in certified and not forced,prior=belief[:j],later=belief[j+1:],rest=[v for u,v in enumerate(belief) if u!=j],tool=m["tool"]/unit,
                tool_future=sum(meta[u]["tool"]/unit for u in reachable),
                exposed=[belief[u] for u in reachable])
         audit=dict(i=i,forced=forced,before=belief[j],tied=z.peers>1)
