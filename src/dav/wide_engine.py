@@ -18,6 +18,7 @@ class Rule:
     review: object=None
     accept: object=None
     repeat: object=None
+    group_skip: object=None
 
 
 def old_probe(i,x,y,b,c,leaf):
@@ -111,6 +112,9 @@ def run(t,old,name,lookup,live=False):
         leaf=i in leaves
         y0=old[i]
         if not (force or cfg.full or cfg.probe(i,x,y0,b,c,leaf)):
+            continue
+        if (leaf and not force and not cfg.full and cfg.group_skip and
+                cfg.group_skip(t,old,i,x)):
             continue
         a=meter.read("a",i,x)
         y=a["value"]
