@@ -1,0 +1,17 @@
+{
+  "phase": "h1",
+  "arms": [
+    "v159",
+    "v152",
+    "random",
+    "self",
+    "overwrite",
+    "v160",
+    "v158"
+  ],
+  "bank_sha256": "76d407b0bf1610f183dcbbe7aa937a933d535a9f1812c85ea907ad86853d2aff",
+  "selection": "v158 是唯一通过开发门槛的候选。主要机制对照 v159 固定相同查询且禁止跨代表传播，同时与 v152 单步、random 随机、self 同源、overwrite 无条件和 v160 结构停止比较。必须优于最强对照才称独立优势。",
+  "budget": "K=min(2,writes), time=K*cal(p90 review+p90 replay)",
+  "metric": "whole-task Y, no exclusion for tool error or late review",
+  "seed": 15219
+}
