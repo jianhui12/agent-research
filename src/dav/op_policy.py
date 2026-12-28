@@ -381,8 +381,83 @@ class V17(V16):
         return result
 
 
+def catalogue_repair(h,draft,read):
+    """Resolve the new SKU only, keeping the same old item, order and payment."""
+    if len(h)<2 or h[-2]!=("agent",read) or h[-1][0]!="tool" or not admissible(h,draft):
+        return None
+    kw=draft["kwargs"]
+    if len(kw["item_ids"])!=1 or read["name"]!="get_product_details":
+        return None
+    catalog=next((r for a,r in reversed(list(records(h))) if a==read),None)
+    if not isinstance(catalog,dict) or catalog.get("product_id")!=read["kwargs"]["product_id"]:
+        return None
+    order=lookup(h)[2][kw["order_id"]]
+    items=[v for v in order["items"] if v["item_id"]==kw["item_ids"][0]]
+    if len(items)!=1 or items[0]["product_id"]!=catalog["product_id"]:
+        return None
+    label=items[0]["name"].lower()
+    variants=catalog["variants"]
+    for q,x in reversed(h):
+        if q!="customer" or label not in x.lower():
+            continue
+        text=re.split(r"\b(?:i want|make it|make the|change it to|replace it with)\b",x.lower())[-1]
+        if re.search(r"\b(no|not|without|except|or|avoid|don't|currently|cancel)\b",text):
+            return None
+        evidence={}
+        for f in items[0]["options"]:
+            values={str(v["options"][f]).lower() for v in variants.values() if f in v["options"]}
+            match=[v for v in values if re.search(r"(?<![\w.])"+re.escape(v)+r"(?!\w)",text)]
+            if len(match)>1:
+                return None
+            if match:
+                evidence[f]=match[0]
+        if not evidence:
+            return None
+        possible=[sku for sku,v in variants.items() if v["available"] and sku not in kw["item_ids"]
+                  and all(str(v["options"].get(f,"")).lower()==c for f,c in evidence.items())]
+        if len(possible)==1:
+            return dict(draft,kwargs=dict(kw,new_item_ids=possible))
+        return None
+    return None
+
+
+class V18(V16):
+    deferred=None
+
+    def __init__(self,*args):
+        super().__init__(*args)
+        self.policy.prerequisite=self.probe
+
+    def probe(self,h,draft):
+        read=product_gap(h,draft)
+        if not read or not admissible(h,draft) or len(draft["kwargs"]["item_ids"])!=1:
+            return None
+        t=self.clock()
+        steps=18-sum(r=="agent" for r,x in h)
+        late=sum(r=="customer" for r,x in h)>=5
+        direct,review=routes(confidence(h,draft),t,steps,late,self.exit_model)
+        # A public catalog query consumes a tool step and avoids another user turn.
+        value=routes(.78,t-.25,steps-1,late,self.exit_model)[0]-.01
+        if value>max(direct,review):
+            self.deferred=(read,draft)
+            self.note("catalog",direct=direct,review=review,catalog=value)
+            return read
+        return None
+
+    def plan(self,h,left):
+        if self.deferred:
+            read,draft=self.deferred
+            self.deferred=None
+            candidate=catalogue_repair(h,draft,read)
+            if candidate:
+                self.note("bound")
+                return candidate
+            self.note("ambiguous")
+        return super().plan(h,left)
+
+
 def build(arm,tools,wiki,call):
     if arm=="plain":
         return Agent(arm,tools,wiki,call)
-    table={"v17":V17,"v16":V16,"v15":V15,"v14":V14,"v13":V13,"v12":V12,"v11":V11,"fixed":Fixed,"v10":V10}
+    table={"v18":V18,"v17":V17,"v16":V16,"v15":V15,"v14":V14,"v13":V13,"v12":V12,"v11":V11,"fixed":Fixed,"v10":V10}
     return table[arm](tools,wiki,call)
