@@ -19,3 +19,11 @@ def test_pool_launch(monkeypatch):
     monkeypatch.setattr(live_pool,"gpu_stats",lambda _: "17000,0")
     monkeypatch.setattr(live_pool.sp,"check_output",lambda *a,**kw:"f"*64)
     assert live_pool.launch(SimpleNamespace(volume="ollama",image="image"),1,"id")=="f"*64
+
+
+def test_visible_prefix():
+    from dav.live_agent import bind_order
+    draft={"name":"get_order_details","kwargs":{"order_id":"W123"}}
+    assert bind_order(draft,[("customer","#W1234")])==draft
+    assert bind_order(draft,[("customer","#W123")])["kwargs"]["order_id"]=="#W123"
+    assert bind_order(draft,[("agent","#W123")])==draft

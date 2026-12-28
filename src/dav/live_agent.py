@@ -64,6 +64,17 @@ def subset_violation(x,y):
     return not items(x)<=items(y)
 
 
+def bind_order(a,hist):
+    # Restore a schema prefix only when the exact spelling is already visible.
+    if a is not None:
+        value=a["kwargs"].get("order_id")
+        if isinstance(value,str) and re.fullmatch("W[0-9]+",value):
+            visible="\n".join(str(x) for role,x in hist if role in ("customer","tool"))
+            if re.search("#"+value+r"\b",visible):
+                return dict(a,kwargs=dict(a["kwargs"],order_id="#"+value))
+    return a
+
+
 def proposal_prompt(wiki,tools,history):
     return ("You are the service agent. Follow this policy:\n"+wiki+
         "\nAvailable tools with typed arguments:\n"+tools+
@@ -140,14 +151,14 @@ class Agent:
         def ask(role,model,prompt,limit,fmt="json"):
             return self.model(role,model,[dict(role="user",content=prompt)],limit,fmt)
         raw=ask("actor",Q,proposal_prompt(self.wiki,self.tools,render(hist,8300)),156)
-        draft=parse(raw,self.names)
+        draft=bind_order(parse(raw,self.names),hist)
         if not draft:
             self.invalid+=1
             draft=say("Could you clarify what you would like me to do next?")
         if self.event or self.policy.arm=="plain" or not self.policy.eligible(hist,draft):
             return draft
         before=left()
-        alt=parse(ask("propose",M,alternative_prompt(self.tools,render(hist,5500),draft),148),self.names)
+        alt=bind_order(parse(ask("propose",M,alternative_prompt(self.tools,render(hist,5500),draft),148),self.names),hist)
         out=ask("judge",P,judge_prompt(render(hist,6200),draft,alt),24,JUDGE)
         try:
             vote=json.loads(out)["choice"]
