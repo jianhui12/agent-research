@@ -158,8 +158,29 @@ class V11(V10):
         return super().plan(h,left)
 
 
+def outstanding(h,chosen,event):
+    if not event or event["index"]!=len(h) or chosen["name"]!="respond":
+        return None
+    draft=event["draft"]
+    msg=chosen["kwargs"]["content"]
+    if draft["name"] not in WRITES or not admissible(h,draft):
+        return None
+    promise="?" not in msg and re.search(r"\b(will|initiated|successfully|processed|completed|has been)\b",msg,re.I)
+    return draft if event["vote"]==2 or promise else None
+
+
+class V12(V11):
+    def plan(self,h,left):
+        choice=super().plan(h,left)
+        retained=outstanding(h,choice,self.event)
+        if retained:
+            self.note("retained")
+            return retained
+        return choice
+
+
 def build(arm,tools,wiki,call):
     if arm=="plain":
         return Agent(arm,tools,wiki,call)
-    table={"v11":V11,"fixed":Fixed,"v10":V10}
+    table={"v12":V12,"v11":V11,"fixed":Fixed,"v10":V10}
     return table[arm](tools,wiki,call)
