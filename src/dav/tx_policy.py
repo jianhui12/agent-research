@@ -260,7 +260,70 @@ class V27(V26):
             return super().group_step(h,left,pending)
 
 
-TABLE={"v27":V27,"v26":V26,"v25":V25,"v24":V24,"v23":V23,"v22":V22,"v21":V21,"v20":V20}
+from .op_policy import confidence,routes
+
+
+def supported(h,a):
+    k=a["kwargs"]
+    s=next((x.lower() for t,x in reversed(h) if t=="customer"),"")
+    if re.search(r"\b(not|never|instead|except|without|if|unless|don't|avoid|or)\b",s):
+        return False
+    if a["name"]=="modify_pending_order_payment":
+        pm=k.get("payment_method_id")
+        return (isinstance(pm,str) and pm in account(h).get("payment_methods",{})
+                and bool(re.search(r"(?<!\w)"+re.escape(pm.lower())+r"(?!\w)",s))
+                and not shortfall(h,a))
+    if a["name"]=="modify_pending_order_address":
+        return all(isinstance(k.get(f),str) and k[f].strip() and k[f].lower() in s
+                   for f in ("address1","city","state","zip"))
+    return False
+
+
+def tail_need(h,a):
+    """A visible outstanding order or a distinct requested item change."""
+    done={b["kwargs"].get("order_id") for b,r in records(h) if b["name"] in WRITES
+          and isinstance(r,dict)}
+    oid=a["kwargs"].get("order_id")
+    text=words(h)
+    mentioned={"#"+v.upper() for v in re.findall(r"\b(w\d+)\b",text)}
+    if (mentioned & set(account(h).get("orders",[])))-done-{oid}:
+        return 1
+    if a["name"] in ("modify_pending_order_address","modify_pending_order_payment"):
+        items=lookup(h)[2].get(oid,{}).get("items",[])
+        return int(any(v["name"].lower() in text for v in items))
+    return 0
+
+
+def margin(q,t,b,late,more):
+    # An extra explicit transaction needs its own request, consent and write.
+    return routes(q,t-3.7*more,b-3*more,late)
+
+
+class V28(V27):
+    tail=True
+    boundary=True
+
+    def allocate(self,h,draft):
+        if not self.boundary or draft["name"] not in WRITES or not admissible(h,draft):
+            return super().allocate(h,draft)
+        t,b=self.clock(),18-len(h)//2
+        late=sum(r=="customer" for r,x in h)>=5
+        prior=confidence(h,draft)
+        q=.96 if supported(h,draft) else prior
+        depth=tail_need(h,draft) if self.tail else 0
+        direct,review=margin(q,t,b,late,depth)
+        x,y=margin(prior,t,b,late,0)
+        u,v=margin(q,t,b,late,0)
+        self.note("pay_review" if review>direct else "save_review",quality=q,prior=prior,
+                  more=depth,t=t,b=b,margin=review-direct,old=y-x,short=v-u)
+        return review>direct
+
+
+class NoTail28(V28):
+    tail=False
+
+
+TABLE={"v28":V28,"noTail28":NoTail28,"v27":V27,"v26":V26,"v25":V25,"v24":V24,"v23":V23,"v22":V22,"v21":V21,"v20":V20}
 
 
 def build(arm,*args):
