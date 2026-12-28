@@ -206,7 +206,58 @@ class V4(V2):
         return preflight(hist,draft) or super().select(hist,draft,alt,vote)
 
 
+def latest_order(hist):
+    for role,entry in reversed(hist):
+        if role=="tool":
+            try:
+                obj=json.loads(entry)
+            except (ValueError,TypeError):
+                continue
+            if isinstance(obj,dict) and obj.get("order_id") and obj.get("status")=="pending":
+                return obj["order_id"]
+    return None
+
+
+def authorized(hist,a):
+    if len(hist)<2 or hist[-1][0]!="customer" or hist[-2][0]!="agent":
+        return False
+    q=hist[-2][1]
+    if q["name"]!="respond":
+        return False
+    answer=hist[-1][1].lower()
+    prompt=q["kwargs"]["content"].lower()
+    kw=a["kwargs"]
+    order=kw.get("order_id")
+    reason=kw.get("reason")
+    if not isinstance(order,str) or not isinstance(reason,str) or not order or not reason:
+        return False
+    if re.search(r"\b(no(?! longer needed)|not|except|but|instead|unless|wait|different)\b",answer):
+        return False
+    reasons=("ordered by mistake","no longer needed")
+    if reason not in reasons or order.lower() not in prompt or "cancel" not in prompt:
+        return False
+    options=[r for r in reasons if r in prompt]
+    specified=[r for r in reasons if r in answer]
+    return affirmative(hist) and (specified==[reason] or (not specified and options==[reason]))
+
+
+class V5(V4):
+    def constrain(self,hist,a):
+        if a["name"]=="cancel_pending_order":
+            return a if authorized(hist,a) else pending(a)
+        if a["name"]=="respond":
+            order=latest_order(hist)
+            s=a["kwargs"]["content"].lower()
+            if order and "cancel" in s and ("reason" in s or "mistake" in s):
+                return say("Order "+order+" is pending. Do you authorize cancellation? "
+                           "If yes, specify the reason with your confirmation: ordered by mistake "
+                           "or no longer needed. Otherwise tell me what to change.")
+        return a
+
+
 def policy(arm):
+    if arm=='v5':
+        return V5(arm)
     if arm=='v4':
         return V4(arm)
     if arm=='v3':
@@ -231,6 +282,10 @@ class Agent:
         self.invalid=0
 
     def run(self,hist,left):
+        a=self.propose(hist,left)
+        return self.policy.constrain(hist,a) if hasattr(self.policy,"constrain") else a
+
+    def propose(self,hist,left):
         def ask(role,model,prompt,limit,fmt="json"):
             return self.model(role,model,[dict(role="user",content=prompt)],limit,fmt)
         raw=ask("actor",Q,proposal_prompt(self.wiki,self.tools,render(hist,8300)),156)
