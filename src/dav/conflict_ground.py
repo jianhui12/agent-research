@@ -76,8 +76,8 @@ def _variants(h, text, item):
                   and all(str(v["options"][k]).lower() == value for k,value in wanted.items()))
 
 
-def _proposals(h):
-    uid, profile, orders = lookup(h)
+def _proposals(h, read):
+    uid, profile, orders = read(h)
     if not uid or profile.get("user_id") != uid:
         return
     start = max((i+1 for i,(r,a) in enumerate(h) if r == "agent" and a["name"] in WRITES), default=0)
@@ -144,11 +144,11 @@ def _proposals(h):
                 yield action(name, new_item_ids=[sku], **args)
 
 
-def ground(h):
+def ground(h, read=lookup):
     """仅返回 1 至 4 个通过完整票据预检的不同方案。五解以上整组放弃。"""
     good = {}
     try:
-        for a in _proposals(h):
+        for a in _proposals(h, read):
             if ticket(h, a):
                 good[key(a)] = a
                 if len(good) > 4:

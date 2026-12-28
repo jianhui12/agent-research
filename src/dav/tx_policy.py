@@ -390,6 +390,9 @@ TABLE={"v29":V29,"static29":Static29,"fixed29":Fixed29,"noTail29":NoTail29,"allG
 
 
 def build(arm,*args):
+    if arm.endswith("35"):
+        from .conflict_profile import make as make35
+        return make35(arm,*args)
     if arm.endswith("34"):
         from .conflict_policy import make as make34
         return make34(arm,*args)

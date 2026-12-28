@@ -62,12 +62,15 @@ def _label(field, a, order, methods, catalogs):
     return " + ".join(labels), aliases
 
 
-def question(h, proposals):
+def question(h, proposals, read=None):
     """Recheck every proposal on this prefix. No question if one field cannot separate all options."""
     if not 2 <= len(proposals) <= 6 or not all(ticket(h, a) for a in proposals):
         return
-    uid, _, orders = lookup(h)
-    profile = account(h)
+    if read is None:
+        uid, _, orders = lookup(h)
+        profile = account(h)
+    else:
+        uid, profile, orders = read(h)
     if not uid or profile.get("user_id") != uid:
         return
     methods = profile.get("payment_methods", {})
