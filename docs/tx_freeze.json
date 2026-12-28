@@ -1,0 +1,30 @@
+{
+  "k": 2,
+  "steps": 18,
+  "seed": 11207,
+  "T": 20,
+  "n": 36,
+  "arms": [
+    "plain",
+    "v14",
+    "v19",
+    "fixed29",
+    "static29",
+    "allGroup29",
+    "noTail29",
+    "v28",
+    "clone_v29",
+    "fresh_v29",
+    "v29"
+  ],
+  "candidate": "v29",
+  "baseline": "v14",
+  "comparison": "fixed29",
+  "phase": "hold",
+  "source": "cdedd121bfb7fb4cad6ada4220423c3bd43934e6",
+  "status": "exploratory_no_dev_promotion",
+  "budget": [
+    360,
+    36
+  ]
+}
