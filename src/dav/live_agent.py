@@ -435,7 +435,18 @@ class V9(V8):
         return None
 
 
+class Canonical(Decision):
+    """Pure normalization ablation without review calls or other modifications."""
+    def prerequisite(self,hist,draft):
+        return preflight(hist,draft) or lookup_probe(hist)
+
+    def eligible(self,hist,draft):
+        return False
+
+
 def policy(arm):
+    if arm=="canonical":
+        return Canonical(arm)
     if arm=='v9':
         return V9(arm)
     if arm=='v8':

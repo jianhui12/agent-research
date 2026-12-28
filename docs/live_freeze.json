@@ -1,0 +1,33 @@
+{
+  "arms": [
+    "plain",
+    "canonical",
+    "count",
+    "regen",
+    "v2",
+    "v8",
+    "v9",
+    "v4"
+  ],
+  "T": 75,
+  "seed": 11027,
+  "K": 2,
+  "n": 16,
+  "steps": 18,
+  "cache": false,
+  "dev": "c3053f4e472ece39fc6f8f812cc70510cfd4729a",
+  "target": "v4",
+  "primary": "count",
+  "cost": {
+    "seconds": 224,
+    "credits": 24,
+    "permutations": 2048,
+    "cuts": [
+      10,
+      15,
+      20,
+      37.5,
+      75
+    ]
+  }
+}
