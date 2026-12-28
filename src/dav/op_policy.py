@@ -1,0 +1,131 @@
+"""Transaction recovery sees public history only. No task, reward or reference access."""
+from collections import Counter
+import json
+import re
+from .live_agent import Agent,compact,say,records,WRITES
+
+
+def action(name,**kwargs):
+    return dict(name=name,kwargs=kwargs)
+
+
+def words(h):
+    return " ".join(x.lower() for q,x in h if q=="customer")
+
+
+def identity(h):
+    ids={h[i+1][1].strip() for i,(q,x) in enumerate(h[:-1])
+         if q=="agent" and x["name"].startswith("find_user_id_") and h[i+1][0]=="tool"
+         and re.fullmatch(r"[\w.-]+",h[i+1][1].strip())}
+    return next(iter(ids)) if len(ids)==1 else None
+
+
+def lookup(h):
+    uid=identity(h)
+    orders={}
+    profile={}
+    if uid:
+        for a,r in records(h):
+            if not isinstance(r,dict) or r.get("user_id")!=uid:
+                continue
+            if a["name"]=="get_user_details":
+                profile=r
+            elif a["name"]=="get_order_details" and a["kwargs"].get("order_id")==r.get("order_id"):
+                orders[r["order_id"]]=r
+    return uid,profile,orders
+
+
+def admissible(h,a):
+    uid,profile,orders=lookup(h)
+    k=a["kwargs"]
+    name=a["name"]
+    if not uid:
+        return False
+    if name=="modify_user_address":
+        return k.get("user_id")==uid
+    number=k.get("order_id")
+    if not isinstance(number,str) or number not in orders:
+        return False
+    order=orders[number]
+    if order.get("status")!=("delivered" if "delivered" in name else "pending"):
+        return False
+    if name=="cancel_pending_order":
+        return k.get("reason") in ("ordered by mistake","no longer needed")
+    if name.endswith("_items"):
+        ids=k.get("item_ids")
+        if not isinstance(ids,list) or not ids or not all(isinstance(s,str) for s in ids):
+            return False
+        if not Counter(ids)<=Counter(s["item_id"] for s in order["items"]):
+            return False
+        if not isinstance(k.get("payment_method_id"),str):
+            return False
+        if name=="return_delivered_order_items":
+            pm=k["payment_method_id"]
+            return any(p["payment_method_id"]==pm for p in order["payment_history"]) or (
+                pm.startswith("gift_card_") and pm in profile.get("payment_methods",{}))
+        return isinstance(k.get("new_item_ids"),list) and len(k["new_item_ids"])==len(ids)
+    return name.startswith("modify_pending_order_")
+
+
+def approval(text):
+    return bool(re.fullmatch(r"yes(?:[,\s.!]+(?:please|go ahead|proceed|do it|thank you|that's correct))*[!.\s]*",
+                             text.strip().lower()))
+
+
+def question(a):
+    return say("Nothing has been changed. Please check all the items and details: "+
+               a["name"].replace("_"," ")+" "+compact(a["kwargs"])+
+               ". Do you authorize this transaction? Please reply yes or specify changes.")
+
+
+class Fixed(Agent):
+    def __init__(self,tools,wiki,call):
+        super().__init__("v4",tools,wiki,call)
+        self.trace=[]
+        self.ticket=None
+
+    def note(self,kind,**data):
+        self.trace.append(dict(kind=kind,**data))
+
+    def plan(self,h,left):
+        return self.propose(h,left)
+
+    def run(self,h,left):
+        old=self.ticket
+        self.ticket=None
+        if old:
+            i,ask,a=old
+            if len(h)==i+2 and h[i]==("agent",ask) and h[-1][0]=="customer" and approval(h[-1][1]):
+                if admissible(h,a):
+                    self.note("redeem")
+                    return a
+            self.note("expired")
+        a=self.plan(h,left)
+        if a["name"] not in WRITES:
+            return a
+        if not admissible(h,a):
+            self.note("blocked")
+            return say("I cannot verify these transaction details yet. Could you check the order and requested changes?")
+        ask=question(a)
+        self.ticket=(len(h),ask,json.loads(compact(a)))
+        self.note("asked")
+        return ask
+
+
+class V10(Fixed):
+    def plan(self,h,left):
+        uid,profile,orders=lookup(h)
+        read=action("get_user_details",user_id=uid)
+        if uid and not profile and not orders and re.search(
+                r"\b(order|orders|cancel|return|exchange|change|modify|refund|package|swap)\b",words(h)):
+            if not any(a==read for a,_ in records(h)):
+                self.note("profile")
+                return read
+        return super().plan(h,left)
+
+
+def build(arm,tools,wiki,call):
+    if arm=="plain":
+        return Agent(arm,tools,wiki,call)
+    table={"fixed":Fixed,"v10":V10}
+    return table[arm](tools,wiki,call)
