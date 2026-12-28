@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import sys
 
-from .intent_sample import splits
+from .intent_single import study
 from .live_env import environment, load
 from .op_policy import WRITES, lookup
 from .suffix_audit import observations, require
@@ -127,9 +127,9 @@ def empty_reward(r):
 
 
 def main(name):
-    require(__debug__ and name in ("ic31","ic32"))
+    require(__debug__ and name in ("ic31","ic32","ic33"))
     root = Path("results/external_tau_59a200c")
-    rows, arms, info = replay(Path("results/dav_live_"+name), "dev", splits(root))
+    rows, arms, info = replay(Path("results/dav_live_"+name), "dev", study(root, name))
     cat = load(root)["retail/train"]
     target = arms[-1]
     direct = "direct"+target[1:]

@@ -50,7 +50,7 @@ def counts(e, refs, guarded):
             continue
         plans = [a for j, src, a in cand if j == i and src == "plan"]
         require(len(plans) == 1)
-        t = ticket(h[:i], plans[0])
+        t = ticket(h[:i], plans[0], x.get("form","full"))
         require(t and t["ask"] == h[i][1] and t["scope"] == x["version"])
         tickets[i] = (t, kind)
         c["sent"] += 1
@@ -79,7 +79,8 @@ def counts(e, refs, guarded):
 def collect(path, dev, tasks):
     s = report(path, dev)
     manifest = json.loads((path/"manifest.json").read_text())
-    require(manifest["study"] == "intent31" and len(dev) == s["n"] == 12)
+    require(manifest["study"] == ("intent33" if path.name.endswith("ic33") else "intent31")
+            and len(dev) == s["n"] == 12)
     s["pid"] = manifest["pid"]
     s["models"] = manifest["models"]
     s["gpu_seconds"] = json.loads(path.with_name(path.name+"_pool").joinpath("closed.json").read_text())["gpu_seconds"]
@@ -106,11 +107,11 @@ def collect(path, dev, tasks):
 
 def main():
     root = Path("results/external_tau_59a200c")
-    dev = splits(root)["dev"]
+    from .intent_single import study
     cat = load(root)["retail/train"]
     names = sys.argv[1:] or ["ic31"]
-    require(all(name in ("ic31", "ic32") for name in names))
-    print(json.dumps({k: collect(Path("results/dav_live_"+k), dev, cat)
+    require(all(name in ("ic31", "ic32", "ic33") for name in names))
+    print(json.dumps({k: collect(Path("results/dav_live_"+k), study(root, k)["dev"], cat)
                       for k in names}, allow_nan=False))
 
 

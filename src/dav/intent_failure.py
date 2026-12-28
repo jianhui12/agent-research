@@ -4,7 +4,7 @@ from pathlib import Path
 import json
 import re
 import sys
-from .intent_sample import splits
+from .intent_single import study
 from .live_env import load
 from .op_policy import lookup, WRITES
 from .suffix_audit import observations, require
@@ -75,12 +75,12 @@ def classify(e, refs):
 
 
 def main(run):
-    require(__debug__ and run in ("ic31", "ic32"))
+    require(__debug__ and run in ("ic31","ic32","ic33"))
     root = Path("results/external_tau_59a200c")
-    rows, arms, info = replay(Path("results/dav_live_"+run), "dev", splits(root))
+    rows, arms, info = replay(Path("results/dav_live_"+run), "dev", study(root, run))
     catalog = load(root)["retail/train"]
     data = {}
-    for k in ("plain","v30","v31","direct31","actor31","v32"):
+    for k in ("plain","v30","v31","direct31","actor31","v32","long33","broad33","direct33","v33"):
         if k not in arms:
             continue
         total = defaultdict(Counter)

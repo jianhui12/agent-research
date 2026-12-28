@@ -246,10 +246,15 @@ class Intent(Agent):
         if self.duplicate(h, a):
             return self.pause()
         old = self.expired
+        if getattr(self, "brief", False):
+            t = ticket(h, a, "brief")
+            if not t:
+                return self.pause()
         self.sent.add(key(a))
         self.ticket = t
         self.note("redisclose" if old else "disclose", index=len(h),
-                  changed=diff(old, t) if old else [], version=t["scope"])
+                  changed=diff(old, t) if old else [], version=t["scope"],
+                  **({"form": t["form"]} if "form" in t else {}))
         return t["ask"]
 
 

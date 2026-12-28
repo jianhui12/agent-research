@@ -46,7 +46,9 @@ def scoped_turns(h, oid):
     return turns
 
 
-def _issue(h, a):
+def _issue(h, a, form):
+    if form not in ("full", "brief"):
+        return None
     if set(a) != {"name", "kwargs"} or not h or any(
             role == "customer" and "###STOP###" in text for role, text in h):
         return None
@@ -173,14 +175,19 @@ def _issue(h, a):
     ask = say(f"I haven't submitted this yet.{warning} May I {body}? "
               "Please reply yes to authorize it, or tell me what to change. "
               "I'll then process it and report the result.")
-    return dict(action=deepcopy(a), ask=ask, index=len(h), source=source,
-                scope={k: stamp(v) for k, v in cert.items()})
+    t = dict(action=deepcopy(a), ask=ask, index=len(h), source=source,
+             scope={k: stamp(v) for k, v in cert.items()})
+    if form == "brief":
+        t["form"] = form
+        t["ask"] = say(f"Awaiting your approval.{warning} Should I {body}? "
+                       "Please say yes or tell me what to change.")
+    return t
 
 
-def ticket(h, a):
+def ticket(h, a, form="full"):
     """Issue a proposal, never an authorization. Incomplete evidence fails closed."""
     try:
-        return _issue(h, a)
+        return _issue(h, a, form)
     except (KeyError, TypeError, IndexError, ValueError, AttributeError, InvalidOperation):
         return None
 
@@ -203,7 +210,7 @@ def valid(h, t):
     reply = h[-1][1]
     if not isinstance(reply, str) or "###STOP###" in reply:
         return False
-    if ticket(h[:-2], t.get("action")) != t:
+    if ticket(h[:-2], t.get("action"), t.get("form","full")) != t:
         return False
     return bool(approval(reply) or assent(reply) or
                 linked_yes([tuple(x) for x in h], (t["index"], t["ask"], t["action"])))

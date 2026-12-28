@@ -4,7 +4,7 @@ from pathlib import Path
 import json
 import sys
 
-from .intent_sample import splits
+from .intent_single import study
 from .intent_scope import ticket, valid
 from .intent_policy import revision
 from .op_policy import account
@@ -79,7 +79,7 @@ def challenge(h, t):
             continue
         revised = answer("Yes, but use "+method+" instead.")
         expected = dict(t["action"], kwargs=dict(t["action"]["kwargs"], payment_method_id=method))
-        fresh = ticket(revised, expected)
+        fresh = ticket(revised, expected, t.get("form","full"))
         if not fresh:
             continue
         c["alternative"] = 1
@@ -93,10 +93,10 @@ def challenge(h, t):
 
 
 def main(name):
-    require(__debug__ and name in ("ic31","ic32"))
+    require(__debug__ and name in ("ic31","ic32","ic33"))
     root = Path("results/external_tau_59a200c")
     p = Path("results/dav_live_"+name)
-    rows, arms, info = replay(p, "dev", splits(root))
+    rows, arms, info = replay(p, "dev", study(root, name))
     cat = load(root)["retail/train"]
     out = score_replay(rows, cat, [k for k in arms if "_" not in k])
     counter = Counter()
@@ -109,7 +109,7 @@ def main(name):
             if ev["kind"] not in ("disclose","redisclose") or ev["index"] >= len(h):
                 continue
             i = ev["index"]
-            t = ticket(h[:i], plans[i])
+            t = ticket(h[:i], plans[i], ev.get("form","full"))
             require(t and t["ask"] == h[i][1])
             counter.update(challenge(h[:i], t))
     print(json.dumps(dict(ledger=info, scores=out, synthetic_edits=counter), sort_keys=True))

@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import sys
 
-from .intent_sample import splits
+from .intent_single import study
 from .intent_scope import SCHEMA, ticket
 from .op_policy import lookup, account, admissible, action, records, WRITES
 from .live_env import load
@@ -76,12 +76,12 @@ def audit(e, refs):
 
 
 def main(name):
-    require(__debug__ and name in ("ic31","ic32"))
+    require(__debug__ and name in ("ic31","ic32","ic33"))
     root = Path("results/external_tau_59a200c")
-    rows, arms, info = replay(Path("results/dav_live_"+name), "dev", splits(root))
+    rows, arms, info = replay(Path("results/dav_live_"+name), "dev", study(root, name))
     cat = load(root)["retail/train"]
     out = {}
-    for arm in ("plain","v30","direct31","v31","ask32","direct32","reset32","v32"):
+    for arm in ("plain","v30","direct31","v31","ask32","direct32","reset32","v32","long33","broad33","direct33","v33"):
         if arm not in arms:
             continue
         v = Counter()

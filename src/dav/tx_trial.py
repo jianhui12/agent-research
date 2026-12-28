@@ -253,11 +253,18 @@ def main():
         a.cache.mkdir(exist_ok=True)
     arms=a.arms
     assert "plain" in arms and len(arms)==len(set(arms))
+    single=a.intent and arms[-1]=="v33"
     if a.intent:
         from .intent_sample import splits as intent_splits, PANEL_SEED
         if a.suffix or a.cache or (a.phase, a.n) not in {("smoke",1), ("dev",12)}:
             raise ValueError("intent requires fresh smoke or development")
-        tasks=intent_splits(a.root)[a.phase]
+        if single:
+            from .intent_single import study
+            tasks=study(a.root,"ic33")[a.phase]
+        else:
+            if any(arm.endswith("33") for arm in arms):
+                raise ValueError("single study requires v33 as last arm")
+            tasks=intent_splits(a.root)[a.phase]
     elif a.suffix:
         from .suffix_sample import splits as new_splits,PANEL_SEED
         if a.phase=="hold" or a.cache or not 0<a.n<=12:
@@ -274,7 +281,7 @@ def main():
            phase=a.phase,total=len(tasks),done=0,start=t0,models=pool["models"],
            tasks=tasks,deadline=BUDGET,steps=STEPS,k=2,cache=str(a.cache))
     if a.intent:
-        m.update(candidate_log=1,panel_seed=PANEL_SEED,study="intent31")
+        m.update(candidate_log=1,panel_seed=PANEL_SEED,study="intent33" if single else "intent31")
     elif a.suffix:
         m.update(candidate_log=1,panel_seed=PANEL_SEED)
     dump(a.out/"manifest.json",m)
