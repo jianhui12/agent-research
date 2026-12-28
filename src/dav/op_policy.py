@@ -204,8 +204,33 @@ class V13(V12):
         return a
 
 
+def assent(text):
+    """Only a complete positive utterance, never a substring of a new instruction."""
+    s=re.sub(r"[\s.,!]+"," ",text.lower().replace("’","'")).strip()
+    if not s.startswith("yes "):
+        return s=="yes"
+    clause=(r"(?:(?:that(?:'s| is)|everything is|it is) (?:all )?(?:right|correct)|"
+            r"that looks (?:right|correct|good)(?: to me)?|"
+            r"(?:please |just )?(?:go ahead(?: and submit it)?|submit it|do it|proceed)|"
+            r"thanks(?: so much)?|thank you|please|i'm (?:busy|in a hurry))")
+    return bool(re.fullmatch("yes(?: "+clause+")+",s))
+
+
+class V14(V13):
+    def run(self,h,left):
+        if self.ticket:
+            i,ask,a=self.ticket
+            if (len(h)==i+2 and h[i]==("agent",ask) and h[-1][0]=="customer"
+                    and not approval(h[-1][1]) and assent(h[-1][1]) and admissible(h,a)):
+                self.ticket=None
+                self.note("assent")
+                self.note("redeem")
+                return a
+        return super().run(h,left)
+
+
 def build(arm,tools,wiki,call):
     if arm=="plain":
         return Agent(arm,tools,wiki,call)
-    table={"v13":V13,"v12":V12,"v11":V11,"fixed":Fixed,"v10":V10}
+    table={"v14":V14,"v13":V13,"v12":V12,"v11":V11,"fixed":Fixed,"v10":V10}
     return table[arm](tools,wiki,call)
