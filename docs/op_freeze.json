@@ -1,0 +1,27 @@
+{
+  "seed": 11117,
+  "T": 20,
+  "k": 2,
+  "steps": 18,
+  "n": 20,
+  "target": "v14",
+  "primary": "fixed",
+  "simple": "v11",
+  "arms": [
+    "plain",
+    "fixed",
+    "v11",
+    "v13",
+    "noKeep14",
+    "noExit19",
+    "v19",
+    "v14"
+  ],
+  "cache": false,
+  "dev": "85f14ece7b14f66e12f03fd694f984c10ec9fc24",
+  "budget": {
+    "pairs": 2048,
+    "seconds": 200,
+    "extra": 16
+  }
+}
