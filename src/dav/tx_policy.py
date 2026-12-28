@@ -323,7 +323,70 @@ class NoTail28(V28):
     tail=False
 
 
-TABLE={"v28":V28,"noTail28":NoTail28,"v27":V27,"v26":V26,"v25":V25,"v24":V24,"v23":V23,"v22":V22,"v21":V21,"v20":V20}
+STATUS={
+    "cancel_pending_order":("cancelled","has been cancelled"),
+    "modify_pending_order_payment":("pending","has an updated payment method"),
+    "modify_pending_order_address":("pending","has an updated shipping address"),
+    "modify_pending_order_items":("pending (item modified)","has updated items"),
+    "return_delivered_order_items":("return requested","has a return request on file"),
+    "exchange_delivered_order_items":("exchange requested","has an exchange request on file")}
+
+
+def receipt(h):
+    if len(h)<2 or h[-1][0]!="tool" or h[-2][0]!="agent":
+        return
+    a=h[-2][1]
+    name=a["name"]
+    if name not in STATUS or cancellation_chain(h):
+        return
+    u,_,orders=lookup(h)
+    record=next((r for b,r in records(h[-2:])),None)
+    k=a["kwargs"]
+    oid=k.get("order_id")
+    state,label=STATUS[name]
+    if (not u or not isinstance(oid,str) or oid not in orders or not isinstance(record,dict)
+            or record.get("user_id")!=u or record.get("order_id")!=oid or record.get("status")!=state):
+        return
+    if name=="modify_pending_order_payment" and not any(
+            e.get("payment_method_id")==k.get("payment_method_id") and e.get("transaction_type")=="payment"
+            for e in record.get("payment_history",[])[1:]):
+        return
+    if name=="modify_pending_order_address" and not all(k.get(f) and record.get("address",{}).get(f)==k[f]
+                                                        for f in ("address1","city","zip")):
+        return
+    return say("Order "+oid+" "+label+". Is there anything else you need for this or another order?")
+
+
+class V29(V28):
+    def plan(self,h,left):
+        msg=receipt(h)
+        if msg:
+            self.note("receipt")
+            return msg
+        return super().plan(h,left)
+
+
+class Fixed29(V29):
+    use_group=False
+
+    def allocate(self,h,draft):
+        return self.fixed_review(h,draft)
+
+
+class Static29(V29):
+    use_group=False
+    boundary=False
+
+
+class NoTail29(V29):
+    tail=False
+
+
+class AllGroup29(V29):
+    use_group=False
+
+
+TABLE={"v29":V29,"static29":Static29,"fixed29":Fixed29,"noTail29":NoTail29,"allGroup29":AllGroup29,"v28":V28,"noTail28":NoTail28,"v27":V27,"v26":V26,"v25":V25,"v24":V24,"v23":V23,"v22":V22,"v21":V21,"v20":V20}
 
 
 def build(arm,*args):
