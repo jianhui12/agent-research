@@ -47,7 +47,6 @@ def launch(args,device,tag):
         "--label","experiment=dav-live-"+tag,*run],text=True).strip()
     if not re.fullmatch("[a-f0-9]{64}",cid):
         raise RuntimeError("bad worker id")
-    m["worker"]=cid
     return cid
 
 
@@ -66,6 +65,7 @@ def start(a):
     tag=os.urandom(10).hex()
     meta=dict(start=time.time(),tag=tag,workers={},models={},image=a.image)
     info=a.pool/"pool.json"
+    dump(info,meta)
     try:
         for device,models in PAIR.items():
             cid=launch(a,device,tag)
