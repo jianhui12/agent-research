@@ -11,7 +11,8 @@ from dav.tau_tasks import PIN, WRITES, seed
 BASE=Path("results")
 
 
-def records(name,expected):
+def records(name,expected,catalog):
+    inflated=peak=raw_peak=0
     d=BASE/("dav_live_"+name)
     raw=(d/"panel.jsonl").read_bytes()
     rows=list(map(json.loads,raw.splitlines()))
@@ -41,8 +42,18 @@ def records(name,expected):
                 assert name!="h11" or not u["cached"]
                 calls[role]+=1
             assert e["review"]==calls["judge"]+calls["propose"]<=2
-            assert e["steps"]<=18 and (not e["y"] or e["s"]<=75)
-    return rows,dict(sha256=sha256(raw).hexdigest(),pid=m["pid"],n=len(rows),sha=m["commit"])
+            # Env.calculate_reward() appends non-terminating reference calls via Env.step().
+            actual=sum(role=="agent" for role,_ in e["hist"])
+            gt=catalog[r["domain"]+"/"+r["split"]][r["index"]]
+            assert 0<=actual<=18 and (not e["y"] or e["s"]<=75)
+            assert 0<=e["steps"]-actual<=len(gt.actions)
+            if e["reason"]=="steps":
+                assert actual==e["steps"]==18
+            peak=max(peak,actual)
+            raw_peak=max(raw_peak,e["steps"])
+            inflated+=int(e["steps"]>actual)
+    return rows,dict(sha256=sha256(raw).hexdigest(),pid=m["pid"],n=len(rows),sha=m["commit"],
+                     peak=peak,env_peak=raw_peak,with_scoring_steps=inflated)
 
 
 def delta(rows,left,right):
@@ -133,7 +144,7 @@ def main():
     report={"ledger":{}}
     for j in range(10):
         k=f"d{j}"
-        rows,report["ledger"][k]=records(k,4 if j<3 else 8 if j<6 else 12)
+        rows,report["ledger"][k]=records(k,4 if j<3 else 8 if j<6 else 12,catalog)
         if j:
             assert ids==[x["group"] for x in rows][:len(ids)]
         ids=[x["group"] for x in rows]
