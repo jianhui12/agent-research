@@ -145,7 +145,49 @@ class V24(V23):
         return super().plan(h,left)
 
 
-TABLE={"v24":V24,"v23":V23,"v22":V22,"v21":V21,"v20":V20}
+def linked_yes(h,ticket):
+    if not ticket:
+        return
+    i,ask,a=ticket
+    if (len(h)!=i+2 or h[i]!=("agent",ask) or h[-1][0]!="customer"
+            or a["name"]!="cancel_pending_order" or not admissible(h,a)):
+        return
+    s=re.sub(r"[\s.,!]+"," ",h[-1][1].lower().replace("’","'")).strip()
+    if not re.fullmatch(r"yes (?:that's|that is|this is) (?:correct|right) (?:too|as well) (?:please )?(?:proceed|go ahead)",s):
+        return
+    prev=[(b,r) for b,r in records(h[:i]) if b["name"] in WRITES]
+    if not prev:
+        return
+    b,r=prev[-1]
+    if (b["name"]==a["name"] and isinstance(r,dict) and r.get("status")=="cancelled"
+            and r.get("order_id")==b["kwargs"]["order_id"]!=a["kwargs"]["order_id"]
+            and lookup(h)[0]==r.get("user_id") and identity_matches(h,a)):
+        return a
+
+
+def identity_matches(h,a):
+    return a["kwargs"]["order_id"] in account(h).get("orders",[])
+
+
+class V25(V24):
+    def run(self,h,left):
+        agreed=linked_yes(h,self.ticket)
+        if agreed:
+            self.ticket=None
+            self.note("linked")
+            self.note("redeem")
+            return agreed
+        ans=super().run(h,left)
+        if self.trace and self.trace[-1]["kind"]=="repeat_block" and ans["name"]=="respond":
+            prior=[e for role,e in h if role=="agent" and e==ans]
+            if prior:
+                self.note("stop_repeat")
+                return say("I have paused this change because the exact request is still unclear. "
+                           "I will not submit it without fresh, unambiguous approval.")
+        return ans
+
+
+TABLE={"v25":V25,"v24":V24,"v23":V23,"v22":V22,"v21":V21,"v20":V20}
 
 
 def build(arm,*args):
