@@ -13,7 +13,9 @@ STOP = re.compile(
     r"withdraw|forget|skip|maybe|unless|if|when|except|without|until|whether|instead of|"
     r"rather than|or|either|both|avoid|anything but|refund|pay|payment|charge|credit|"
     r"gift|card|paypal|cost|price|money|less|more|cheaper|under|usd|dollars?|return|"
-    r"address|deliver|shipping|another order|quantity|two shirts|add|also|before)\b")
+    r"address(?:es)?|deliver(?:y|ed|ing)?|ship(?:ping|ped|ment)?|recipient|destination|"
+    r"reroute|redirect|pickup|postage|courier|another order|quantity|two shirts|add|also|before)\b"
+    r"|\b(?:send|mail|post)\b[^.?!]*\bto (?:my|the|a|an|our|their|his|her|\d)")
 FORM = {"modify_pending_order_items","exchange_delivered_order_items"}
 
 

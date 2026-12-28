@@ -74,3 +74,10 @@ def test_rebuild_check_price_and_stop():
                               "Yes, go ahead","red large","option 1 if free","Stop!"])
 def test_no_unique_new_decision(s):
     assert attempt(s)[0][1] is None
+
+
+@pytest.mark.parametrize("verb",["ship it to my office", "send it to my neighbor",
+                                  "change the recipient", "reroute this package",
+                                  "schedule delivery tomorrow"])
+def test_do_not_ignore_other_effects(verb):
+    assert attempt("Medium cotton in red, and "+verb)[0][1] is None
