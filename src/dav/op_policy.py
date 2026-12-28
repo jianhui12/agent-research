@@ -172,7 +172,7 @@ def outstanding(h,chosen,event):
 class V12(V11):
     def plan(self,h,left):
         choice=super().plan(h,left)
-        retained=outstanding(h,choice,self.event)
+        retained=outstanding(h,choice,self.event) if getattr(self,'keep',True) else None
         if retained:
             self.note("retained")
             return retained
@@ -456,8 +456,51 @@ class V18(V16):
         return super().plan(h,left)
 
 
+def need_identity(h):
+    if identity(h) or not h or h[-1][0]!="customer":
+        return False
+    if len(h)<2 or h[-2][0]!="agent" or h[-2][1]["name"]!="respond":
+        return False
+    s=h[-2][1]["kwargs"]["content"].lower()
+    return "zip" in s and bool(re.search(r"\b(not sure|don't|can't|forgot|not handy|unknown)\b",h[-1][1],re.I))
+
+
+class V19(V18):
+    offered_email=False
+
+    def request_identity(self):
+        self.offered_email=True
+        self.note("alternate_auth")
+        return say("I need to verify your account before looking at any order. "
+                   "Can you give me the email address on the account instead?")
+
+    def plan(self,h,left):
+        if not self.offered_email and need_identity(h):
+            return self.request_identity()
+        chosen=super().plan(h,left)
+        if not identity(h) and chosen["name"] in ("get_order_details","get_user_details"):
+            if not self.offered_email:
+                return self.request_identity()
+            self.note("auth_block")
+            return say("I cannot open orders without verifying the account. "
+                       "Could you supply your account email or your full name and ZIP code?")
+        return chosen
+
+
+class NoKeep14(V14):
+    keep=False
+
+
+class NoKeep19(V19):
+    keep=False
+
+
+class NoExit19(V19):
+    exit_model=False
+
+
 def build(arm,tools,wiki,call):
     if arm=="plain":
         return Agent(arm,tools,wiki,call)
-    table={"v18":V18,"v17":V17,"v16":V16,"v15":V15,"v14":V14,"v13":V13,"v12":V12,"v11":V11,"fixed":Fixed,"v10":V10}
+    table={"noKeep14":NoKeep14,"noKeep19":NoKeep19,"noExit19":NoExit19,"v19":V19,"v18":V18,"v17":V17,"v16":V16,"v15":V15,"v14":V14,"v13":V13,"v12":V12,"v11":V11,"fixed":Fixed,"v10":V10}
     return table[arm](tools,wiki,call)
