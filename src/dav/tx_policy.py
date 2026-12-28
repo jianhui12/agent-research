@@ -98,7 +98,54 @@ class V23(V22):
         return super().plan(h,left)
 
 
-TABLE={"v23":V23,"v22":V22,"v21":V21,"v20":V20}
+from .op_policy import assent,approval
+
+
+def cancellation_chain(h):
+    """Only explicitly named pending orders and one common reason. No batch consent."""
+    orders=lookup(h)[2]
+    allowed=set(account(h).get("orders",[]))
+    for i in range(len(h)-1,-1,-1):
+        role,s=h[i]
+        if role!="customer" or approval(s) or assent(s):
+            continue
+        s=s.lower().replace("’","'")
+        if (not re.search(r"\bcancel\b",s)
+                or re.search(r"\b(not|never|except|don't|unless|if|only|instead|or|but|keep|modify|change|wait)\b|\?",s)):
+            return []
+        ids=list(dict.fromkeys("#"+x.upper() for x in re.findall(r"\b(w\d+)\b",s)))
+        reasons=[r for p,r in [(r"\bmistakes?\b","ordered by mistake"),
+                                (r"\bno longer needed\b","no longer needed")] if re.search(p,s)]
+        if not ids or len(reasons)!=1 or not set(ids)<=allowed:
+            return []
+        done=[]
+        for a,r in records(h[i:]):
+            if a["name"] in WRITES:
+                if (a["name"]!="cancel_pending_order" or not isinstance(r,dict) or r.get("status")!="cancelled"
+                        or r.get("order_id")!=a["kwargs"].get("order_id")):
+                    return []
+                done.append(r["order_id"])
+        if done!=ids[:len(done)]:
+            return []
+        rest=ids[len(done):]
+        if not all(orders.get(x,{}).get("status")=="pending" for x in rest):
+            return []
+        if any(a["name"] in WRITES and a["kwargs"].get("order_id") in rest for a,_ in records(h)):
+            return []
+        return [action("cancel_pending_order",order_id=x,reason=reasons[0]) for x in rest]
+    return []
+
+
+class V24(V23):
+    def plan(self,h,left):
+        ready=cancellation_chain(h)
+        if ready and key(ready[0]) not in self.sent:
+            self.note("compiled",count=len(ready))
+            return ready[0]
+        return super().plan(h,left)
+
+
+TABLE={"v24":V24,"v23":V23,"v22":V22,"v21":V21,"v20":V20}
 
 
 def build(arm,*args):
