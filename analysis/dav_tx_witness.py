@@ -48,8 +48,14 @@ def fields(episode,task):
                       no_write=int(episode["writes"]==0),
                       written_but_failed=int(episode["writes"]>0 and not episode["y"])))
     if sum(ref.values())>1:
+        count["multi_total"]+=sum(ref.values())
+        count["multi_matched"]+=match
+        for action,n in (ref-seen).items():
+            count["missing_"+json.loads(action)["name"]]+=n
         count.update(dict(multi_any=int(match>0),multi_all=int(match==sum(ref.values())),
                           multi_partial=int(0<match<sum(ref.values())),multi_writes=sum(seen.values())))
+    else:
+        count["single_no_write"]+=int(episode["writes"]==0)
     return count
 
 
