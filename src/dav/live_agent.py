@@ -184,7 +184,31 @@ class V3(V2):
         return chosen
 
 
+def preflight(hist,draft):
+    if draft["name"]!="get_order_details":
+        return None
+    value=draft["kwargs"].get("order_id")
+    if not isinstance(value,str) or not re.fullmatch("W[0-9]+",value):
+        return None
+    auth=any(role=="agent" and a["name"].startswith("find_user_id_")
+             and k+1<len(hist) and hist[k+1][0]=="tool"
+             and not hist[k+1][1].lower().startswith("error") for k,(role,a) in enumerate(hist))
+    if auth and any(role=="customer" and re.search(r"\b"+value+r"\b",s) for role,s in hist):
+        return {"name":"get_order_details","kwargs":{"order_id":"#"+value}}
+    return None
+
+
+class V4(V2):
+    def eligible(self,hist,draft):
+        return bool(preflight(hist,draft)) or super().eligible(hist,draft)
+
+    def select(self,hist,draft,alt,vote):
+        return preflight(hist,draft) or super().select(hist,draft,alt,vote)
+
+
 def policy(arm):
+    if arm=='v4':
+        return V4(arm)
     if arm=='v3':
         return V3(arm)
     if arm=='v2':
