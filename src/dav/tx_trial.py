@@ -66,8 +66,7 @@ class Meter:
                     f.write(compact(rec))
         self.calls.append(dict(role=role,model=model,request=h,cached=cached,seed=req["options"]["seed"],
                                **{k:v for k,v in rec.items() if k!="text"}))
-        if self.left()<=0:
-            raise Expired
+        # Branch records and shares timed-out completions before checking its deadline.
         return rec["text"]
 
 

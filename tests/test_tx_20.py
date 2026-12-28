@@ -20,3 +20,21 @@ def test_ticket(monkeypatch):
 def test_ancestry():
     assert digest(["a","b"])!=digest(["b","a"])
     assert digest(["a","b"])==digest(["a","b"])
+
+
+def test_timeout_keeps_evidence(tmp_path):
+    from dav.tx_trial import Branch,Tape,Expired
+    from dav.tau_worker import Q
+    import pytest
+
+    class Slow:
+        def api(self,*args,**kw):
+            meter.charged+=21
+            return {"message":{"content":"ok"}}
+    tape=Tape()
+    for b in [False,True]:
+        meter=Branch({Q:Slow()},"X",None,tape,False)
+        with pytest.raises(Expired):
+            meter("actor",Q,[],5,None)
+        assert meter.calls[-1]["shared"]==b
+        assert meter.calls[-1]["answer"]
