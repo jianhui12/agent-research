@@ -258,8 +258,65 @@ class V15(V14):
         return probe
 
 
+def confidence(h,a):
+    if not admissible(h,a):
+        return 0.
+    k=a["kwargs"]
+    text=words(h)
+    if a["name"]=="cancel_pending_order":
+        return .96 if k["reason"] in text and "cancel" in text else .56
+    if a["name"]=="return_delivered_order_items":
+        items=lookup(h)[2][k["order_id"]]["items"]
+        selected=[it for it in items if it["item_id"] in k["item_ids"]]
+        grounded=all(it["name"].lower() in text for it in selected)
+        full=len(items)==len(k["item_ids"]) and re.search(r"\b(all|everything|entire)\b",text)
+        return .90 if (grounded or full) and "return" in text else .46
+    return .26 if product_gap(h,a) else .64
+
+
+def routes(q,seconds,steps,late=False,exit_model=True):
+    """Expected completion proxy, not a calibrated probability of task success."""
+    live=(3/5 if late else 5/9) if exit_model else 1.
+    cont=(14/16 if late else 23/26) if exit_model else 1.
+    def opportunity(cost,actions):
+        if steps<actions:
+            return 0.
+        return max(0.,min(1.,(seconds-cost+.75)/1.5))
+    # Approval, transaction and reporting. Review may induce one more clarification.
+    gate=live*(6/8)
+    direct=gate*q*opportunity(2.8,3)
+    corrected=.97*q+.35*(1-q)
+    audited=gate*corrected*(.75*opportunity(4.3,3)+
+                             .25*cont*opportunity(6.1,4))-.015
+    return direct,audited
+
+
+class V16(V14):
+    exit_model=True
+
+    def __init__(self,*args):
+        super().__init__(*args)
+        self.fixed_review=self.policy.eligible
+        self.policy.eligible=self.allocate
+
+    def plan(self,h,left):
+        self.clock=left
+        return super().plan(h,left)
+
+    def allocate(self,h,draft):
+        if draft["name"] not in WRITES or not admissible(h,draft):
+            return self.fixed_review(h,draft)
+        q=confidence(h,draft)
+        seconds=self.clock()
+        steps=18-sum(r=="agent" for r,x in h)
+        direct,review=routes(q,seconds,steps,sum(r=="customer" for r,x in h)>=5,self.exit_model)
+        self.note("audit" if review>direct else "reserve",q=q,seconds=seconds,steps=steps,
+                  direct=direct,review=review)
+        return review>direct
+
+
 def build(arm,tools,wiki,call):
     if arm=="plain":
         return Agent(arm,tools,wiki,call)
-    table={"v15":V15,"v14":V14,"v13":V13,"v12":V12,"v11":V11,"fixed":Fixed,"v10":V10}
+    table={"v16":V16,"v15":V15,"v14":V14,"v13":V13,"v12":V12,"v11":V11,"fixed":Fixed,"v10":V10}
     return table[arm](tools,wiki,call)
