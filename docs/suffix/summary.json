@@ -1,0 +1,730 @@
+{
+  "protocol": "ad094d78da204f5ccb55bb5b76a64b00f4684afd",
+  "experiment": "044566dcef2ea6e562d90a905c2b9308722b8b67",
+  "replay": "77d139e7c7e5e93385f952b253aaba7f898ee05a",
+  "jobs": {
+    "sf30": {
+      "pid": 1090530,
+      "watch": 1086519,
+      "seconds_gpu": 1033.4251704216003,
+      "smoke_seconds": 30.225
+    },
+    "sf30b": {
+      "pid": 1115913,
+      "watch": 1112085,
+      "seconds_gpu": 1438.356960773468,
+      "smoke_seconds": 39.498
+    }
+  },
+  "comparisons": {
+    "sf30": {
+      "n": 12,
+      "target": "v29",
+      "commit": "ad094d78da204f5ccb55bb5b76a64b00f4684afd",
+      "sha256": "bb3b9e0dc9f13d9a16ad763e96de476ec62301dcd6dcc3e6ba07b32266796f7e",
+      "wall": 339.187,
+      "audit": {
+        "live": 459,
+        "shared": 332,
+        "cached": 0,
+        "clone_equal": 12
+      },
+      "arms": {
+        "plain": {
+          "extra": 0,
+          "ok": 2,
+          "rescued": 0,
+          "harm": 0,
+          "avg": 12.5971,
+          "p95": 20.621,
+          "timeout": 2,
+          "flagged": 6,
+          "writes": 7,
+          "errors": 6
+        },
+        "v14": {
+          "extra": 14,
+          "ok": 0,
+          "rescued": 0,
+          "harm": 2,
+          "avg": 13.2424,
+          "p95": 25.7713,
+          "timeout": 3,
+          "flagged": 0,
+          "writes": 5,
+          "errors": 7
+        },
+        "clone_v29": {
+          "extra": 8,
+          "ok": 0,
+          "rescued": 0,
+          "harm": 2,
+          "avg": 10.2781,
+          "p95": 18.1578,
+          "timeout": 0,
+          "flagged": 0,
+          "writes": 4,
+          "errors": 0
+        },
+        "v29": {
+          "extra": 8,
+          "ok": 0,
+          "rescued": 0,
+          "harm": 2,
+          "avg": 10.2781,
+          "p95": 18.1578,
+          "timeout": 0,
+          "flagged": 0,
+          "writes": 4,
+          "errors": 0
+        }
+      },
+      "vs": {
+        "plain": {
+          "wtl": [
+            0,
+            10,
+            2
+          ],
+          "delta_pp": [
+            -16.667,
+            -41.667,
+            0
+          ],
+          "dt_s": [
+            -2.319,
+            -4.3341,
+            -0.1536
+          ],
+          "p": 0.5,
+          "paired_write": 5,
+          "identical": 0,
+          "fork": 12,
+          "paired": 12,
+          "matched_memory": 12,
+          "unmatched": 0,
+          "changed_write": 5,
+          "paired_gain": -2
+        },
+        "v14": {
+          "wtl": [
+            0,
+            12,
+            0
+          ],
+          "delta_pp": [
+            0,
+            0,
+            0
+          ],
+          "dt_s": [
+            -2.9643,
+            -6.4178,
+            -0.1504
+          ],
+          "p": 1,
+          "paired_write": 4,
+          "identical": 4,
+          "fork": 8,
+          "paired": 8,
+          "matched_memory": 8,
+          "unmatched": 0,
+          "changed_write": 4,
+          "paired_gain": 0
+        },
+        "clone_v29": {
+          "wtl": [
+            0,
+            12,
+            0
+          ],
+          "delta_pp": [
+            0,
+            0,
+            0
+          ],
+          "dt_s": [
+            0,
+            0,
+            0
+          ],
+          "p": 1,
+          "paired_write": 0,
+          "identical": 12,
+          "fork": 0,
+          "paired": 0,
+          "matched_memory": 0,
+          "unmatched": 0,
+          "changed_write": 0,
+          "paired_gain": 0
+        }
+      }
+    },
+    "sf30b": {
+      "n": 12,
+      "target": "v30",
+      "commit": "044566dcef2ea6e562d90a905c2b9308722b8b67",
+      "sha256": "d2d8015764f46957c0bfd08f61886f556c4c72f3ec996f6066f4b341b2fd4562",
+      "wall": 533.216,
+      "audit": {
+        "live": 652,
+        "shared": 1477,
+        "cached": 0,
+        "clone_equal": 12,
+        "aa": {
+          "any_fork": 11,
+          "matched": 11,
+          "all_called": 11,
+          "fresh_calls": 190,
+          "changed_y": 0,
+          "changed_write": 1,
+          "y_rate": 0,
+          "write_rate": 0.09091
+        },
+        "mechanism": {
+          "decisions": {
+            "eligible": 6,
+            "skip": 2,
+            "now": 4,
+            "sensitive": 3
+          },
+          "users": {
+            "eligible": 6,
+            "skip": 2,
+            "now": 4,
+            "sensitive": 3
+          },
+          "vs_local": {}
+        }
+      },
+      "arms": {
+        "plain": {
+          "extra": 0,
+          "ok": 2,
+          "rescued": 0,
+          "harm": 0,
+          "avg": 12.2814,
+          "p95": 20.2614,
+          "timeout": 2,
+          "flagged": 8,
+          "writes": 9,
+          "errors": 9
+        },
+        "v14": {
+          "extra": 18,
+          "ok": 0,
+          "rescued": 0,
+          "harm": 2,
+          "avg": 14.4321,
+          "p95": 26.1333,
+          "timeout": 4,
+          "flagged": 0,
+          "writes": 5,
+          "errors": 6
+        },
+        "v29": {
+          "extra": 10,
+          "ok": 0,
+          "rescued": 0,
+          "harm": 2,
+          "avg": 11.0205,
+          "p95": 18.4984,
+          "timeout": 0,
+          "flagged": 0,
+          "writes": 4,
+          "errors": 0
+        },
+        "fixed30": {
+          "extra": 14,
+          "ok": 0,
+          "rescued": 0,
+          "harm": 2,
+          "avg": 11.2371,
+          "p95": 18.4984,
+          "timeout": 0,
+          "flagged": 0,
+          "writes": 4,
+          "errors": 0
+        },
+        "local30": {
+          "extra": 10,
+          "ok": 0,
+          "rescued": 0,
+          "harm": 2,
+          "avg": 11.0205,
+          "p95": 18.4984,
+          "timeout": 0,
+          "flagged": 0,
+          "writes": 4,
+          "errors": 0
+        },
+        "noExit30": {
+          "extra": 10,
+          "ok": 0,
+          "rescued": 0,
+          "harm": 2,
+          "avg": 11.0205,
+          "p95": 18.4984,
+          "timeout": 0,
+          "flagged": 0,
+          "writes": 4,
+          "errors": 0
+        },
+        "noClock30": {
+          "extra": 10,
+          "ok": 0,
+          "rescued": 0,
+          "harm": 2,
+          "avg": 11.0205,
+          "p95": 18.4984,
+          "timeout": 0,
+          "flagged": 0,
+          "writes": 4,
+          "errors": 0
+        },
+        "clone_v30": {
+          "extra": 10,
+          "ok": 0,
+          "rescued": 0,
+          "harm": 2,
+          "avg": 11.0205,
+          "p95": 18.4984,
+          "timeout": 0,
+          "flagged": 0,
+          "writes": 4,
+          "errors": 0
+        },
+        "fresh_1_v30": {
+          "extra": 10,
+          "ok": 0,
+          "rescued": 0,
+          "harm": 2,
+          "avg": 11.2114,
+          "p95": 19.0141,
+          "timeout": 1,
+          "flagged": 0,
+          "writes": 4,
+          "errors": 0
+        },
+        "fresh_2_v30": {
+          "extra": 10,
+          "ok": 0,
+          "rescued": 0,
+          "harm": 2,
+          "avg": 11.228,
+          "p95": 19.4937,
+          "timeout": 1,
+          "flagged": 0,
+          "writes": 4,
+          "errors": 0
+        },
+        "v30": {
+          "extra": 10,
+          "ok": 0,
+          "rescued": 0,
+          "harm": 2,
+          "avg": 11.0205,
+          "p95": 18.4984,
+          "timeout": 0,
+          "flagged": 0,
+          "writes": 4,
+          "errors": 0
+        }
+      },
+      "vs": {
+        "plain": {
+          "wtl": [
+            0,
+            10,
+            2
+          ],
+          "delta_pp": [
+            -16.667,
+            -41.667,
+            0
+          ],
+          "dt_s": [
+            -1.2609,
+            -2.8591,
+            0.4817
+          ],
+          "p": 0.5,
+          "paired_write": 7,
+          "identical": 0,
+          "fork": 12,
+          "paired": 12,
+          "matched_memory": 12,
+          "unmatched": 0,
+          "changed_write": 7,
+          "paired_gain": -2
+        },
+        "v14": {
+          "wtl": [
+            0,
+            12,
+            0
+          ],
+          "delta_pp": [
+            0,
+            0,
+            0
+          ],
+          "dt_s": [
+            -3.4116,
+            -7.7637,
+            -0.0163
+          ],
+          "p": 1,
+          "paired_write": 4,
+          "identical": 3,
+          "fork": 9,
+          "paired": 9,
+          "matched_memory": 9,
+          "unmatched": 0,
+          "changed_write": 4,
+          "paired_gain": 0
+        },
+        "v29": {
+          "wtl": [
+            0,
+            12,
+            0
+          ],
+          "delta_pp": [
+            0,
+            0,
+            0
+          ],
+          "dt_s": [
+            0,
+            0,
+            0
+          ],
+          "p": 1,
+          "paired_write": 0,
+          "identical": 12,
+          "fork": 0,
+          "paired": 0,
+          "matched_memory": 0,
+          "unmatched": 0,
+          "changed_write": 0,
+          "paired_gain": 0
+        },
+        "fixed30": {
+          "wtl": [
+            0,
+            12,
+            0
+          ],
+          "delta_pp": [
+            0,
+            0,
+            0
+          ],
+          "dt_s": [
+            -0.2166,
+            -0.5359,
+            0
+          ],
+          "p": 1,
+          "paired_write": 0,
+          "identical": 10,
+          "fork": 2,
+          "paired": 2,
+          "matched_memory": 2,
+          "unmatched": 0,
+          "changed_write": 0,
+          "paired_gain": 0
+        },
+        "local30": {
+          "wtl": [
+            0,
+            12,
+            0
+          ],
+          "delta_pp": [
+            0,
+            0,
+            0
+          ],
+          "dt_s": [
+            0,
+            0,
+            0
+          ],
+          "p": 1,
+          "paired_write": 0,
+          "identical": 12,
+          "fork": 0,
+          "paired": 0,
+          "matched_memory": 0,
+          "unmatched": 0,
+          "changed_write": 0,
+          "paired_gain": 0
+        },
+        "noExit30": {
+          "wtl": [
+            0,
+            12,
+            0
+          ],
+          "delta_pp": [
+            0,
+            0,
+            0
+          ],
+          "dt_s": [
+            0,
+            0,
+            0
+          ],
+          "p": 1,
+          "paired_write": 0,
+          "identical": 12,
+          "fork": 0,
+          "paired": 0,
+          "matched_memory": 0,
+          "unmatched": 0,
+          "changed_write": 0,
+          "paired_gain": 0
+        },
+        "noClock30": {
+          "wtl": [
+            0,
+            12,
+            0
+          ],
+          "delta_pp": [
+            0,
+            0,
+            0
+          ],
+          "dt_s": [
+            0,
+            0,
+            0
+          ],
+          "p": 1,
+          "paired_write": 0,
+          "identical": 12,
+          "fork": 0,
+          "paired": 0,
+          "matched_memory": 0,
+          "unmatched": 0,
+          "changed_write": 0,
+          "paired_gain": 0
+        },
+        "clone_v30": {
+          "wtl": [
+            0,
+            12,
+            0
+          ],
+          "delta_pp": [
+            0,
+            0,
+            0
+          ],
+          "dt_s": [
+            0,
+            0,
+            0
+          ],
+          "p": 1,
+          "paired_write": 0,
+          "identical": 12,
+          "fork": 0,
+          "paired": 0,
+          "matched_memory": 0,
+          "unmatched": 0,
+          "changed_write": 0,
+          "paired_gain": 0
+        },
+        "fresh_1_v30": {
+          "wtl": [
+            0,
+            12,
+            0
+          ],
+          "delta_pp": [
+            0,
+            0,
+            0
+          ],
+          "dt_s": [
+            -0.1909,
+            -1.0257,
+            0.5783
+          ],
+          "p": 1,
+          "paired_write": 1,
+          "identical": 1,
+          "fork": 11,
+          "paired": 11,
+          "matched_memory": 11,
+          "unmatched": 0,
+          "changed_write": 1,
+          "paired_gain": 0
+        },
+        "fresh_2_v30": {
+          "wtl": [
+            0,
+            12,
+            0
+          ],
+          "delta_pp": [
+            0,
+            0,
+            0
+          ],
+          "dt_s": [
+            -0.2076,
+            -0.7029,
+            0.1834
+          ],
+          "p": 1,
+          "paired_write": 0,
+          "identical": 1,
+          "fork": 11,
+          "paired": 11,
+          "matched_memory": 11,
+          "unmatched": 0,
+          "changed_write": 0,
+          "paired_gain": 0
+        }
+      }
+    }
+  },
+  "exposure": {
+    "counts": {
+      "multi": {
+        "aligned_with_remaining": 2,
+        "cue_later": 2,
+        "draft_exact": 2,
+        "gates": 2,
+        "multi_slot_gates": 0,
+        "multiple_explicit_known": 0,
+        "negative_or_change_word": 0,
+        "no_gate": 2,
+        "no_gate_with_attempt": 1,
+        "no_gate_with_candidate": 2,
+        "tasks": 4,
+        "two_or_more_refs_at_gate": 2,
+        "with_gate": 2,
+        "writes": 4
+      },
+      "single": {
+        "draft_exact": 3,
+        "gates": 4,
+        "multi_slot_gates": 0,
+        "no_gate": 4,
+        "no_gate_with_attempt": 0,
+        "no_gate_with_candidate": 1,
+        "no_other_reference": 4,
+        "tasks": 8,
+        "two_or_more_refs_at_gate": 0,
+        "with_gate": 4,
+        "writes": 0
+      }
+    },
+    "sha256": "d2d8015764f46957c0bfd08f61886f556c4c72f3ec996f6066f4b341b2fd4562"
+  },
+  "fields": {
+    "sf30_v29": {
+      "multi": {
+        "fields_visible": 4,
+        "missing": 6,
+        "order_unseen": 1,
+        "shadow_distinct": 0,
+        "shadow_exact": 0,
+        "shadow_new_exact": 0,
+        "shadow_other": 0,
+        "tasks": 4,
+        "users_new_exact": 0,
+        "users_new_full": 0,
+        "variant_unseen": 1,
+        "with_missing": 4,
+        "with_template_time": 4
+      },
+      "sha256": "bb3b9e0dc9f13d9a16ad763e96de476ec62301dcd6dcc3e6ba07b32266796f7e",
+      "single": {
+        "fields_visible": 5,
+        "missing": 6,
+        "order_unseen": 1,
+        "shadow_distinct": 0,
+        "shadow_exact": 0,
+        "shadow_new_exact": 0,
+        "shadow_other": 0,
+        "tasks": 8,
+        "users_new_exact": 0,
+        "users_new_full": 0,
+        "with_missing": 6,
+        "with_template_time": 5
+      }
+    },
+    "sf30b_v29": {
+      "multi": {
+        "fields_visible": 3,
+        "missing": 5,
+        "order_unseen": 1,
+        "shadow_distinct": 0,
+        "shadow_exact": 0,
+        "shadow_new_exact": 0,
+        "shadow_other": 0,
+        "tasks": 4,
+        "users_new_exact": 0,
+        "users_new_full": 0,
+        "variant_unseen": 1,
+        "with_missing": 4,
+        "with_template_time": 3
+      },
+      "sha256": "d2d8015764f46957c0bfd08f61886f556c4c72f3ec996f6066f4b341b2fd4562",
+      "single": {
+        "fields_visible": 3,
+        "missing": 4,
+        "order_unseen": 1,
+        "shadow_distinct": 0,
+        "shadow_exact": 0,
+        "shadow_new_exact": 0,
+        "shadow_other": 0,
+        "tasks": 8,
+        "users_new_exact": 0,
+        "users_new_full": 0,
+        "with_missing": 4,
+        "with_template_time": 3
+      }
+    },
+    "sf30b_v30": {
+      "multi": {
+        "fields_visible": 3,
+        "missing": 5,
+        "order_unseen": 1,
+        "shadow_distinct": 0,
+        "shadow_exact": 0,
+        "shadow_new_exact": 0,
+        "shadow_other": 0,
+        "tasks": 4,
+        "users_new_exact": 0,
+        "users_new_full": 0,
+        "variant_unseen": 1,
+        "with_missing": 4,
+        "with_template_time": 3
+      },
+      "sha256": "d2d8015764f46957c0bfd08f61886f556c4c72f3ec996f6066f4b341b2fd4562",
+      "single": {
+        "fields_visible": 3,
+        "missing": 4,
+        "order_unseen": 1,
+        "shadow_distinct": 0,
+        "shadow_exact": 0,
+        "shadow_new_exact": 0,
+        "shadow_other": 0,
+        "tasks": 8,
+        "users_new_exact": 0,
+        "users_new_full": 0,
+        "with_missing": 4,
+        "with_template_time": 3
+      }
+    }
+  }
+}
