@@ -229,8 +229,37 @@ class V14(V13):
         return super().run(h,left)
 
 
+def product_gap(h,draft):
+    if draft["name"] not in ("exchange_delivered_order_items","modify_pending_order_items"):
+        return None
+    kw=draft["kwargs"]
+    number=kw.get("order_id")
+    if not isinstance(number,str) or not isinstance(kw.get("item_ids"),list):
+        return None
+    order=lookup(h)[2].get(number,{})
+    for it in order.get("items",[]):
+        if it["item_id"] not in kw["item_ids"]:
+            continue
+        verify=action("get_product_details",product_id=it["product_id"])
+        if not any(b==verify for b,_ in records(h)):
+            return verify
+    return None
+
+
+class V15(V14):
+    def __init__(self,*args):
+        super().__init__(*args)
+        self.policy.prerequisite=self.before_write
+
+    def before_write(self,h,draft):
+        probe=product_gap(h,draft)
+        if probe:
+            self.note("verify")
+        return probe
+
+
 def build(arm,tools,wiki,call):
     if arm=="plain":
         return Agent(arm,tools,wiki,call)
-    table={"v14":V14,"v13":V13,"v12":V12,"v11":V11,"fixed":Fixed,"v10":V10}
+    table={"v15":V15,"v14":V14,"v13":V13,"v12":V12,"v11":V11,"fixed":Fixed,"v10":V10}
     return table[arm](tools,wiki,call)
