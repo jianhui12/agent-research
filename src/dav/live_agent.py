@@ -131,7 +131,19 @@ class Decision:
         return draft
 
 
+class V1(Decision):
+    def select(self,hist,draft,alt,vote):
+        chosen=super().select(hist,draft,alt,vote)
+        if draft["name"] in WRITES and chosen["name"]=="respond":
+            s=chosen["kwargs"]["content"].lower()
+            if "?" not in s and re.search(r"\b(will|proceed|successfully|completed|processed|have cancelled|has been)\b",s):
+                return confirm(draft)
+        return chosen
+
+
 def policy(arm):
+    if arm=='v1':
+        return V1(arm)
     assert arm in ("plain","regen","count","v0")
     return Decision(arm)
 
