@@ -141,7 +141,35 @@ class V1(Decision):
         return chosen
 
 
+def lookup_probe(hist):
+    if len(hist)<3 or hist[-1][0]!="tool" or hist[-2][0]!="agent":
+        return None
+    old=hist[-2][1]
+    if old["name"]!="get_order_details" or "order not found" not in hist[-1][1].lower():
+        return None
+    value=old["kwargs"].get("order_id")
+    if not isinstance(value,str) or not re.fullmatch("W[0-9]+",value):
+        return None
+    if not any(role=="customer" and re.search(r"\b"+value+r"\b",msg) for role,msg in hist):
+        return None
+    if not any(role=="agent" and a["name"].startswith("find_user_id_")
+               and k+1<len(hist) and hist[k+1][0]=="tool"
+               and not hist[k+1][1].lower().startswith("error") for k,(role,a) in enumerate(hist)):
+        return None
+    return {"name":"get_order_details","kwargs":{"order_id":"#"+value}}
+
+
+class V2(Decision):
+    def eligible(self,hist,draft):
+        return bool(lookup_probe(hist)) or super().eligible(hist,draft)
+
+    def select(self,hist,draft,alt,vote):
+        return lookup_probe(hist) or super().select(hist,draft,alt,vote)
+
+
 def policy(arm):
+    if arm=='v2':
+        return V2(arm)
     if arm=='v1':
         return V1(arm)
     assert arm in ("plain","regen","count","v0")
