@@ -488,6 +488,11 @@ class Agent:
         a=self.propose(hist,left)
         return self.policy.constrain(hist,a) if hasattr(self.policy,"constrain") else a
 
+    def record_candidate(self,hist,source,a):
+        if getattr(self,"audit_candidates",False) and a and a["name"] in WRITES:
+            self.trace.append(dict(kind="candidate",index=len(hist),source=source,
+                                   action=json.loads(compact(a))))
+
     def propose(self,hist,left):
         def ask(role,model,prompt,limit,fmt="json"):
             return self.model(role,model,[dict(role="user",content=prompt)],limit,fmt)
@@ -496,6 +501,7 @@ class Agent:
         if not draft:
             self.invalid+=1
             draft=say("Could you clarify what you would like me to do next?")
+        self.record_candidate(hist,"draft",draft)
         if hasattr(self.policy,"prerequisite"):
             read=self.policy.prerequisite(hist,draft)
             if read:
@@ -504,6 +510,7 @@ class Agent:
             return draft
         before=left()
         alt=bind_order(parse(ask("propose",M,alternative_prompt(self.tools,render(hist,5500),draft),148),self.names),hist)
+        self.record_candidate(hist,"alt",alt)
         out=ask("judge",P,judge_prompt(render(hist,6200),draft,alt),24,JUDGE)
         try:
             vote=json.loads(out)["choice"]

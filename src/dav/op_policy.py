@@ -101,6 +101,7 @@ class Fixed(Agent):
                     return a
             self.note("expired")
         a=self.plan(h,left)
+        self.record_candidate(h,"plan",a)
         if a["name"] not in WRITES:
             return a
         if not admissible(h,a):

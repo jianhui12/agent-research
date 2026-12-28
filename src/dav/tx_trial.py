@@ -118,7 +118,7 @@ class Branch(Meter):
         self.state=[state,internal,round(BUDGET-t,6),STEPS-len(h)//2,
                     2-self.count["judge"]-self.count["propose"]]
         if self.fresh and len(h)>=3 and h[-2][1]["name"]=="get_order_details" and h[-1][1].startswith("{"):
-            self.node("independent","aa")
+            self.node("independent","aa" if self.fresh is True else self.fresh)
             self.fresh=False
 
     def __call__(self,role,model,messages,limit,fmt):
@@ -146,11 +146,15 @@ class Branch(Meter):
         return val
 
 
-def episode(task,arm,models,cache,tape):
+def episode(task,arm,models,cache,tape,suffix=False):
     from tau_bench.types import Action
-    meter=Branch(models,task["id"],cache,tape,arm.startswith("fresh_"))
+    fresh=arm.startswith("fresh_")
+    meter=Branch(models,task["id"],cache,tape,arm if fresh and suffix else fresh)
     env=environment(task,meter)
     agent=build(arm.split("_")[-1],env.tools_info,env.wiki,meter)
+    if suffix:
+        agent.audit_candidates=True
+        agent.trace=[]
     hist=[]
     writes=flagged=errors=0
     reward=0
@@ -236,6 +240,7 @@ def main():
     p.add_argument("--phase",choices=["smoke","dev","hold"],required=True)
     p.add_argument("--n",type=int,required=True)
     p.add_argument("--arms",nargs="+",required=True)
+    p.add_argument("--suffix",action="store_true")
     p.add_argument("--freeze",type=Path)
     a=p.parse_args()
     if a.phase=="hold":
@@ -246,7 +251,13 @@ def main():
         a.cache.mkdir(exist_ok=True)
     arms=a.arms
     assert "plain" in arms and len(arms)==len(set(arms))
-    tasks=splits(a.root)[a.phase][:a.n]
+    if a.suffix:
+        from .suffix_sample import splits as new_splits,PANEL_SEED
+        if a.phase=="hold" or a.cache or not 0<a.n<=12:
+            raise ValueError("suffix pilot requires uncached development or smoke")
+        tasks=new_splits(a.root)[a.phase][:a.n]
+    else:
+        tasks=splits(a.root)[a.phase][:a.n]
     assert len(tasks)==a.n
     workers=clients(a.pool)
     pool=json.loads((a.pool/"pool.json").read_text())
@@ -255,6 +266,8 @@ def main():
     m=dict(commit=revision(),pid=os.getpid(),seed=SEED,source=PIN,arms=arms,
            phase=a.phase,total=len(tasks),done=0,start=t0,models=pool["models"],
            tasks=tasks,deadline=BUDGET,steps=STEPS,k=2,cache=str(a.cache))
+    if a.suffix:
+        m.update(candidate_log=1,panel_seed=PANEL_SEED)
     dump(a.out/"manifest.json",m)
     rows=[]
     with (a.out/"panel.jsonl").open("x") as panel,(a.out/"errors.jsonl").open("x") as err:
@@ -265,7 +278,7 @@ def main():
             tape=Tape()
             for arm in order:
                 try:
-                    e=episode(task,arm,workers,a.cache,tape)
+                    e=episode(task,arm,workers,a.cache,tape,a.suffix)
                 except Exception as exc:
                     print(compact(dict(id=task["id"],arm=arm,error=type(exc).__name__)),file=err,flush=True)
                     raise
