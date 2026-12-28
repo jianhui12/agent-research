@@ -254,11 +254,20 @@ def main():
     arms=a.arms
     assert "plain" in arms and len(arms)==len(set(arms))
     single=a.intent and arms[-1]=="v33"
+    batch = a.out.name.removeprefix("dav_live_").removesuffix("_smoke")
+    conflict = a.intent and batch in ("mc34","mc35","mc36")
     if a.intent:
         from .intent_sample import splits as intent_splits, PANEL_SEED
         if a.suffix or a.cache or (a.phase, a.n) not in {("smoke",1), ("dev",12)}:
             raise ValueError("intent requires fresh smoke or development")
-        if single:
+        if conflict:
+            from .conflict_sample import study
+            if not arms[-1] in ("v34","v35"):
+                raise ValueError("unknown conflict target")
+            tasks=study(a.root,batch)[a.phase]
+        elif any(arm.endswith(("34","35")) for arm in arms):
+            raise ValueError("conflict requires a registered output directory")
+        elif single:
             from .intent_single import study
             tasks=study(a.root,"ic33")[a.phase]
         else:
@@ -281,7 +290,7 @@ def main():
            phase=a.phase,total=len(tasks),done=0,start=t0,models=pool["models"],
            tasks=tasks,deadline=BUDGET,steps=STEPS,k=2,cache=str(a.cache))
     if a.intent:
-        m.update(candidate_log=1,panel_seed=PANEL_SEED,study="intent33" if single else "intent31")
+        m.update(candidate_log=1,panel_seed=PANEL_SEED,study=batch if conflict else ("intent33" if single else "intent31"))
     elif a.suffix:
         m.update(candidate_log=1,panel_seed=PANEL_SEED)
     dump(a.out/"manifest.json",m)

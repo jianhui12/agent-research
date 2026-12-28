@@ -208,6 +208,9 @@ class Intent(Agent):
                     return ask
             a = self.actor(h, left)
             self.record_candidate(h, "draft", a)
+        return self.finalize(h, left, a)
+
+    def finalize(self, h, left, a):
         if a["name"] not in WRITES:
             if a["name"] in ("get_order_details", "get_user_details"):
                 uid = lookup(h)[0]
