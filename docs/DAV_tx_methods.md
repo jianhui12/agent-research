@@ -19,3 +19,15 @@
 20 秒、18 步、每题最多两次额外推理。已在途的调用可能使 p95 超过上限，超时全计失败。工具返回成功只代表局部提交，实际任务成功采用官方满分。官方终止标记即使与肯定回答同行也不再补执行。原执行器的反向损害为它成功而实验臂失败的题数，不代表实际越权。确认词警报沿用旧口径，存在误报与遗漏。另保留历史中紧邻严格确认语法的诊断，该旧语法不含新版的并列批准，不能据此给出安全结论。
 
 v0.11.20 首次冒烟在超时调用的汇总处失败，尚未启动正式作业。修复后保留失败目录并以 tx20b 提交。v0.11.25 首次提交作业的自动审批等待超时，重连确认已拉取、无实验文件并且锁空闲才重新提交。各批结果目录保留 manifest.json、summary.json、errors.jsonl、panel.jsonl。相邻 .job、.log、.tests.log、.smoke.log 对应启动信息、标准输出、测试和冒烟结果。只读复算模块为 dav.tx_audit，参数 tx20 至 tx29、txH。
+
+
+## 冻结后附加审计
+
+`analysis/dav_tx_witness.py` 从已有面板复算每轮作业与摘要。对 v29 和 plain 从固定初始库执行已记录的工具动作，不生成新回复，将记录的对客消息交给同版本官方评分函数。分别检查最终数据库是否匹配参考和必答文本是否出现，再与原始终止和超时标志合并，逐题核对成功结果。逐项参考命中按工具名和参数的多重集计算，只有无显式工具错误的调用才可计入。此项诊断不改变评分。
+
+```bash
+export PYTHONPATH="$PWD/results/dav_live_deps_110:$PWD/src"
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+.venv/bin/python -B -m dav.tx_audit txH
+.venv/bin/python -B analysis/dav_tx_witness.py
+```
