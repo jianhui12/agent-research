@@ -112,7 +112,8 @@ class Branch(Meter):
         state=digest([self.db,env.user.messages,h,dict(self.count)])
         assert self.tape.states.setdefault(self.path,state)==state
         internal=digest([getattr(agent,"ticket",None),getattr(agent,"deferred",None),
-                         sorted(getattr(agent,"sent",set())),agent.event and agent.event["chosen"]])
+                         sorted(getattr(agent,"sent",set())),agent.event and agent.event["chosen"],
+                         agent.memory() if hasattr(agent,"memory") else None])
         self.charged-=perf_counter()-start
         t=self.sync("decision")
         self.state=[state,internal,round(BUDGET-t,6),STEPS-len(h)//2,
@@ -241,6 +242,7 @@ def main():
     p.add_argument("--n",type=int,required=True)
     p.add_argument("--arms",nargs="+",required=True)
     p.add_argument("--suffix",action="store_true")
+    p.add_argument("--intent",action="store_true")
     p.add_argument("--freeze",type=Path)
     a=p.parse_args()
     if a.phase=="hold":
@@ -251,7 +253,12 @@ def main():
         a.cache.mkdir(exist_ok=True)
     arms=a.arms
     assert "plain" in arms and len(arms)==len(set(arms))
-    if a.suffix:
+    if a.intent:
+        from .intent_sample import splits as intent_splits, PANEL_SEED
+        if a.suffix or a.cache or (a.phase, a.n) not in {("smoke",1), ("dev",12)}:
+            raise ValueError("intent requires fresh smoke or development")
+        tasks=intent_splits(a.root)[a.phase]
+    elif a.suffix:
         from .suffix_sample import splits as new_splits,PANEL_SEED
         if a.phase=="hold" or a.cache or not 0<a.n<=12:
             raise ValueError("suffix pilot requires uncached development or smoke")
@@ -266,7 +273,9 @@ def main():
     m=dict(commit=revision(),pid=os.getpid(),seed=SEED,source=PIN,arms=arms,
            phase=a.phase,total=len(tasks),done=0,start=t0,models=pool["models"],
            tasks=tasks,deadline=BUDGET,steps=STEPS,k=2,cache=str(a.cache))
-    if a.suffix:
+    if a.intent:
+        m.update(candidate_log=1,panel_seed=PANEL_SEED,study="intent31")
+    elif a.suffix:
         m.update(candidate_log=1,panel_seed=PANEL_SEED)
     dump(a.out/"manifest.json",m)
     rows=[]
@@ -278,7 +287,7 @@ def main():
             tape=Tape()
             for arm in order:
                 try:
-                    e=episode(task,arm,workers,a.cache,tape,a.suffix)
+                    e=episode(task,arm,workers,a.cache,tape,a.suffix or a.intent)
                 except Exception as exc:
                     print(compact(dict(id=task["id"],arm=arm,error=type(exc).__name__)),file=err,flush=True)
                     raise

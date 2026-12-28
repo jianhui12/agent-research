@@ -154,6 +154,12 @@ def bind(h):
     all_items = bool(re.search(r"\b(?:all (?:the )?items|everything|entire order|whole order)\b", text))
     if all_items and intent == "return" and not selected:
         selected = order["items"]
+    elif (intent == "return" and len(selected) == 2 and not all_items
+          and len({it["name"] for it in selected}) == 2
+          and any(re.search(r"\breturn both\b", t)
+                  and all(mentions(t, it["name"]) for it in selected) for t in turns)):
+        # 同一句明确列举两件。绝不把历史中分别提及的两个名称自动并单。
+        pass
     elif len(selected) != 1 or all_items or re.search(r"\b(?:both|also|another item)\b", text):
         return None
     if not selected:
