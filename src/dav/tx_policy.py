@@ -187,7 +187,43 @@ class V25(V24):
         return ans
 
 
-TABLE={"v25":V25,"v24":V24,"v23":V23,"v22":V22,"v21":V21,"v20":V20}
+def missing_group(h):
+    """Do not fill unspecified items or authorize a substitute."""
+    text=words(h)
+    if not re.search(r"\b(exchange|swap|replace|change|modify|changes)\b",text):
+        return []
+    prior=list(records(h))
+    locked={a["kwargs"].get("order_id") for a,r in prior if a["name"] in WRITES and
+            isinstance(r,dict) and r.get("status") not in ("delivered","pending")}
+    candidates=[]
+    for oid,o in lookup(h)[2].items():
+        if oid in locked or o["status"] not in ("delivered","pending"):
+            continue
+        ids=list(dict.fromkeys(v["product_id"] for v in o.get("items",[])
+                               if re.search(r"\b"+re.escape(v["name"].lower())+r"\b",text)))
+        if len(ids)>1:
+            candidates.append(ids)
+    if len(candidates)!=1:
+        return []
+    seen=[a for a,r in prior]
+    return [read for p in candidates[0] if (read:=action("get_product_details",product_id=p)) not in seen]
+
+
+class V26(V25):
+    def group_step(self,h,left,pending):
+        self.note("bundle",missing=len(pending))
+        return pending[0]
+
+    def plan(self,h,left):
+        pending=missing_group(h)
+        if pending:
+            a=self.group_step(h,left,pending)
+            if a:
+                return a
+        return super().plan(h,left)
+
+
+TABLE={"v26":V26,"v25":V25,"v24":V24,"v23":V23,"v22":V22,"v21":V21,"v20":V20}
 
 
 def build(arm,*args):
