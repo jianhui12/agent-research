@@ -295,7 +295,43 @@ class V6(V4):
         return missing_read(hist,draft)
 
 
+def named_item(hist):
+    text=" ".join(s.lower() for role,s in hist if role=="customer")
+    if not re.search(r"\b(exchange|modify|change|swap|replace)\b",text):
+        return None
+    by={}
+    for act,result in records(hist):
+        if act["name"]=="get_order_details" and isinstance(result,dict):
+            by[act["kwargs"].get("order_id")]=result
+    candidates=[]
+    for order,detail in by.items():
+        for it in detail.get("items",[]):
+            label=it.get("name","").lower()
+            if label and re.search(r"\b"+re.escape(label)+r"s?\b",text):
+                candidates.append((order,it))
+    return candidates[0] if len(candidates)==1 else None
+
+
+class V7(V6):
+    def prerequisite(self,hist,draft):
+        basic=super().prerequisite(hist,draft)
+        if basic or draft["name"]!="respond":
+            return basic
+        s=draft["kwargs"]["content"].lower()
+        matched=named_item(hist)
+        if not matched or not re.search(r"(?:item|product) (?:id|number|code)",s):
+            return None
+        product=matched[1].get("product_id")
+        if product:
+            read={"name":"get_product_details","kwargs":{"product_id":product}}
+            if not any(a==read for a,_ in records(hist)):
+                return read
+        return None
+
+
 def policy(arm):
+    if arm=='v7':
+        return V7(arm)
     if arm=="v6":
         return V6(arm)
     if arm=='v5':
