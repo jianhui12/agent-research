@@ -160,6 +160,9 @@ class Intent(Agent):
             self.note("scope_ask", index=len(h))
             return query(oid, name)
 
+    def duplicate(self, h, a):
+        return key(a) in self.sent or len(self.sent) >= 6
+
     def run(self, h, left):
         if self.paused or any(q == "customer" and "###STOP###" in x for q, x in h):
             return self.pause()
@@ -240,7 +243,7 @@ class Intent(Agent):
         ask = self.ask(h, left, a["kwargs"].get("order_id"), a["name"], a)
         if ask:
             return ask
-        if key(a) in self.sent or len(self.sent) >= 6:
+        if self.duplicate(h, a):
             return self.pause()
         old = self.expired
         self.sent.add(key(a))

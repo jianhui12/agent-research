@@ -104,6 +104,9 @@ class Repair(Intent):
 
 
 def make(name, *args):
+    if name == "guard32":
+        from .intent_guard import Guard
+        return Guard("v32", *args)
     if name not in MODES:
         raise ValueError("unknown repair arm")
     return Repair(name, *args)
