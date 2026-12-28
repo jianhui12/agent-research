@@ -52,7 +52,32 @@ class V21(V20):
         return read or a
 
 
-TABLE={"v21":V21,"v20":V20}
+def shortfall(h,a):
+    if a["name"]!="modify_pending_order_payment" or any(b["name"] in WRITES for b,_ in records(h)):
+        return False
+    k=a["kwargs"]
+    pm=k.get("payment_method_id")
+    if not isinstance(pm,str) or not admissible(h,a):
+        return False
+    payments=lookup(h)[2][k["order_id"]]["payment_history"]
+    card=account(h).get("payment_methods",{}).get(pm,{})
+    if len(payments)!=1 or payments[0].get("transaction_type")!="payment" or card.get("source")!="gift_card":
+        return False
+    x,y=card.get("balance"),payments[0].get("amount")
+    return all(type(v) in (int,float) for v in (x,y)) and x<y
+
+
+class V22(V21):
+    def plan(self,h,left):
+        a=super().plan(h,left)
+        if shortfall(h,a):
+            self.note("shortfall")
+            return say("That gift card cannot cover the full payment. The order is unchanged. "
+                       "Would you prefer another payment method on your account, or keep the original payment?")
+        return a
+
+
+TABLE={"v22":V22,"v21":V21,"v20":V20}
 
 
 def build(arm,*args):
