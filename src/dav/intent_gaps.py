@@ -81,7 +81,7 @@ def main(name):
     rows, arms, info = replay(Path("results/dav_live_"+name), "dev", splits(root))
     cat = load(root)["retail/train"]
     out = {}
-    for arm in ("plain","v30","direct31","v31","v32"):
+    for arm in ("plain","v30","direct31","v31","ask32","direct32","reset32","v32"):
         if arm not in arms:
             continue
         v = Counter()

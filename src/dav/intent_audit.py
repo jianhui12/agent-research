@@ -28,7 +28,7 @@ def counts(e, refs, guarded):
         return c
     events = e["trace"]
     for tag in ("bound", "blocked", "field_patch", "invalidated", "pause", "scope_ask",
-                "opportunity", "redisclose", "disclose"):
+                "opportunity", "redisclose", "disclose", "rejected", "repaired", "target_ask", "recover_read"):
         c[tag] = sum(x["kind"] == tag for x in events)
         c[tag + "_tasks"] = int(c[tag] > 0)
     tickets = {}

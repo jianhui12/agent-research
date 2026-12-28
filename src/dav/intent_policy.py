@@ -216,11 +216,24 @@ class Intent(Agent):
                 if a["name"] == "get_order_details" and oid not in account(h).get("orders", []):
                     return say("Which order on your verified account should I check?")
             return a
-        self.record_candidate(h, "plan", a)
         extra = product_gap(h, a)
         if extra:
+            self.record_candidate(h, "plan", a)
             return extra
         t = ticket(h, a)
+        if not t and hasattr(self, "recover"):
+            self.record_candidate(h, "alt", a)
+            self.note("rejected", index=len(h))
+            retry = self.recover(h, a)
+            if retry["name"] not in WRITES:
+                self.record_candidate(h, "plan", a)
+                self.note("blocked")
+                return retry
+            check = ticket(h, retry)
+            if check:
+                a, t = retry, check
+                self.note("repaired", index=len(h))
+        self.record_candidate(h, "plan", a)
         if not t:
             self.note("blocked")
             return say("I cannot verify those details yet. Which order, items and payment method should I use?")
