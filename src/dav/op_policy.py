@@ -179,8 +179,33 @@ class V12(V11):
         return choice
 
 
+def describe(h,a):
+    kw=dict(a["kwargs"])
+    order=kw.pop("order_id",None)
+    d=lookup(h)[2].get(order,{})
+    names={x["item_id"]:x["name"] for x in d.get("items",[])}
+    details=[]
+    if order:
+        details.append("order "+order)
+    for key,value in kw.items():
+        if key=="item_ids" and isinstance(value,list):
+            value=", ".join(str(names.get(v,"item"))+" ("+str(v)+")" for v in value)
+        details.append(key.replace("_"," ")+" "+str(value))
+    return "I have not submitted this request yet. Please check the full list: "+a["name"].replace("_"," ")+", "+", ".join(details)+". I still need to submit it and check the result. Is everything correct and may I proceed?"
+
+
+class V13(V12):
+    def run(self,h,left):
+        a=super().run(h,left)
+        if self.ticket:
+            i,_,write=self.ticket
+            a=say(describe(h,write))
+            self.ticket=(i,a,write)
+        return a
+
+
 def build(arm,tools,wiki,call):
     if arm=="plain":
         return Agent(arm,tools,wiki,call)
-    table={"v12":V12,"v11":V11,"fixed":Fixed,"v10":V10}
+    table={"v13":V13,"v12":V12,"v11":V11,"fixed":Fixed,"v10":V10}
     return table[arm](tools,wiki,call)
