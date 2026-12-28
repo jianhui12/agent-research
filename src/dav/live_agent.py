@@ -167,7 +167,26 @@ class V2(Decision):
         return lookup_probe(hist) or super().select(hist,draft,alt,vote)
 
 
+def pending(a):
+    return say("No change has been made yet. I need your approval for the following action: "+
+               a["name"].replace("_"," ")+" "+compact(a["kwargs"])+
+               ". Should I execute it now? I will report the result after the transaction.")
+
+
+class V3(V2):
+    def select(self,hist,draft,alt,vote):
+        chosen=super().select(hist,draft,alt,vote)
+        if chosen["name"] in WRITES and not affirmative(hist):
+            return pending(chosen)
+        if draft["name"] in WRITES and chosen["name"]=="respond":
+            if vote==2 or "?" not in chosen["kwargs"]["content"]:
+                return pending(draft)
+        return chosen
+
+
 def policy(arm):
+    if arm=='v3':
+        return V3(arm)
     if arm=='v2':
         return V2(arm)
     if arm=='v1':
