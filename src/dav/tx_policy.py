@@ -25,7 +25,34 @@ class V20(V19):
         return reply
 
 
-TABLE={"v20":V20}
+def system_read(h,a):
+    if a["name"]!="respond":
+        return
+    s=a["kwargs"]["content"].lower()
+    if "?" not in s or not re.search(r"\b(?:item|product|sku)\s*(?:id|number|code)s?\b",s):
+        return
+    text=words(h)
+    if not re.search(r"\b(exchange|swap|replace|change|modify)\b",text):
+        return
+    options={v["product_id"] for o in lookup(h)[2].values() for v in o.get("items",[])
+             if re.search(r"\b"+re.escape(v["name"].lower())+r"\b",text)}
+    if len(options)!=1:
+        return
+    read=action("get_product_details",product_id=options.pop())
+    if not any(b==read for b,_ in records(h)):
+        return read
+
+
+class V21(V20):
+    def plan(self,h,left):
+        a=super().plan(h,left)
+        read=system_read(h,a)
+        if read:
+            self.note("system_read")
+        return read or a
+
+
+TABLE={"v21":V21,"v20":V20}
 
 
 def build(arm,*args):
