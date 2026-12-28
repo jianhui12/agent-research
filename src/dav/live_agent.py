@@ -329,7 +329,68 @@ class V7(V6):
         return None
 
 
+def clarify_variant(hist,a):
+    """Generate a question or a pending *single* substitution from public records."""
+    if a["name"] not in ("exchange_delivered_order_items","modify_pending_order_items"):
+        return None
+    pair=named_item(hist)
+    kw=a["kwargs"]
+    new=kw.get("new_item_ids")
+    if not pair or not isinstance(new,list) or len(new)!=1:
+        return None
+    order,it=pair
+    if kw.get("order_id")!=order or kw.get("item_ids")!=[it["item_id"]]:
+        return None
+    details=[v for b,v in records(hist) if b["name"]=="get_product_details"
+             and b["kwargs"].get("product_id")==it.get("product_id") and isinstance(v,dict)]
+    if not details:
+        return None
+    variants=details[-1].get("variants",{})
+    possible={k:v["options"] for k,v in variants.items() if v.get("available") and k!=it["item_id"]}
+    if not possible:
+        return None
+    fields=sorted(set.intersection(*(set(v) for v in possible.values())))
+    user=" ".join(s.lower() for r,s in hist if r=="customer")
+    if re.search(r"\b(no|not|except|without|instead|never|avoid|cancel|don['’]t|or)\b",user):
+        return None
+    evidence={}
+    for f in fields:
+        choices={str(v["options"][f]) for v in variants.values() if f in v.get("options",{})}
+        hits=[c for c in choices if re.search(r"(?<![\w.])"+re.escape(c.lower())+r"(?!\w)",user)]
+        if len(hits)>1:
+            return None
+        if hits:
+            evidence[f]=hits[0]
+    if not evidence:
+        return None
+    keep={k:v for k,v in possible.items() if all(str(v[f])==c for f,c in evidence.items())}
+    if len(keep)==1:
+        sku,options=next(iter(keep.items()))
+        if new==[sku]:
+            return None
+        alt=dict(a,kwargs=dict(kw,new_item_ids=[sku]))
+        return say("Available specifications: "+compact(options)+". "+pending(alt)["kwargs"]["content"])
+    if not keep:
+        return say("I cannot match those specifications to an available "+it["name"]+
+                   ". Which requirements may I relax? No change has been made.")
+    parts={f:Counter(str(v[f]) for v in keep.values()) for f in fields}
+    if not parts:
+        return None
+    key=min(parts,key=lambda f:(max(parts[f].values()),f))
+    if len(parts[key])==1:
+        return None
+    return say("For "+it["name"]+" on "+order+", which "+key+" do you prefer: "+
+               ", ".join(sorted(parts[key]))+"? No change has been made.")
+
+
+class V8(V6):
+    def constrain(self,hist,a):
+        return clarify_variant(hist,a) or a
+
+
 def policy(arm):
+    if arm=='v8':
+        return V8(arm)
     if arm=='v7':
         return V7(arm)
     if arm=="v6":
