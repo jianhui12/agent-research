@@ -223,7 +223,44 @@ class V26(V25):
         return super().plan(h,left)
 
 
-TABLE={"v26":V26,"v25":V25,"v24":V24,"v23":V23,"v22":V22,"v21":V21,"v20":V20}
+def constraints(h):
+    s=next((x.lower() for t,x in reversed(h) if t=="customer"),"")
+    for o in lookup(h)[2].values():
+        for v in o.get("items",[]):
+            s=s.replace(v["name"].lower()," ")
+    return len(set(re.findall(
+        r"\b(?:red|green|blue|silver|white|pink|black|gold|brown|yellow|purple|size|color|"
+        r"capacity|type|screen|storage|material|ventilation|width|length|with|feature|plastic|"
+        r"metal|glass|leather|cotton|mesh|fixed|[0-9]+(?:\.[0-9]+)?\s*(?:gb|mb|tb|inch|cm|ml))\b",s)))
+
+
+def opportunity(seconds,steps,cost,actions):
+    return max(0.,min(1.,(seconds-cost+1)/2)) if steps>=actions else 0.
+
+
+def group_gain(count,features,t,b):
+    # A conditional, bounded upgrade to the success proxy, not a fitted posterior.
+    change=min(.8,features/(features+count))
+    later=.42*opportunity(t,b,4.2,3)
+    check=(.42+.32*change)*opportunity(t,b,4.2+1.40*count,3+count)-.02*count
+    return check-later
+
+
+class V27(V26):
+    use_group=True
+
+    def group_step(self,h,left,pending):
+        if not self.use_group:
+            return super().group_step(h,left,pending)
+        f=constraints(h)
+        t,b=left(),18-len(h)//2
+        gain=group_gain(len(pending),f,t,b)
+        self.note("inspect_group" if gain>0 else "skip_group",f=f,t=t,b=b,gain=gain,count=len(pending))
+        if gain>0:
+            return super().group_step(h,left,pending)
+
+
+TABLE={"v27":V27,"v26":V26,"v25":V25,"v24":V24,"v23":V23,"v22":V22,"v21":V21,"v20":V20}
 
 
 def build(arm,*args):
