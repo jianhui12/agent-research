@@ -255,7 +255,49 @@ class V5(V4):
         return a
 
 
+def records(hist):
+    for k,(role,obj) in enumerate(hist[:-1]):
+        if role=="agent" and hist[k+1][0]=="tool":
+            try:
+                response=json.loads(hist[k+1][1])
+            except (TypeError,ValueError):
+                response=None
+            yield obj,response
+
+
+def missing_read(hist,a):
+    if a["name"] not in ("exchange_delivered_order_items","modify_pending_order_items"):
+        return None
+    kw=a["kwargs"]
+    order=kw.get("order_id")
+    if not isinstance(order,str):
+        return None
+    prior=list(records(hist))
+    order_call=dict(name="get_order_details",kwargs=dict(order_id=order))
+    matches=[r for b,r in prior if b==order_call]
+    if not matches:
+        if any(role=="customer" and order in s for role,s in hist) and order.startswith("#W"):
+            return order_call
+        return None
+    detail=matches[-1]
+    if not isinstance(detail,dict):
+        return None
+    for item in detail.get("items",[]):
+        if item.get("item_id") in (kw.get("item_ids") or []) and item.get("product_id"):
+            read=dict(name="get_product_details",kwargs=dict(product_id=item["product_id"]))
+            if not any(b==read for b,_ in prior):
+                return read
+    return None
+
+
+class V6(V4):
+    def prerequisite(self,hist,draft):
+        return missing_read(hist,draft)
+
+
 def policy(arm):
+    if arm=="v6":
+        return V6(arm)
     if arm=='v5':
         return V5(arm)
     if arm=='v4':
@@ -293,6 +335,10 @@ class Agent:
         if not draft:
             self.invalid+=1
             draft=say("Could you clarify what you would like me to do next?")
+        if hasattr(self.policy,"prerequisite"):
+            read=self.policy.prerequisite(hist,draft)
+            if read:
+                return read
         if self.event or self.policy.arm=="plain" or not self.policy.eligible(hist,draft):
             return draft
         before=left()
