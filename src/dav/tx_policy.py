@@ -77,7 +77,28 @@ class V22(V21):
         return a
 
 
-TABLE={"v22":V22,"v21":V21,"v20":V20}
+def next_order(h):
+    allowed=set(account(h).get("orders",[]))
+    mentioned=list(dict.fromkeys("#"+s.upper() for s in re.findall(r"\b(w\d+)\b",words(h))))
+    if len(mentioned)<2 or not set(mentioned)<=allowed:
+        return
+    done=[a for a,_ in records(h)]
+    for oid in mentioned:
+        read=action("get_order_details",order_id=oid)
+        if read not in done:
+            return read
+
+
+class V23(V22):
+    def plan(self,h,left):
+        read=next_order(h)
+        if read:
+            self.note("next_order")
+            return read
+        return super().plan(h,left)
+
+
+TABLE={"v23":V23,"v22":V22,"v21":V21,"v20":V20}
 
 
 def build(arm,*args):
