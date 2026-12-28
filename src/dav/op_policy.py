@@ -124,8 +124,42 @@ class V10(Fixed):
         return super().plan(h,left)
 
 
+def account(h):
+    uid=identity(h)
+    if not uid:
+        return {}
+    for a,r in reversed(list(records(h))):
+        if a==action("get_user_details",user_id=uid) and isinstance(r,dict) and r.get("user_id",uid)==uid:
+            return r
+    return {}
+
+
+def unique_read(h):
+    profile=account(h)
+    allowed=set(profile.get("orders",[]))
+    if not allowed or not re.search(r"\b(cancel|return|exchange|modify|change|refund|order|swap)\b",words(h)):
+        return None
+    mentioned={"#"+s.upper() for s in re.findall(r"\b(w\d+)\b",words(h))}
+    if mentioned and not mentioned<=allowed:
+        return None
+    eligible=mentioned or allowed
+    if len(eligible)!=1 or any(a["name"] in WRITES for a,_ in records(h)):
+        return None
+    read=action("get_order_details",order_id=next(iter(eligible)))
+    return None if any(a==read for a,_ in records(h)) else read
+
+
+class V11(V10):
+    def plan(self,h,left):
+        read=unique_read(h)
+        if read:
+            self.note("unique")
+            return read
+        return super().plan(h,left)
+
+
 def build(arm,tools,wiki,call):
     if arm=="plain":
         return Agent(arm,tools,wiki,call)
-    table={"fixed":Fixed,"v10":V10}
+    table={"v11":V11,"fixed":Fixed,"v10":V10}
     return table[arm](tools,wiki,call)
