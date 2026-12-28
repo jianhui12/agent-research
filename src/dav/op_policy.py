@@ -315,8 +315,74 @@ class V16(V14):
         return review>direct
 
 
+REASONS=("ordered by mistake","no longer needed")
+
+
+def cancel_menu(h):
+    orders=lookup(h)[2]
+    text=words(h)
+    if len(orders)!=1 or not re.search(r"\bcancel\b",text):
+        return None
+    number,order=next(iter(orders.items()))
+    if order["status"]!="pending" or any(x in text for x in REASONS):
+        return None
+    if any(a["name"] in WRITES for a,_ in records(h)):
+        return None
+    if re.search(r"\b(not|except|instead|unless|other|both|orders|don't|never)\b",text):
+        return None
+    mentioned={"#"+s.upper() for s in re.findall(r"\b(w\d+)\b",text)}
+    return number if not mentioned or mentioned=={number} else None
+
+
+def cancel_choice(number,text):
+    s=text.lower().replace("'","").replace('"',"")
+    s=re.sub(r"[\s.,!]+"," ",s).strip()
+    for r in REASONS:
+        if re.fullmatch(r"yes(?: please)?(?: cancel(?: it| order)?)?(?: #?"+
+                        re.escape(number[1:].lower())+r")?(?:(?: the)? reason(?: is)?)? "+
+                        r+r"(?: please)?",s):
+            return action("cancel_pending_order",order_id=number,reason=r)
+    return None
+
+
+class V17(V16):
+    menu=None
+    offered=False
+
+    def plan(self,h,left):
+        if self.menu:
+            i,question_sent,number=self.menu
+            self.menu=None
+            if len(h)==i+2 and h[i]==("agent",question_sent) and h[-1][0]=="customer":
+                selected=cancel_choice(number,h[-1][1])
+                if selected and admissible(h,selected):
+                    self.approved=selected
+                    return selected
+        number=cancel_menu(h)
+        if number and not self.offered:
+            q=say("Order "+number+" is pending. I can cancel the entire order for either "
+                  "'ordered by mistake' or 'no longer needed' and refund the original payment method. "
+                  "Do you authorize cancellation? If so please answer yes with your chosen reason. "
+                  "I still need to process it and report the result.")
+            self.offered=True
+            self.note("menu")
+            self.menu=(len(h),q,number)
+            return q
+        return super().plan(h,left)
+
+    def run(self,h,left):
+        self.approved=None
+        result=super().run(h,left)
+        if self.approved and self.ticket and self.ticket[2]==self.approved:
+            self.ticket=None
+            self.note("chosen")
+            self.note("redeem")
+            return self.approved
+        return result
+
+
 def build(arm,tools,wiki,call):
     if arm=="plain":
         return Agent(arm,tools,wiki,call)
-    table={"v16":V16,"v15":V15,"v14":V14,"v13":V13,"v12":V12,"v11":V11,"fixed":Fixed,"v10":V10}
+    table={"v17":V17,"v16":V16,"v15":V15,"v14":V14,"v13":V13,"v12":V12,"v11":V11,"fixed":Fixed,"v10":V10}
     return table[arm](tools,wiki,call)
