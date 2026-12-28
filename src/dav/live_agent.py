@@ -388,7 +388,56 @@ class V8(V6):
         return clarify_variant(hist,a) or a
 
 
+class V9(V8):
+    """A pending intent is private state. Customer text cannot supply a tool payload."""
+    gated={"cancel_pending_order","exchange_delivered_order_items","modify_pending_order_items"}
+
+    def __init__(self,arm):
+        super().__init__(arm)
+        self.waiting=None
+        self.displaced=None
+
+    def select(self,hist,draft,alt,vote):
+        choice=super().select(hist,draft,alt,vote)
+        if draft["name"] in self.gated and choice["name"]=="respond":
+            message=choice["kwargs"]["content"]
+            if vote==2 or ("?" not in message and re.search(
+                    r"\b(will|proceed|successfully|completed|processed|has been)\b",message,re.I)):
+                self.displaced=draft
+        return choice
+
+    def constrain(self,hist,a):
+        proposal=self.displaced or a
+        self.displaced=None
+        if proposal["name"] not in self.gated:
+            return a
+        ask=super().constrain(hist,proposal)
+        if ask!=proposal:
+            return ask
+        question=pending(proposal)
+        self.waiting=(len(hist),compact(proposal),compact(question))
+        return question
+
+    def redeem(self,hist):
+        intent=self.waiting
+        self.waiting=None
+        if not intent:
+            return None
+        index,payload,question=intent
+        if len(hist)!=index+2 or hist[-2][0]!="agent" or compact(hist[-2][1])!=question:
+            return None
+        if hist[-1][0]!="customer":
+            return None
+        answer=hist[-1][1].strip().lower()
+        if re.fullmatch(r"(?:yes|i confirm|confirmed|go ahead|approved|proceed)"
+                        r"(?:[,!.\s]+(?:please|go ahead|proceed|do it|that's correct|thank you))*[!.\s]*",answer):
+            return json.loads(payload)
+        return None
+
+
 def policy(arm):
+    if arm=='v9':
+        return V9(arm)
     if arm=='v8':
         return V8(arm)
     if arm=='v7':
@@ -421,6 +470,10 @@ class Agent:
         self.invalid=0
 
     def run(self,hist,left):
+        if hasattr(self.policy,"redeem"):
+            approved=self.policy.redeem(hist)
+            if approved:
+                return approved
         a=self.propose(hist,left)
         return self.policy.constrain(hist,a) if hasattr(self.policy,"constrain") else a
 
