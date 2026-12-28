@@ -148,7 +148,7 @@ def main():
         if j:
             assert ids==[x["group"] for x in rows][:len(ids)]
         ids=[x["group"] for x in rows]
-    hold,report["ledger"]["h11"]=records("h11",16)
+    hold,report["ledger"]["h11"]=records("h11",16,catalog)
     assert len(set(ids+[r["group"] for r in hold]))==28
     for name,subset in [("dev",rows),("hold",hold)]:
         arms=list(subset[0]["arms"])
