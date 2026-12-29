@@ -31,7 +31,7 @@ def choose(n, queries, slots, seconds, *, ready=False, tentative=False, revise=F
 
     def solve(blind):
         if not enough:
-            return ("pause", -1), 0., {}
+            return ("pause", -1), 0., {("pause",-1):0.}
         horizon = 8 if blind else min(8, slots, 3 + int((seconds - 2.) // 1.2))
         horizon = max(horizon, 4 if candidates else 3)
         base = .27 if uncertain else .075

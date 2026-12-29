@@ -38,7 +38,11 @@ def test_unknown_must_not_be_treated_as_consent_or_ready():
     for n in (0,1,2):
         assert choose(n,[],8,10)["action"]=="pause"
     assert choose(0,[q([])],5,10)["action"]=="field"
-    assert choose(1,[q([0])],3,10,tentative=True)["action"]=="fast"
+    # 仅剩三槽时没有重签余量。高修订风险下普通披露的匹配收益更大。
+    d=choose(1,[q([0])],3,10,tentative=True)
+    assert d["action"]=="offer"
+    u=.53*1.25
+    assert d["score"]==round(.79*((1-u)*.925-.18*u)-.009,6)
     assert choose(1,[q([0])],6,10,tentative=True)["action"]=="field"
     with pytest.raises(ValueError):
         choose(2,[],8,10,ready=True)
@@ -52,6 +56,12 @@ def test_risk_makes_a_preference_check_valuable():
     assert choose(1,queries,8,13,ready=True,uncertain=True)["action"]=="check"
     assert choose(1,queries,3,13,ready=True,uncertain=True)["action"]=="fast"
     assert choose(1,[],4,8,revise=True,ready=True)["action"]=="renew"
+
+
+@pytest.mark.parametrize("arm",["v44","freeze44","fixed44","blind44"])
+def test_pause_trace_under_deadline(arm):
+    d=choose(1,[],2,5,ready=True,regime=arm)
+    assert d["action"]=="pause" and d["score"]==0 and d["values"]=={"pause/-1":0}
 
 
 @pytest.mark.parametrize("arm",["fixed44","blind44","v44","freeze44"])
