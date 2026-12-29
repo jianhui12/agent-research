@@ -257,7 +257,7 @@ def main():
     batch = a.out.name.removeprefix("dav_live_").removesuffix("_smoke")
     conflict = a.intent and batch in ("mc34","mc35","mc36")
     opened = a.intent and batch in ("oi37","oi38","oi39")
-    linked = a.intent and batch in ("lk39","lk39r")
+    linked = a.intent and batch in ("lk39","lk39r","lk39r2")
     if linked:
         from .link_sample import study, PANEL_SEED, ARMS
         if a.phase not in ("smoke","dev") or a.cache or a.suffix or arms!=ARMS:

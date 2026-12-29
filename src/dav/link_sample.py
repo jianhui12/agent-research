@@ -10,7 +10,7 @@ from .intent_single import study as ic
 from .open_sample import study as oi
 from .conflict_sample import study as mc
 
-NAMES = {"lk39":"train","lk39r":"dev"}
+NAMES = {"lk39":"train","lk39r":"dev","lk39r2":"dev"}
 ARMS = "plain v35 v38 form39 full39 brief39 now39 freeze39 clone_v39 fresh_1_v39 fresh_2_v39 v39".split()
 
 

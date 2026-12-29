@@ -16,8 +16,17 @@ PAIR={1:(Q,M),0:(G,P)}
 CTX={Q:6144,M:4096,G:3072,P:4096}
 
 
+def placement(single_device=None):
+    if single_device is None:
+        return PAIR
+    if single_device not in (0,1):
+        raise ValueError("expected a local device")
+    return {single_device:tuple(m for pair in PAIR.values() for m in pair)}
+
+
 def launch(args,device,tag):
-    if int(gpu_stats(device).split(",")[0])<13700:
+    single = getattr(args,"single_device",None) is not None
+    if int(gpu_stats(device).split(",")[0]) < (23000 if single else 13700):
         raise RuntimeError("limited GPU headroom")
     extra=getattr(args,"extra",None)
     run=[args.image,"serve"]
@@ -43,7 +52,7 @@ def launch(args,device,tag):
         "--user",f"{os.getuid()}:{os.getgid()}","--tmpfs","/tmp:rw,exec,size=512m,mode=1777",
         "--mount","type=volume,src="+args.volume+",dst=/models,volume-subpath=models,readonly",
         "-e","HOME=/tmp","-e","OLLAMA_MODELS=/models","-e","OLLAMA_NO_CLOUD=1",
-        "-e","OLLAMA_NUM_PARALLEL=1","-e","OLLAMA_MAX_LOADED_MODELS=2","-e","OLLAMA_HOST=127.0.0.1:11434",
+        "-e","OLLAMA_NUM_PARALLEL=1","-e","OLLAMA_MAX_LOADED_MODELS="+("4" if single else "2"),"-e","OLLAMA_HOST=127.0.0.1:11434",
         "--label","experiment=dav-live-"+tag,*run],text=True).strip()
     if not re.fullmatch("[a-f0-9]{64}",cid):
         raise RuntimeError("bad worker id")
@@ -64,10 +73,11 @@ def start(a):
     a.pool.mkdir(exist_ok=False)
     tag=os.urandom(10).hex()
     meta=dict(start=time.time(),tag=tag,workers={},models={},image=a.image)
+    meta["single_device"]=getattr(a,"single_device",None)
     info=a.pool/"pool.json"
     dump(info,meta)
     try:
-        for device,models in PAIR.items():
+        for device,models in placement(meta["single_device"]).items():
             cid=launch(a,device,tag)
             meta["workers"][device]=cid
             dump(info,meta)
@@ -113,7 +123,7 @@ def clients(pool,stop=False):
         if stop:
             sp.run(["docker","stop","-t","5",cid],check=True,timeout=20,stdout=sp.DEVNULL)
         else:
-            for model in PAIR[int(d)]:
+            for model in placement(meta.get("single_device"))[int(d)]:
                 workers[model]=Worker(cid)
     return workers
 
@@ -121,7 +131,7 @@ def clients(pool,stop=False):
 def close(pool):
     clients(pool,True)
     meta=json.loads((pool/"pool.json").read_text())
-    report=dict(stop=time.time(),gpu_seconds=2*(time.time()-meta["start"]))
+    report=dict(stop=time.time(),gpu_seconds=len(placement(meta.get("single_device")))*(time.time()-meta["start"]))
     dump(pool/"closed.json",report)
     print(report)
 
@@ -132,6 +142,7 @@ if __name__=="__main__":
     p.add_argument("--extra",type=Path)
     p.add_argument("--volume",default="ollama")
     p.add_argument("--image")
+    p.add_argument("--single-device",type=int,choices=(0,1))
     p.add_argument("--stop",action="store_true")
     a=p.parse_args()
     if a.stop:
