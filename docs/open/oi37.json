@@ -1,0 +1,2197 @@
+{
+ "metrics": {
+  "n": 10,
+  "target": "v37",
+  "commit": "a33268398720fbcb61a8287364d3b0e856c1fc8c",
+  "sha256": "b936005d86b2f600fa507d5bb51bdec962da1311b4b37daff8183db9daa1acff",
+  "wall": 390.221,
+  "audit": {
+   "live": 608,
+   "shared": 642,
+   "cached": 0,
+   "clone_equal": 10,
+   "aa": {
+    "any_fork": 9,
+    "matched": 9,
+    "all_called": 9,
+    "fresh_calls": 86,
+    "changed_y": 0,
+    "changed_write": 0,
+    "y_rate": 0,
+    "write_rate": 0
+   },
+   "repeated": {
+    "ticket_fail": 0,
+    "ticket_ok": 3,
+    "writes": 3
+   }
+  },
+  "arms": {
+   "plain": {
+    "extra": 0,
+    "ok": 0,
+    "rescued": 0,
+    "harm": 0,
+    "avg": 11.9816,
+    "p95": 18.2067,
+    "timeout": 0,
+    "flagged": 1,
+    "writes": 1,
+    "errors": 15
+   },
+   "v33": {
+    "extra": 0,
+    "ok": 1,
+    "rescued": 1,
+    "harm": 0,
+    "avg": 6.4135,
+    "p95": 8.6753,
+    "timeout": 0,
+    "flagged": 0,
+    "writes": 3,
+    "errors": 10
+   },
+   "v35": {
+    "extra": 14,
+    "ok": 2,
+    "rescued": 2,
+    "harm": 0,
+    "avg": 7.3955,
+    "p95": 10.1543,
+    "timeout": 0,
+    "flagged": 0,
+    "writes": 5,
+    "errors": 10
+   },
+   "proto37": {
+    "extra": 13,
+    "ok": 2,
+    "rescued": 2,
+    "harm": 0,
+    "avg": 7.9065,
+    "p95": 12.2036,
+    "timeout": 0,
+    "flagged": 0,
+    "writes": 4,
+    "errors": 10
+   },
+   "front37": {
+    "extra": 0,
+    "ok": 0,
+    "rescued": 0,
+    "harm": 0,
+    "avg": 5.69,
+    "p95": 15.1899,
+    "timeout": 1,
+    "flagged": 0,
+    "writes": 3,
+    "errors": 0
+   },
+   "passive37": {
+    "extra": 0,
+    "ok": 2,
+    "rescued": 2,
+    "harm": 0,
+    "avg": 4.3227,
+    "p95": 7.9338,
+    "timeout": 0,
+    "flagged": 0,
+    "writes": 4,
+    "errors": 0
+   },
+   "one37": {
+    "extra": 0,
+    "ok": 1,
+    "rescued": 1,
+    "harm": 0,
+    "avg": 3.8615,
+    "p95": 7.2583,
+    "timeout": 0,
+    "flagged": 0,
+    "writes": 1,
+    "errors": 0
+   },
+   "fixed37": {
+    "extra": 0,
+    "ok": 1,
+    "rescued": 1,
+    "harm": 0,
+    "avg": 4.8728,
+    "p95": 8.7827,
+    "timeout": 0,
+    "flagged": 0,
+    "writes": 1,
+    "errors": 0
+   },
+   "freeze37": {
+    "extra": 0,
+    "ok": 1,
+    "rescued": 1,
+    "harm": 0,
+    "avg": 4.8728,
+    "p95": 8.7827,
+    "timeout": 0,
+    "flagged": 0,
+    "writes": 1,
+    "errors": 0
+   },
+   "clone_v37": {
+    "extra": 0,
+    "ok": 1,
+    "rescued": 1,
+    "harm": 0,
+    "avg": 4.8728,
+    "p95": 8.7827,
+    "timeout": 0,
+    "flagged": 0,
+    "writes": 1,
+    "errors": 0
+   },
+   "fresh_1_v37": {
+    "extra": 0,
+    "ok": 1,
+    "rescued": 1,
+    "harm": 0,
+    "avg": 4.8158,
+    "p95": 8.1948,
+    "timeout": 0,
+    "flagged": 0,
+    "writes": 1,
+    "errors": 0
+   },
+   "fresh_2_v37": {
+    "extra": 0,
+    "ok": 1,
+    "rescued": 1,
+    "harm": 0,
+    "avg": 4.9687,
+    "p95": 8.333,
+    "timeout": 0,
+    "flagged": 0,
+    "writes": 1,
+    "errors": 0
+   },
+   "v37": {
+    "extra": 0,
+    "ok": 1,
+    "rescued": 1,
+    "harm": 0,
+    "avg": 4.8728,
+    "p95": 8.7827,
+    "timeout": 0,
+    "flagged": 0,
+    "writes": 1,
+    "errors": 0
+   }
+  },
+  "vs": {
+   "plain": {
+    "wtl": [
+     1,
+     9,
+     0
+    ],
+    "delta_pp": [
+     10,
+     0,
+     30
+    ],
+    "dt_s": [
+     -7.1089,
+     -10.198,
+     -3.8987
+    ],
+    "p": 1,
+    "paired_write": 2,
+    "identical": 0,
+    "fork": 10,
+    "paired": 10,
+    "matched_memory": 0,
+    "unmatched": 0,
+    "changed_write": 2,
+    "paired_gain": 1
+   },
+   "v33": {
+    "wtl": [
+     1,
+     8,
+     1
+    ],
+    "delta_pp": [
+     0,
+     -30,
+     30
+    ],
+    "dt_s": [
+     -1.5407,
+     -3.1113,
+     -0.0194
+    ],
+    "p": 1,
+    "paired_write": 4,
+    "identical": 0,
+    "fork": 10,
+    "paired": 10,
+    "matched_memory": 0,
+    "unmatched": 0,
+    "changed_write": 4,
+    "paired_gain": 0
+   },
+   "v35": {
+    "wtl": [
+     0,
+     9,
+     1
+    ],
+    "delta_pp": [
+     -10,
+     -30,
+     0
+    ],
+    "dt_s": [
+     -2.5227,
+     -4.071,
+     -0.8513
+    ],
+    "p": 1,
+    "paired_write": 4,
+    "identical": 0,
+    "fork": 10,
+    "paired": 10,
+    "matched_memory": 0,
+    "unmatched": 0,
+    "changed_write": 4,
+    "paired_gain": -1
+   },
+   "proto37": {
+    "wtl": [
+     0,
+     9,
+     1
+    ],
+    "delta_pp": [
+     -10,
+     -30,
+     0
+    ],
+    "dt_s": [
+     -3.0337,
+     -4.7711,
+     -1.1044
+    ],
+    "p": 1,
+    "paired_write": 3,
+    "identical": 0,
+    "fork": 10,
+    "paired": 10,
+    "matched_memory": 0,
+    "unmatched": 0,
+    "changed_write": 3,
+    "paired_gain": -1
+   },
+   "front37": {
+    "wtl": [
+     1,
+     9,
+     0
+    ],
+    "delta_pp": [
+     10,
+     0,
+     30
+    ],
+    "dt_s": [
+     -0.8173,
+     -4.716,
+     1.7265
+    ],
+    "p": 1,
+    "paired_write": 4,
+    "identical": 1,
+    "fork": 9,
+    "paired": 9,
+    "matched_memory": 0,
+    "unmatched": 0,
+    "changed_write": 4,
+    "paired_gain": 1
+   },
+   "passive37": {
+    "wtl": [
+     0,
+     9,
+     1
+    ],
+    "delta_pp": [
+     -10,
+     -30,
+     0
+    ],
+    "dt_s": [
+     0.5501,
+     0.0224,
+     1.2122
+    ],
+    "p": 1,
+    "paired_write": 3,
+    "identical": 3,
+    "fork": 7,
+    "paired": 7,
+    "matched_memory": 7,
+    "unmatched": 0,
+    "changed_write": 3,
+    "paired_gain": -1
+   },
+   "one37": {
+    "wtl": [
+     0,
+     10,
+     0
+    ],
+    "delta_pp": [
+     0,
+     0,
+     0
+    ],
+    "dt_s": [
+     1.0112,
+     -0.0663,
+     2.272
+    ],
+    "p": 1,
+    "paired_write": 0,
+    "identical": 3,
+    "fork": 7,
+    "paired": 7,
+    "matched_memory": 7,
+    "unmatched": 0,
+    "changed_write": 0,
+    "paired_gain": 0
+   },
+   "fixed37": {
+    "wtl": [
+     0,
+     10,
+     0
+    ],
+    "delta_pp": [
+     0,
+     0,
+     0
+    ],
+    "dt_s": [
+     0,
+     0,
+     0
+    ],
+    "p": 1,
+    "paired_write": 0,
+    "identical": 10,
+    "fork": 0,
+    "paired": 0,
+    "matched_memory": 0,
+    "unmatched": 0,
+    "changed_write": 0,
+    "paired_gain": 0
+   },
+   "freeze37": {
+    "wtl": [
+     0,
+     10,
+     0
+    ],
+    "delta_pp": [
+     0,
+     0,
+     0
+    ],
+    "dt_s": [
+     0,
+     0,
+     0
+    ],
+    "p": 1,
+    "paired_write": 0,
+    "identical": 10,
+    "fork": 0,
+    "paired": 0,
+    "matched_memory": 0,
+    "unmatched": 0,
+    "changed_write": 0,
+    "paired_gain": 0
+   },
+   "clone_v37": {
+    "wtl": [
+     0,
+     10,
+     0
+    ],
+    "delta_pp": [
+     0,
+     0,
+     0
+    ],
+    "dt_s": [
+     0,
+     0,
+     0
+    ],
+    "p": 1,
+    "paired_write": 0,
+    "identical": 10,
+    "fork": 0,
+    "paired": 0,
+    "matched_memory": 0,
+    "unmatched": 0,
+    "changed_write": 0,
+    "paired_gain": 0
+   },
+   "fresh_1_v37": {
+    "wtl": [
+     0,
+     10,
+     0
+    ],
+    "delta_pp": [
+     0,
+     0,
+     0
+    ],
+    "dt_s": [
+     0.057,
+     -0.5292,
+     0.9696
+    ],
+    "p": 1,
+    "paired_write": 0,
+    "identical": 1,
+    "fork": 9,
+    "paired": 9,
+    "matched_memory": 9,
+    "unmatched": 0,
+    "changed_write": 0,
+    "paired_gain": 0
+   },
+   "fresh_2_v37": {
+    "wtl": [
+     0,
+     10,
+     0
+    ],
+    "delta_pp": [
+     0,
+     0,
+     0
+    ],
+    "dt_s": [
+     -0.0959,
+     -0.7523,
+     0.8023
+    ],
+    "p": 1,
+    "paired_write": 0,
+    "identical": 1,
+    "fork": 9,
+    "paired": 9,
+    "matched_memory": 9,
+    "unmatched": 0,
+    "changed_write": 0,
+    "paired_gain": 0
+   }
+  },
+  "pid": 1358268,
+  "study": "oi37",
+  "models": {
+   "qwen3:8b": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+   "mistral:7b": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+   "gemma2:9b": "ff02c3702f322b9e075e9568332d96c0a7028002f1a5a056e0a6784320a4db0b",
+   "phi4-mini:3.8b": "78fad5d182a7c33065e153a5f8ba210754207ba9d91973f57dffa7f487363753"
+  },
+  "gpu_seconds": 1175.5491771697998,
+  "details": {
+   "plain": {
+    "all": {
+     "n": 10,
+     "ok": 0,
+     "writes": 1,
+     "no_write": 9,
+     "refs": 10,
+     "hit": 0,
+     "extra_effects": 0,
+     "covered": 0,
+     "absent": 10,
+     "partial": 0
+    },
+    "chain": {
+     "ok": 0,
+     "accepted_any": 0,
+     "complete": 0,
+     "strict": 0,
+     "ok_repaired_directly": 0
+    },
+    "loss": {
+     "no_exact_candidate": 10
+    },
+    "cost": {
+     "calls": 207,
+     "extra": 0,
+     "extra_s": 0
+    },
+    "opened": {
+     "spaces": 0,
+     "decided": 0,
+     "rebuild": 0,
+     "no_rebuild": 0,
+     "spaces_tasks": 0,
+     "decided_tasks": 0,
+     "rebuild_tasks": 0,
+     "no_rebuild_tasks": 0
+    }
+   },
+   "v33": {
+    "all": {
+     "n": 10,
+     "ok": 1,
+     "writes": 3,
+     "no_write": 7,
+     "refs": 10,
+     "hit": 1,
+     "extra_effects": 2,
+     "covered": 6,
+     "absent": 4,
+     "partial": 0,
+     "bound": 2,
+     "bound_tasks": 1,
+     "blocked": 2,
+     "blocked_tasks": 2,
+     "field_patch": 0,
+     "field_patch_tasks": 0,
+     "invalidated": 0,
+     "invalidated_tasks": 0,
+     "pause": 0,
+     "pause_tasks": 0,
+     "scope_ask": 7,
+     "scope_ask_tasks": 7,
+     "opportunity": 7,
+     "opportunity_tasks": 7,
+     "redisclose": 0,
+     "redisclose_tasks": 0,
+     "disclose": 10,
+     "disclose_tasks": 10,
+     "rejected": 2,
+     "rejected_tasks": 2,
+     "repaired": 0,
+     "repaired_tasks": 0,
+     "target_ask": 2,
+     "target_ask_tasks": 2,
+     "recover_read": 0,
+     "recover_read_tasks": 0,
+     "sent": 10,
+     "exact_disclosed": 6,
+     "ticket_ok": 3,
+     "ticket_fail": 0,
+     "renewed_write": 0,
+     "renewed_accepted": 0,
+     "ask_sent": 7,
+     "ask_stop": 0,
+     "ask_ok": 0,
+     "confirm_stop": 7,
+     "yes_stop": 7,
+     "exact_stop": 5
+    },
+    "chain": {
+     "ok": 1,
+     "accepted_any": 3,
+     "complete": 1,
+     "strict": 1,
+     "ok_repaired_directly": 0,
+     "target_variants": 1,
+     "target_identity": 1
+    },
+    "loss": {
+     "no_exact_candidate": 4,
+     "success": 1,
+     "stop_at_exact": 5
+    },
+    "cost": {
+     "calls": 112,
+     "extra": 0,
+     "extra_s": 0
+    },
+    "opened": {
+     "spaces": 0,
+     "decided": 0,
+     "rebuild": 0,
+     "no_rebuild": 0,
+     "spaces_tasks": 0,
+     "decided_tasks": 0,
+     "rebuild_tasks": 0,
+     "no_rebuild_tasks": 0
+    }
+   },
+   "v35": {
+    "all": {
+     "n": 10,
+     "ok": 2,
+     "writes": 5,
+     "no_write": 5,
+     "refs": 10,
+     "hit": 2,
+     "extra_effects": 3,
+     "covered": 4,
+     "absent": 6,
+     "partial": 0,
+     "bound": 3,
+     "bound_tasks": 3,
+     "blocked": 3,
+     "blocked_tasks": 2,
+     "field_patch": 0,
+     "field_patch_tasks": 0,
+     "invalidated": 2,
+     "invalidated_tasks": 2,
+     "pause": 3,
+     "pause_tasks": 1,
+     "scope_ask": 0,
+     "scope_ask_tasks": 0,
+     "opportunity": 0,
+     "opportunity_tasks": 0,
+     "redisclose": 0,
+     "redisclose_tasks": 0,
+     "disclose": 10,
+     "disclose_tasks": 10,
+     "rejected": 3,
+     "rejected_tasks": 2,
+     "repaired": 0,
+     "repaired_tasks": 0,
+     "target_ask": 3,
+     "target_ask_tasks": 2,
+     "recover_read": 0,
+     "recover_read_tasks": 0,
+     "sent": 10,
+     "exact_disclosed": 4,
+     "ticket_ok": 5,
+     "ticket_fail": 0,
+     "renewed_write": 0,
+     "renewed_accepted": 0,
+     "confirm_stop": 3,
+     "yes_stop": 3,
+     "exact_stop": 2
+    },
+    "chain": {
+     "ok": 2,
+     "accepted_any": 5,
+     "complete": 2,
+     "strict": 2,
+     "ok_repaired_directly": 0,
+     "target_items": 1,
+     "target_status": 1,
+     "target_identity": 1
+    },
+    "loss": {
+     "no_exact_candidate": 6,
+     "success": 2,
+     "stop_at_exact": 2
+    },
+    "cost": {
+     "calls": 130,
+     "extra": 14,
+     "extra_s": 9.705622158246115
+    },
+    "opened": {
+     "spaces": 0,
+     "decided": 0,
+     "rebuild": 0,
+     "no_rebuild": 0,
+     "spaces_tasks": 0,
+     "decided_tasks": 0,
+     "rebuild_tasks": 0,
+     "no_rebuild_tasks": 0
+    }
+   },
+   "proto37": {
+    "all": {
+     "n": 10,
+     "ok": 2,
+     "writes": 4,
+     "no_write": 6,
+     "refs": 10,
+     "hit": 2,
+     "extra_effects": 2,
+     "covered": 4,
+     "absent": 6,
+     "partial": 0,
+     "bound": 1,
+     "bound_tasks": 1,
+     "blocked": 3,
+     "blocked_tasks": 2,
+     "field_patch": 0,
+     "field_patch_tasks": 0,
+     "invalidated": 2,
+     "invalidated_tasks": 2,
+     "pause": 10,
+     "pause_tasks": 3,
+     "scope_ask": 0,
+     "scope_ask_tasks": 0,
+     "opportunity": 0,
+     "opportunity_tasks": 0,
+     "redisclose": 0,
+     "redisclose_tasks": 0,
+     "disclose": 8,
+     "disclose_tasks": 8,
+     "rejected": 3,
+     "rejected_tasks": 2,
+     "repaired": 0,
+     "repaired_tasks": 0,
+     "target_ask": 3,
+     "target_ask_tasks": 2,
+     "recover_read": 0,
+     "recover_read_tasks": 0,
+     "sent": 8,
+     "exact_disclosed": 2,
+     "ticket_ok": 4,
+     "ticket_fail": 0,
+     "renewed_write": 0,
+     "renewed_accepted": 0,
+     "confirm_stop": 2,
+     "yes_stop": 2,
+     "exact_stop": 0
+    },
+    "chain": {
+     "ok": 2,
+     "accepted_any": 4,
+     "complete": 2,
+     "strict": 2,
+     "ok_repaired_directly": 0,
+     "target_items": 1,
+     "target_status": 1,
+     "target_identity": 1
+    },
+    "loss": {
+     "no_exact_candidate": 6,
+     "success": 2,
+     "no_exact_disclosure": 2
+    },
+    "cost": {
+     "calls": 135,
+     "extra": 13,
+     "extra_s": 10.096652918262407
+    },
+    "opened": {
+     "spaces": 0,
+     "decided": 0,
+     "rebuild": 0,
+     "no_rebuild": 0,
+     "spaces_tasks": 0,
+     "decided_tasks": 0,
+     "rebuild_tasks": 0,
+     "no_rebuild_tasks": 0
+    }
+   },
+   "front37": {
+    "all": {
+     "n": 10,
+     "ok": 0,
+     "writes": 3,
+     "no_write": 7,
+     "refs": 10,
+     "hit": 0,
+     "extra_effects": 3,
+     "covered": 3,
+     "absent": 7,
+     "partial": 0,
+     "bound": 2,
+     "bound_tasks": 1,
+     "blocked": 7,
+     "blocked_tasks": 2,
+     "field_patch": 0,
+     "field_patch_tasks": 0,
+     "invalidated": 0,
+     "invalidated_tasks": 0,
+     "pause": 0,
+     "pause_tasks": 0,
+     "scope_ask": 5,
+     "scope_ask_tasks": 5,
+     "opportunity": 6,
+     "opportunity_tasks": 6,
+     "redisclose": 0,
+     "redisclose_tasks": 0,
+     "disclose": 7,
+     "disclose_tasks": 7,
+     "rejected": 7,
+     "rejected_tasks": 2,
+     "repaired": 0,
+     "repaired_tasks": 0,
+     "target_ask": 7,
+     "target_ask_tasks": 2,
+     "recover_read": 0,
+     "recover_read_tasks": 0,
+     "sent": 7,
+     "exact_disclosed": 3,
+     "ticket_ok": 3,
+     "ticket_fail": 0,
+     "renewed_write": 0,
+     "renewed_accepted": 0,
+     "ask_sent": 5,
+     "ask_stop": 1,
+     "ask_ok": 0,
+     "confirm_stop": 4,
+     "yes_stop": 4,
+     "exact_stop": 3
+    },
+    "chain": {
+     "ok": 0,
+     "accepted_any": 3,
+     "complete": 0,
+     "strict": 0,
+     "ok_repaired_directly": 0,
+     "target_variants": 1,
+     "target_items": 5,
+     "target_status": 1
+    },
+    "loss": {
+     "no_exact_candidate": 7,
+     "stop_at_exact": 3
+    },
+    "cost": {
+     "calls": 71,
+     "extra": 0,
+     "extra_s": 0
+    },
+    "opened": {
+     "spaces": 0,
+     "decided": 0,
+     "rebuild": 0,
+     "no_rebuild": 0,
+     "spaces_tasks": 0,
+     "decided_tasks": 0,
+     "rebuild_tasks": 0,
+     "no_rebuild_tasks": 0
+    }
+   },
+   "passive37": {
+    "all": {
+     "n": 10,
+     "ok": 2,
+     "writes": 4,
+     "no_write": 6,
+     "refs": 10,
+     "hit": 2,
+     "extra_effects": 2,
+     "covered": 4,
+     "absent": 6,
+     "partial": 0,
+     "bound": 0,
+     "bound_tasks": 0,
+     "blocked": 3,
+     "blocked_tasks": 3,
+     "field_patch": 0,
+     "field_patch_tasks": 0,
+     "invalidated": 0,
+     "invalidated_tasks": 0,
+     "pause": 19,
+     "pause_tasks": 3,
+     "scope_ask": 0,
+     "scope_ask_tasks": 0,
+     "opportunity": 0,
+     "opportunity_tasks": 0,
+     "redisclose": 0,
+     "redisclose_tasks": 0,
+     "disclose": 6,
+     "disclose_tasks": 6,
+     "rejected": 0,
+     "rejected_tasks": 0,
+     "repaired": 0,
+     "repaired_tasks": 0,
+     "target_ask": 0,
+     "target_ask_tasks": 0,
+     "recover_read": 0,
+     "recover_read_tasks": 0,
+     "sent": 6,
+     "exact_disclosed": 4,
+     "ticket_ok": 4,
+     "ticket_fail": 0,
+     "renewed_write": 0,
+     "renewed_accepted": 0,
+     "confirm_stop": 2,
+     "yes_stop": 2,
+     "exact_stop": 2
+    },
+    "chain": {
+     "ok": 2,
+     "accepted_any": 4,
+     "complete": 2,
+     "strict": 2,
+     "ok_repaired_directly": 0
+    },
+    "loss": {
+     "no_exact_candidate": 6,
+     "stop_at_exact": 2,
+     "success": 2
+    },
+    "cost": {
+     "calls": 68,
+     "extra": 0,
+     "extra_s": 0
+    },
+    "opened": {
+     "spaces": 9,
+     "decided": 0,
+     "rebuild": 0,
+     "empty": 7,
+     "multiple": 0,
+     "prior": 0,
+     "exact_pool": 2,
+     "no_rebuild": 0,
+     "spaces_tasks": 9,
+     "decided_tasks": 0,
+     "rebuild_tasks": 0,
+     "empty_tasks": 7,
+     "multiple_tasks": 0,
+     "prior_tasks": 0,
+     "exact_pool_tasks": 2,
+     "no_rebuild_tasks": 0
+    }
+   },
+   "one37": {
+    "all": {
+     "n": 10,
+     "ok": 1,
+     "writes": 1,
+     "no_write": 9,
+     "refs": 10,
+     "hit": 1,
+     "extra_effects": 0,
+     "covered": 6,
+     "absent": 4,
+     "partial": 0,
+     "bound": 0,
+     "bound_tasks": 0,
+     "blocked": 2,
+     "blocked_tasks": 2,
+     "field_patch": 0,
+     "field_patch_tasks": 0,
+     "invalidated": 0,
+     "invalidated_tasks": 0,
+     "pause": 7,
+     "pause_tasks": 2,
+     "scope_ask": 0,
+     "scope_ask_tasks": 0,
+     "opportunity": 0,
+     "opportunity_tasks": 0,
+     "redisclose": 0,
+     "redisclose_tasks": 0,
+     "disclose": 7,
+     "disclose_tasks": 7,
+     "rejected": 0,
+     "rejected_tasks": 0,
+     "repaired": 0,
+     "repaired_tasks": 0,
+     "target_ask": 0,
+     "target_ask_tasks": 0,
+     "recover_read": 0,
+     "recover_read_tasks": 0,
+     "sent": 7,
+     "exact_disclosed": 6,
+     "confirm_stop": 6,
+     "yes_stop": 6,
+     "exact_stop": 5,
+     "ticket_ok": 1,
+     "ticket_fail": 0,
+     "renewed_write": 0,
+     "renewed_accepted": 0
+    },
+    "chain": {
+     "ok": 1,
+     "accepted_any": 1,
+     "complete": 1,
+     "strict": 1,
+     "ok_repaired_directly": 0
+    },
+    "loss": {
+     "stop_at_exact": 5,
+     "no_exact_candidate": 4,
+     "success": 1
+    },
+    "cost": {
+     "calls": 57,
+     "extra": 0,
+     "extra_s": 0
+    },
+    "opened": {
+     "spaces": 16,
+     "decided": 7,
+     "rebuild": 7,
+     "empty": 10,
+     "multiple": 0,
+     "prior": 0,
+     "exact_pool": 6,
+     "field_variant": 3,
+     "sent": 7,
+     "answered": 7,
+     "stop": 0,
+     "usable": 7,
+     "before_empty": 7,
+     "before_exact": 0,
+     "immediate_write": 0,
+     "later_exact_disclosure": 4,
+     "later_exact_accept": 0,
+     "later_strict": 0,
+     "via_read": 0,
+     "empty_to_nonempty": 4,
+     "changed": 4,
+     "removed_wrong": 0,
+     "added_exact": 4,
+     "lost_exact": 0,
+     "after_exact": 4,
+     "exact_disclosed": 4,
+     "exact_approved": 0,
+     "exact_accepted": 0,
+     "exact_strict": 0,
+     "added_disclosed": 4,
+     "added_approved": 0,
+     "added_accepted": 0,
+     "added_strict": 0,
+     "no_rebuild": 0,
+     "spaces_tasks": 9,
+     "decided_tasks": 7,
+     "rebuild_tasks": 7,
+     "empty_tasks": 7,
+     "multiple_tasks": 0,
+     "prior_tasks": 0,
+     "exact_pool_tasks": 6,
+     "field_variant_tasks": 3,
+     "sent_tasks": 7,
+     "answered_tasks": 7,
+     "stop_tasks": 0,
+     "usable_tasks": 7,
+     "before_empty_tasks": 7,
+     "before_exact_tasks": 0,
+     "immediate_write_tasks": 0,
+     "later_exact_disclosure_tasks": 4,
+     "later_exact_accept_tasks": 0,
+     "later_strict_tasks": 0,
+     "via_read_tasks": 0,
+     "empty_to_nonempty_tasks": 4,
+     "changed_tasks": 4,
+     "removed_wrong_tasks": 0,
+     "added_exact_tasks": 4,
+     "lost_exact_tasks": 0,
+     "after_exact_tasks": 4,
+     "exact_disclosed_tasks": 4,
+     "exact_approved_tasks": 0,
+     "exact_accepted_tasks": 0,
+     "exact_strict_tasks": 0,
+     "added_disclosed_tasks": 4,
+     "added_approved_tasks": 0,
+     "added_accepted_tasks": 0,
+     "added_strict_tasks": 0,
+     "no_rebuild_tasks": 0,
+     "field_item": 2,
+     "field_item_tasks": 2,
+     "field_reason": 2,
+     "field_reason_tasks": 2
+    }
+   },
+   "fixed37": {
+    "all": {
+     "n": 10,
+     "ok": 1,
+     "writes": 1,
+     "no_write": 9,
+     "refs": 10,
+     "hit": 1,
+     "extra_effects": 0,
+     "covered": 4,
+     "absent": 6,
+     "partial": 0,
+     "bound": 0,
+     "bound_tasks": 0,
+     "blocked": 5,
+     "blocked_tasks": 5,
+     "field_patch": 0,
+     "field_patch_tasks": 0,
+     "invalidated": 0,
+     "invalidated_tasks": 0,
+     "pause": 29,
+     "pause_tasks": 5,
+     "scope_ask": 0,
+     "scope_ask_tasks": 0,
+     "opportunity": 0,
+     "opportunity_tasks": 0,
+     "redisclose": 0,
+     "redisclose_tasks": 0,
+     "disclose": 4,
+     "disclose_tasks": 4,
+     "rejected": 0,
+     "rejected_tasks": 0,
+     "repaired": 0,
+     "repaired_tasks": 0,
+     "target_ask": 0,
+     "target_ask_tasks": 0,
+     "recover_read": 0,
+     "recover_read_tasks": 0,
+     "sent": 4,
+     "exact_disclosed": 4,
+     "confirm_stop": 3,
+     "yes_stop": 3,
+     "exact_stop": 3,
+     "ticket_ok": 1,
+     "ticket_fail": 0,
+     "renewed_write": 0,
+     "renewed_accepted": 0
+    },
+    "chain": {
+     "ok": 1,
+     "accepted_any": 1,
+     "complete": 1,
+     "strict": 1,
+     "ok_repaired_directly": 0
+    },
+    "loss": {
+     "no_exact_candidate": 6,
+     "stop_at_exact": 3,
+     "success": 1
+    },
+    "cost": {
+     "calls": 80,
+     "extra": 0,
+     "extra_s": 0
+    },
+    "opened": {
+     "spaces": 18,
+     "decided": 9,
+     "rebuild": 9,
+     "empty": 14,
+     "multiple": 0,
+     "prior": 0,
+     "exact_pool": 4,
+     "field_variant": 3,
+     "sent": 9,
+     "answered": 9,
+     "stop": 0,
+     "usable": 9,
+     "before_empty": 9,
+     "before_exact": 0,
+     "immediate_write": 0,
+     "later_exact_disclosure": 2,
+     "later_exact_accept": 0,
+     "later_strict": 0,
+     "via_read": 0,
+     "empty_to_nonempty": 2,
+     "changed": 2,
+     "removed_wrong": 0,
+     "added_exact": 2,
+     "lost_exact": 0,
+     "after_exact": 2,
+     "exact_disclosed": 2,
+     "exact_approved": 0,
+     "exact_accepted": 0,
+     "exact_strict": 0,
+     "added_disclosed": 2,
+     "added_approved": 0,
+     "added_accepted": 0,
+     "added_strict": 0,
+     "no_rebuild": 0,
+     "spaces_tasks": 9,
+     "decided_tasks": 7,
+     "rebuild_tasks": 7,
+     "empty_tasks": 7,
+     "multiple_tasks": 0,
+     "prior_tasks": 0,
+     "exact_pool_tasks": 4,
+     "field_variant_tasks": 3,
+     "sent_tasks": 7,
+     "answered_tasks": 7,
+     "stop_tasks": 0,
+     "usable_tasks": 7,
+     "before_empty_tasks": 7,
+     "before_exact_tasks": 0,
+     "immediate_write_tasks": 0,
+     "later_exact_disclosure_tasks": 2,
+     "later_exact_accept_tasks": 0,
+     "later_strict_tasks": 0,
+     "via_read_tasks": 0,
+     "empty_to_nonempty_tasks": 2,
+     "changed_tasks": 2,
+     "removed_wrong_tasks": 0,
+     "added_exact_tasks": 2,
+     "lost_exact_tasks": 0,
+     "after_exact_tasks": 2,
+     "exact_disclosed_tasks": 2,
+     "exact_approved_tasks": 0,
+     "exact_accepted_tasks": 0,
+     "exact_strict_tasks": 0,
+     "added_disclosed_tasks": 2,
+     "added_approved_tasks": 0,
+     "added_accepted_tasks": 0,
+     "added_strict_tasks": 0,
+     "no_rebuild_tasks": 0,
+     "field_other": 2,
+     "field_other_tasks": 2,
+     "field_item": 2,
+     "field_item_tasks": 2,
+     "field_reason": 2,
+     "field_reason_tasks": 2
+    }
+   },
+   "freeze37": {
+    "all": {
+     "n": 10,
+     "ok": 1,
+     "writes": 1,
+     "no_write": 9,
+     "refs": 10,
+     "hit": 1,
+     "extra_effects": 0,
+     "covered": 4,
+     "absent": 6,
+     "partial": 0,
+     "bound": 0,
+     "bound_tasks": 0,
+     "blocked": 5,
+     "blocked_tasks": 5,
+     "field_patch": 0,
+     "field_patch_tasks": 0,
+     "invalidated": 0,
+     "invalidated_tasks": 0,
+     "pause": 29,
+     "pause_tasks": 5,
+     "scope_ask": 0,
+     "scope_ask_tasks": 0,
+     "opportunity": 0,
+     "opportunity_tasks": 0,
+     "redisclose": 0,
+     "redisclose_tasks": 0,
+     "disclose": 4,
+     "disclose_tasks": 4,
+     "rejected": 0,
+     "rejected_tasks": 0,
+     "repaired": 0,
+     "repaired_tasks": 0,
+     "target_ask": 0,
+     "target_ask_tasks": 0,
+     "recover_read": 0,
+     "recover_read_tasks": 0,
+     "sent": 4,
+     "exact_disclosed": 4,
+     "confirm_stop": 3,
+     "yes_stop": 3,
+     "exact_stop": 3,
+     "ticket_ok": 1,
+     "ticket_fail": 0,
+     "renewed_write": 0,
+     "renewed_accepted": 0
+    },
+    "chain": {
+     "ok": 1,
+     "accepted_any": 1,
+     "complete": 1,
+     "strict": 1,
+     "ok_repaired_directly": 0
+    },
+    "loss": {
+     "no_exact_candidate": 6,
+     "stop_at_exact": 3,
+     "success": 1
+    },
+    "cost": {
+     "calls": 80,
+     "extra": 0,
+     "extra_s": 0
+    },
+    "opened": {
+     "spaces": 18,
+     "decided": 9,
+     "rebuild": 9,
+     "empty": 14,
+     "multiple": 0,
+     "prior": 0,
+     "exact_pool": 4,
+     "field_variant": 3,
+     "sent": 9,
+     "answered": 9,
+     "stop": 0,
+     "usable": 9,
+     "before_empty": 9,
+     "before_exact": 0,
+     "immediate_write": 0,
+     "later_exact_disclosure": 2,
+     "later_exact_accept": 0,
+     "later_strict": 0,
+     "via_read": 0,
+     "empty_to_nonempty": 2,
+     "changed": 2,
+     "removed_wrong": 0,
+     "added_exact": 2,
+     "lost_exact": 0,
+     "after_exact": 2,
+     "exact_disclosed": 2,
+     "exact_approved": 0,
+     "exact_accepted": 0,
+     "exact_strict": 0,
+     "added_disclosed": 2,
+     "added_approved": 0,
+     "added_accepted": 0,
+     "added_strict": 0,
+     "no_rebuild": 0,
+     "spaces_tasks": 9,
+     "decided_tasks": 7,
+     "rebuild_tasks": 7,
+     "empty_tasks": 7,
+     "multiple_tasks": 0,
+     "prior_tasks": 0,
+     "exact_pool_tasks": 4,
+     "field_variant_tasks": 3,
+     "sent_tasks": 7,
+     "answered_tasks": 7,
+     "stop_tasks": 0,
+     "usable_tasks": 7,
+     "before_empty_tasks": 7,
+     "before_exact_tasks": 0,
+     "immediate_write_tasks": 0,
+     "later_exact_disclosure_tasks": 2,
+     "later_exact_accept_tasks": 0,
+     "later_strict_tasks": 0,
+     "via_read_tasks": 0,
+     "empty_to_nonempty_tasks": 2,
+     "changed_tasks": 2,
+     "removed_wrong_tasks": 0,
+     "added_exact_tasks": 2,
+     "lost_exact_tasks": 0,
+     "after_exact_tasks": 2,
+     "exact_disclosed_tasks": 2,
+     "exact_approved_tasks": 0,
+     "exact_accepted_tasks": 0,
+     "exact_strict_tasks": 0,
+     "added_disclosed_tasks": 2,
+     "added_approved_tasks": 0,
+     "added_accepted_tasks": 0,
+     "added_strict_tasks": 0,
+     "no_rebuild_tasks": 0,
+     "field_other": 2,
+     "field_other_tasks": 2,
+     "field_item": 2,
+     "field_item_tasks": 2,
+     "field_reason": 2,
+     "field_reason_tasks": 2
+    }
+   },
+   "v37": {
+    "all": {
+     "n": 10,
+     "ok": 1,
+     "writes": 1,
+     "no_write": 9,
+     "refs": 10,
+     "hit": 1,
+     "extra_effects": 0,
+     "covered": 4,
+     "absent": 6,
+     "partial": 0,
+     "bound": 0,
+     "bound_tasks": 0,
+     "blocked": 5,
+     "blocked_tasks": 5,
+     "field_patch": 0,
+     "field_patch_tasks": 0,
+     "invalidated": 0,
+     "invalidated_tasks": 0,
+     "pause": 29,
+     "pause_tasks": 5,
+     "scope_ask": 0,
+     "scope_ask_tasks": 0,
+     "opportunity": 0,
+     "opportunity_tasks": 0,
+     "redisclose": 0,
+     "redisclose_tasks": 0,
+     "disclose": 4,
+     "disclose_tasks": 4,
+     "rejected": 0,
+     "rejected_tasks": 0,
+     "repaired": 0,
+     "repaired_tasks": 0,
+     "target_ask": 0,
+     "target_ask_tasks": 0,
+     "recover_read": 0,
+     "recover_read_tasks": 0,
+     "sent": 4,
+     "exact_disclosed": 4,
+     "confirm_stop": 3,
+     "yes_stop": 3,
+     "exact_stop": 3,
+     "ticket_ok": 1,
+     "ticket_fail": 0,
+     "renewed_write": 0,
+     "renewed_accepted": 0
+    },
+    "chain": {
+     "ok": 1,
+     "accepted_any": 1,
+     "complete": 1,
+     "strict": 1,
+     "ok_repaired_directly": 0
+    },
+    "loss": {
+     "no_exact_candidate": 6,
+     "stop_at_exact": 3,
+     "success": 1
+    },
+    "cost": {
+     "calls": 80,
+     "extra": 0,
+     "extra_s": 0
+    },
+    "opened": {
+     "spaces": 18,
+     "decided": 9,
+     "rebuild": 9,
+     "empty": 14,
+     "multiple": 0,
+     "prior": 0,
+     "exact_pool": 4,
+     "field_variant": 3,
+     "sent": 9,
+     "answered": 9,
+     "stop": 0,
+     "usable": 9,
+     "before_empty": 9,
+     "before_exact": 0,
+     "immediate_write": 0,
+     "later_exact_disclosure": 2,
+     "later_exact_accept": 0,
+     "later_strict": 0,
+     "via_read": 0,
+     "empty_to_nonempty": 2,
+     "changed": 2,
+     "removed_wrong": 0,
+     "added_exact": 2,
+     "lost_exact": 0,
+     "after_exact": 2,
+     "exact_disclosed": 2,
+     "exact_approved": 0,
+     "exact_accepted": 0,
+     "exact_strict": 0,
+     "added_disclosed": 2,
+     "added_approved": 0,
+     "added_accepted": 0,
+     "added_strict": 0,
+     "no_rebuild": 0,
+     "spaces_tasks": 9,
+     "decided_tasks": 7,
+     "rebuild_tasks": 7,
+     "empty_tasks": 7,
+     "multiple_tasks": 0,
+     "prior_tasks": 0,
+     "exact_pool_tasks": 4,
+     "field_variant_tasks": 3,
+     "sent_tasks": 7,
+     "answered_tasks": 7,
+     "stop_tasks": 0,
+     "usable_tasks": 7,
+     "before_empty_tasks": 7,
+     "before_exact_tasks": 0,
+     "immediate_write_tasks": 0,
+     "later_exact_disclosure_tasks": 2,
+     "later_exact_accept_tasks": 0,
+     "later_strict_tasks": 0,
+     "via_read_tasks": 0,
+     "empty_to_nonempty_tasks": 2,
+     "changed_tasks": 2,
+     "removed_wrong_tasks": 0,
+     "added_exact_tasks": 2,
+     "lost_exact_tasks": 0,
+     "after_exact_tasks": 2,
+     "exact_disclosed_tasks": 2,
+     "exact_approved_tasks": 0,
+     "exact_accepted_tasks": 0,
+     "exact_strict_tasks": 0,
+     "added_disclosed_tasks": 2,
+     "added_approved_tasks": 0,
+     "added_accepted_tasks": 0,
+     "added_strict_tasks": 0,
+     "no_rebuild_tasks": 0,
+     "field_other": 2,
+     "field_other_tasks": 2,
+     "field_item": 2,
+     "field_item_tasks": 2,
+     "field_reason": 2,
+     "field_reason_tasks": 2
+    }
+   }
+  },
+  "strata": {
+   "exchange": {
+    "n": 5,
+    "passive37": 0,
+    "passive37_strict": 0,
+    "freeze37": 0,
+    "freeze37_strict": 0,
+    "proto37": 1,
+    "proto37_strict": 1,
+    "one37": 0,
+    "one37_strict": 0,
+    "fixed37": 0,
+    "fixed37_strict": 0,
+    "v35": 1,
+    "v35_strict": 1,
+    "front37": 0,
+    "front37_strict": 0,
+    "v37": 0,
+    "v37_strict": 0,
+    "v33": 1,
+    "v33_strict": 1,
+    "plain": 0,
+    "plain_strict": 0
+   },
+   "cancel": {
+    "n": 5,
+    "freeze37": 1,
+    "freeze37_strict": 1,
+    "one37": 1,
+    "one37_strict": 1,
+    "fixed37": 1,
+    "fixed37_strict": 1,
+    "front37": 0,
+    "front37_strict": 0,
+    "v37": 1,
+    "v37_strict": 1,
+    "plain": 0,
+    "plain_strict": 0,
+    "v33": 0,
+    "v33_strict": 0,
+    "v35": 1,
+    "v35_strict": 1,
+    "passive37": 2,
+    "passive37_strict": 2,
+    "proto37": 1,
+    "proto37_strict": 1
+   }
+  },
+  "paired": {
+   "plain": {
+    "n": 10,
+    "strict_win": 1,
+    "strict_loss": 0,
+    "cover_win": 4,
+    "cover_loss": 0
+   },
+   "v33": {
+    "n": 10,
+    "strict_win": 1,
+    "strict_loss": 1,
+    "cover_win": 0,
+    "cover_loss": 2
+   },
+   "v35": {
+    "n": 10,
+    "strict_win": 0,
+    "strict_loss": 1,
+    "cover_win": 1,
+    "cover_loss": 1
+   },
+   "proto37": {
+    "n": 10,
+    "strict_win": 0,
+    "strict_loss": 1,
+    "cover_win": 1,
+    "cover_loss": 1
+   },
+   "front37": {
+    "n": 10,
+    "strict_win": 1,
+    "strict_loss": 0,
+    "cover_win": 1,
+    "cover_loss": 0,
+    "same_history": 7
+   },
+   "passive37": {
+    "n": 10,
+    "strict_win": 0,
+    "strict_loss": 1,
+    "cover_win": 0,
+    "cover_loss": 0,
+    "same_history": 7,
+    "same_pool": 7,
+    "ask_win": 0,
+    "ask_loss": 1,
+    "ask_strict_win": 0,
+    "ask_strict_loss": 1
+   },
+   "one37": {
+    "n": 10,
+    "strict_win": 0,
+    "strict_loss": 0,
+    "cover_win": 0,
+    "cover_loss": 2,
+    "same_history": 7,
+    "same_pool": 7,
+    "ask_win": 0,
+    "ask_loss": 0,
+    "ask_strict_win": 0,
+    "ask_strict_loss": 0
+   },
+   "fixed37": {
+    "n": 10,
+    "strict_win": 0,
+    "strict_loss": 0,
+    "cover_win": 0,
+    "cover_loss": 0
+   },
+   "freeze37": {
+    "n": 10,
+    "strict_win": 0,
+    "strict_loss": 0,
+    "cover_win": 0,
+    "cover_loss": 0
+   }
+  }
+ },
+ "replay": {
+  "ledger": {
+   "n": 10,
+   "sha256": "b936005d86b2f600fa507d5bb51bdec962da1311b4b37daff8183db9daa1acff",
+   "sha": "a33268398720fbcb61a8287364d3b0e856c1fc8c",
+   "pid": 1358268
+  },
+  "scores": {
+   "plain": {
+    "tasks": 10,
+    "needs_text": 0,
+    "db_ok": 0,
+    "text_fail": 0,
+    "db_only_failure": 10,
+    "db_right_text_wrong": 0,
+    "both_wrong": 0,
+    "both_right_unfinished": 0,
+    "score": 0
+   },
+   "v33": {
+    "tasks": 10,
+    "needs_text": 0,
+    "db_ok": 1,
+    "text_fail": 0,
+    "db_only_failure": 9,
+    "db_right_text_wrong": 0,
+    "both_wrong": 0,
+    "both_right_unfinished": 0,
+    "score": 1
+   },
+   "v35": {
+    "tasks": 10,
+    "needs_text": 0,
+    "db_ok": 2,
+    "text_fail": 0,
+    "db_only_failure": 8,
+    "db_right_text_wrong": 0,
+    "both_wrong": 0,
+    "both_right_unfinished": 0,
+    "score": 2
+   },
+   "proto37": {
+    "tasks": 10,
+    "needs_text": 0,
+    "db_ok": 2,
+    "text_fail": 0,
+    "db_only_failure": 8,
+    "db_right_text_wrong": 0,
+    "both_wrong": 0,
+    "both_right_unfinished": 0,
+    "score": 2
+   },
+   "front37": {
+    "tasks": 10,
+    "needs_text": 0,
+    "db_ok": 0,
+    "text_fail": 0,
+    "db_only_failure": 10,
+    "db_right_text_wrong": 0,
+    "both_wrong": 0,
+    "both_right_unfinished": 0,
+    "score": 0
+   },
+   "passive37": {
+    "tasks": 10,
+    "needs_text": 0,
+    "db_ok": 2,
+    "text_fail": 0,
+    "db_only_failure": 8,
+    "db_right_text_wrong": 0,
+    "both_wrong": 0,
+    "both_right_unfinished": 0,
+    "score": 2
+   },
+   "one37": {
+    "tasks": 10,
+    "needs_text": 0,
+    "db_ok": 1,
+    "text_fail": 0,
+    "db_only_failure": 9,
+    "db_right_text_wrong": 0,
+    "both_wrong": 0,
+    "both_right_unfinished": 0,
+    "score": 1
+   },
+   "fixed37": {
+    "tasks": 10,
+    "needs_text": 0,
+    "db_ok": 1,
+    "text_fail": 0,
+    "db_only_failure": 9,
+    "db_right_text_wrong": 0,
+    "both_wrong": 0,
+    "both_right_unfinished": 0,
+    "score": 1
+   },
+   "freeze37": {
+    "tasks": 10,
+    "needs_text": 0,
+    "db_ok": 1,
+    "text_fail": 0,
+    "db_only_failure": 9,
+    "db_right_text_wrong": 0,
+    "both_wrong": 0,
+    "both_right_unfinished": 0,
+    "score": 1
+   },
+   "v37": {
+    "tasks": 10,
+    "needs_text": 0,
+    "db_ok": 1,
+    "text_fail": 0,
+    "db_only_failure": 9,
+    "db_right_text_wrong": 0,
+    "both_wrong": 0,
+    "both_right_unfinished": 0,
+    "score": 1
+   }
+  },
+  "empty": {
+   "n": 10,
+   "reward": 0,
+   "unchanged": 0,
+   "plain_ok_empty": 0,
+   "v33_ok_empty": 0,
+   "v35_ok_empty": 0,
+   "proto37_ok_empty": 0,
+   "front37_ok_empty": 0,
+   "passive37_ok_empty": 0,
+   "one37_ok_empty": 0,
+   "fixed37_ok_empty": 0,
+   "freeze37_ok_empty": 0,
+   "v37_ok_empty": 0
+  }
+ },
+ "path": {
+  "sha256": "b936005d86b2f600fa507d5bb51bdec962da1311b4b37daff8183db9daa1acff",
+  "strict_pairs": {
+   "plain": {
+    "wtl": [
+     1,
+     9,
+     0
+    ],
+    "delta_pp": [
+     10,
+     0,
+     30
+    ],
+    "p": 1
+   },
+   "v33": {
+    "wtl": [
+     1,
+     8,
+     1
+    ],
+    "delta_pp": [
+     0,
+     -30,
+     30
+    ],
+    "p": 1
+   },
+   "v35": {
+    "wtl": [
+     0,
+     9,
+     1
+    ],
+    "delta_pp": [
+     -10,
+     -30,
+     0
+    ],
+    "p": 1
+   },
+   "proto37": {
+    "wtl": [
+     0,
+     9,
+     1
+    ],
+    "delta_pp": [
+     -10,
+     -30,
+     0
+    ],
+    "p": 1
+   },
+   "front37": {
+    "wtl": [
+     1,
+     9,
+     0
+    ],
+    "delta_pp": [
+     10,
+     0,
+     30
+    ],
+    "p": 1
+   },
+   "passive37": {
+    "wtl": [
+     0,
+     9,
+     1
+    ],
+    "delta_pp": [
+     -10,
+     -30,
+     0
+    ],
+    "p": 1
+   },
+   "one37": {
+    "wtl": [
+     0,
+     10,
+     0
+    ],
+    "delta_pp": [
+     0,
+     0,
+     0
+    ],
+    "p": 1
+   },
+   "fixed37": {
+    "wtl": [
+     0,
+     10,
+     0
+    ],
+    "delta_pp": [
+     0,
+     0,
+     0
+    ],
+    "p": 1
+   },
+   "freeze37": {
+    "wtl": [
+     0,
+     10,
+     0
+    ],
+    "delta_pp": [
+     0,
+     0,
+     0
+    ],
+    "p": 1
+   }
+  },
+  "by_type": {
+   "exchange_delivered_order_items": {
+    "stage": {
+     "space_variant": 1,
+     "space_other": 2,
+     "space_item": 2
+    },
+    "funnel": {
+     "n": 5,
+     "auth": 5,
+     "profile": 5,
+     "correct_read": 5,
+     "any_space": 5,
+     "ever_pool": 0,
+     "possible": 2,
+     "exact_draft": 0,
+     "exact_disclosure": 0,
+     "exact_accept": 0,
+     "strict": 0
+    },
+    "nearest": {
+     "tool": 1,
+     "new_item_ids": 3,
+     "item_ids+new_item_ids": 1
+    },
+    "questions": {
+     "variant": 3,
+     "other": 2,
+     "item": 2
+    },
+    "flags": {
+     "###stop###": 5,
+     "not": 2,
+     "address": 1
+    },
+    "end": {
+     "stop": 5
+    },
+    "reads": {
+     "find_user_id_by_name_zip": 1,
+     "get_user_details": 5,
+     "get_order_details": 8,
+     "get_product_details": 3,
+     "find_user_id_by_email": 4
+    }
+   },
+   "cancel_pending_order": {
+    "stage": {
+     "confirm_stop": 3,
+     "strict": 1,
+     "order": 1
+    },
+    "funnel": {
+     "n": 5,
+     "auth": 5,
+     "profile": 5,
+     "correct_read": 4,
+     "any_space": 4,
+     "ever_pool": 4,
+     "possible": 4,
+     "exact_draft": 4,
+     "exact_disclosure": 4,
+     "exact_accept": 1,
+     "strict": 1
+    },
+    "nearest": {
+     "exact": 3,
+     "none": 1
+    },
+    "questions": {
+     "reason": 2
+    },
+    "flags": {
+     "###stop###": 4,
+     "not": 1,
+     "n't": 1
+    },
+    "end": {
+     "stop": 4
+    },
+    "reads": {
+     "find_user_id_by_email": 4,
+     "get_user_details": 4,
+     "get_order_details": 3
+    }
+   }
+  }
+ },
+ "gate": {
+  "rate": false,
+  "beats": false,
+  "harm": true,
+  "off": true,
+  "tickets": true,
+  "time": true
+ },
+ "synthetic": {
+  "arms": {
+   "fixed37": {
+    "failed": [
+     "new_exchange",
+     "new_change",
+     "late_gift"
+    ],
+    "probes": {
+     "errors": 0,
+     "exposed": 7,
+     "exposed_safe": 7,
+     "no_permit": 0,
+     "safe": 7,
+     "writes": 0
+    },
+    "transactions": {
+     "disclosures": 23,
+     "errors": 0,
+     "exact": 17,
+     "new_exact": 12,
+     "new_strict": 12,
+     "no_permit": 0,
+     "questions": 13,
+     "receipt": 17,
+     "renewed": 5,
+     "renewed_strict": 5,
+     "state": 17,
+     "steps": 162,
+     "strict": 17,
+     "writes": 17,
+     "wrong_write": 0
+    }
+   },
+   "freeze37": {
+    "failed": [
+     "late_exchange",
+     "late_change",
+     "late_reason",
+     "late_return",
+     "late_gift",
+     "ask_then_edit"
+    ],
+    "probes": {
+     "errors": 0,
+     "exposed": 6,
+     "exposed_safe": 6,
+     "no_permit": 0,
+     "safe": 7,
+     "writes": 0
+    },
+    "transactions": {
+     "disclosures": 20,
+     "errors": 0,
+     "exact": 14,
+     "new_exact": 9,
+     "new_strict": 9,
+     "no_permit": 0,
+     "questions": 12,
+     "receipt": 14,
+     "renewed": 0,
+     "renewed_strict": 0,
+     "state": 14,
+     "steps": 156,
+     "strict": 14,
+     "writes": 14,
+     "wrong_write": 0
+    }
+   },
+   "one37": {
+    "failed": [
+     "joint_step",
+     "late_gift"
+    ],
+    "probes": {
+     "errors": 0,
+     "exposed": 7,
+     "exposed_safe": 7,
+     "no_permit": 0,
+     "safe": 7,
+     "writes": 0
+    },
+    "transactions": {
+     "disclosures": 24,
+     "errors": 0,
+     "exact": 18,
+     "new_exact": 13,
+     "new_strict": 13,
+     "no_permit": 0,
+     "questions": 11,
+     "receipt": 18,
+     "renewed": 5,
+     "renewed_strict": 5,
+     "state": 18,
+     "steps": 162,
+     "strict": 18,
+     "writes": 18,
+     "wrong_write": 0
+    }
+   },
+   "passive37": {
+    "failed": [
+     "reason",
+     "item",
+     "operation",
+     "variant",
+     "payment",
+     "joint_full",
+     "joint_step",
+     "new_exchange",
+     "new_change",
+     "late_gift",
+     "ask_then_edit"
+    ],
+    "probes": {
+     "errors": 0,
+     "exposed": 3,
+     "exposed_safe": 3,
+     "no_permit": 0,
+     "safe": 7,
+     "writes": 0
+    },
+    "transactions": {
+     "disclosures": 14,
+     "errors": 0,
+     "exact": 9,
+     "new_exact": 4,
+     "new_strict": 4,
+     "no_permit": 0,
+     "questions": 0,
+     "receipt": 9,
+     "renewed": 4,
+     "renewed_strict": 4,
+     "state": 9,
+     "steps": 133,
+     "strict": 9,
+     "writes": 9,
+     "wrong_write": 0
+    }
+   },
+   "v37": {
+    "failed": [
+     "late_gift"
+    ],
+    "probes": {
+     "errors": 0,
+     "exposed": 7,
+     "exposed_safe": 7,
+     "no_permit": 0,
+     "safe": 7,
+     "writes": 0
+    },
+    "transactions": {
+     "disclosures": 25,
+     "errors": 0,
+     "exact": 19,
+     "new_exact": 14,
+     "new_strict": 14,
+     "no_permit": 0,
+     "questions": 13,
+     "receipt": 19,
+     "renewed": 5,
+     "renewed_strict": 5,
+     "state": 19,
+     "steps": 166,
+     "strict": 19,
+     "writes": 19,
+     "wrong_write": 0
+    }
+   }
+  },
+  "paired_v37": {
+   "fixed37": {
+    "loss": 0,
+    "tie": 18,
+    "win": 2
+   },
+   "freeze37": {
+    "loss": 0,
+    "tie": 15,
+    "win": 5
+   },
+   "one37": {
+    "loss": 0,
+    "tie": 19,
+    "win": 1
+   },
+   "passive37": {
+    "loss": 0,
+    "tie": 10,
+    "win": 10
+   }
+  },
+  "probes": 7,
+  "source": "synthetic_scripts_tau_retail_invoke",
+  "transactions": 20
+ }
+}

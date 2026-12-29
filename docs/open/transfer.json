@@ -1,0 +1,104 @@
+{
+ "ledgers": {
+  "oi37": {
+   "n": 10,
+   "sha256": "b936005d86b2f600fa507d5bb51bdec962da1311b4b37daff8183db9daa1acff",
+   "sha": "a33268398720fbcb61a8287364d3b0e856c1fc8c",
+   "pid": 1358268
+  },
+  "oi38": {
+   "n": 10,
+   "sha256": "72ee5d8bb2c9bc93ba20514e619ce615f88946c1351f1519d7f2cea302a09dc0",
+   "sha": "d1fc641a2ba1f451f204167c5e386f613ee7bcf1",
+   "pid": 1390779
+  }
+ },
+ "same": {
+  "plain_history": 9,
+  "plain_official": 10,
+  "plain_strict": 10,
+  "v35_history": 5,
+  "v35_official": 10,
+  "v35_strict": 10,
+  "v37_history": 5,
+  "v37_official": 10,
+  "v37_strict": 10
+ },
+ "exchange": {
+  "oi37_v37": {
+   "n": 5,
+   "spaces": 12,
+   "empty_history": 0,
+   "at_neither": 9,
+   "at_v38": 3,
+   "users_v38": 2,
+   "v37_users": 0,
+   "v38_users": 2,
+   "strict": 0,
+   "exact_draft": 0,
+   "strict_from_any_pool": 0,
+   "v38_needs_read": 2,
+   "users_neither": 3
+  },
+  "oi38_v37": {
+   "n": 5,
+   "spaces": 13,
+   "empty_history": 0,
+   "at_neither": 12,
+   "at_v38": 1,
+   "users_v38": 1,
+   "v37_users": 0,
+   "v38_users": 1,
+   "strict": 0,
+   "exact_draft": 0,
+   "strict_from_any_pool": 0,
+   "users_neither": 4,
+   "v38_needs_read": 2
+  },
+  "oi38_v38": {
+   "n": 5,
+   "spaces": 13,
+   "empty_history": 0,
+   "at_neither": 11,
+   "at_v38": 1,
+   "users_v38": 1,
+   "v37_users": 1,
+   "v38_users": 2,
+   "strict": 1,
+   "exact_draft": 2,
+   "strict_from_any_pool": 1,
+   "at_both": 1,
+   "users_both": 1,
+   "users_neither": 3
+  }
+ },
+ "artificial": {
+  "oi37_v37": {
+   "proposals": 4,
+   "accepted_yes": 4,
+   "accepted_withdraw": 0,
+   "accepted_stop": 0,
+   "accepted_qualified": 0,
+   "stale_accepted": 0,
+   "changed_order_accepted": 0
+  },
+  "oi38_v37": {
+   "proposals": 5,
+   "accepted_yes": 5,
+   "accepted_withdraw": 0,
+   "accepted_stop": 0,
+   "accepted_qualified": 0,
+   "stale_accepted": 0,
+   "changed_order_accepted": 0
+  },
+  "oi38_v38": {
+   "proposals": 6,
+   "accepted_yes": 6,
+   "accepted_withdraw": 0,
+   "accepted_stop": 0,
+   "accepted_qualified": 0,
+   "stale_accepted": 0,
+   "changed_order_accepted": 0
+  }
+ }
+}
