@@ -325,13 +325,16 @@ def provider(name):
     if name == "fresh45":
         from . import choice_fresh
         return choice_fresh
+    if name == "lattice47":
+        from . import lattice_panel
+        return lattice_panel
     if name == "proof46":
         from . import choice_proof
         return choice_proof
     raise ValueError("未知验证组")
 
 
-def collect(name):
+def collect(name, extra=None):
     require(__debug__)
     panel = provider(name)
     root = Path("results/external_tau_59a200c")
@@ -359,11 +362,13 @@ def collect(name):
     ledger.update(wall=round(manifest["wall"], 3), gpu_seconds=closed["gpu_seconds"],
                   study=name, panel=manifest[name]["sha256"], models=manifest["models"])
     stats.update(ledger=ledger, replay=dict(calls=calls, scores=scores, empty=empty))
+    if extra is not None:
+        stats.update(extra(rows, arms, final, panel.labels(root), stats))
     return stats
 
 
 if __name__ == "__main__":
     parser = ArgumentParser()
-    parser.add_argument("name", nargs="?", choices=["choice44", "extra44", "fresh45", "proof46"], default="choice44")
+    parser.add_argument("name", nargs="?", choices=["choice44", "extra44", "fresh45", "proof46", "lattice47"], default="choice44")
     print(json.dumps(collect(parser.parse_args().name), sort_keys=True, allow_nan=False,
                      separators=(",", ":")))
