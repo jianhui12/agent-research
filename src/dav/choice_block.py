@@ -6,7 +6,7 @@ from pathlib import Path
 
 from .choice_audit import outcome, provider, reference, revision_path, verify_assignment
 from .link_events import _issued
-from .op_policy import lookup, say
+from .op_policy import account, lookup, say
 from .op_sample import group
 from .pre_changes import check_metadata
 from .pre_diagnosis import catalog_status
@@ -47,10 +47,10 @@ def pauses(e, h):
 def bottleneck(h, ref, first):
     """首次暂停前或无暂停时终局的可见证据，绝不据此推论客户表达是否充分。"""
     p = h[:first]
-    uid, profile, orders = lookup(p)
+    uid, _, orders = lookup(p)
     if not uid:
         return "identity"
-    if not profile:
+    if not account(p):
         return "profile"
     if ref["kwargs"]["order_id"] not in orders:
         return "order"

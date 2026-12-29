@@ -2,7 +2,7 @@
 import json
 import pytest
 
-from dav.choice_block import HOLD, inspect
+from dav.choice_block import HOLD, bottleneck, inspect
 from dav.intent_probe import prefix
 from dav.intent_scope import ticket, diff
 from dav.op_policy import action, say
@@ -98,3 +98,17 @@ def test_uninstrumented_plain_has_no_fabricated_decision_counts():
     e = dict(hist=[], trace=[], y=0, reason="timeout", limit=10, writes=0, flagged=0)
     z = inspect(e, ref, "plain")
     assert z["summary"]["timeout"] == 1 and set(z) == {"summary"}
+
+
+def test_profile_bound_by_request_when_response_omits_internal_id():
+    h=prefix()
+    ref=action("return_delivered_order_items",order_id="#W1",item_ids=["101"],
+               payment_method_id="credit_card_1111")
+    data=json.loads(h[4][1])
+    del data["user_id"]
+    h[4]=("tool",json.dumps(data))
+    assert bottleneck(h,ref,3)=="profile"
+    assert bottleneck(h,ref,5)=="order"
+    assert bottleneck(h,ref,None)=="read_complete"
+    h[4]=("tool",json.dumps(dict(data,user_id="other_user")))
+    assert bottleneck(h,ref,None)=="profile"
