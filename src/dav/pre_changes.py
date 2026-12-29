@@ -41,13 +41,18 @@ def audit(e, old, new, guarded=True):
     return c
 
 
+def check_metadata(actual, expected):
+    # changed_fields uses integer bins before serialization. Compare both in JSON form.
+    require(actual==json.loads(json.dumps(expected,allow_nan=False)))
+
+
 def analyze():
     from .pre_revision import initial, tasks, summary
     root=Path("results/external_tau_59a200c")
     p=Path("results/dav_live_rev41")
     rows,arms,ledger=replay(p,"dev",revision(root,"rev41"))
     require(arms==REV_ARMS and len(rows)==12)
-    require(json.loads((p/"manifest.json").read_text())["rev41"]==summary(root))
+    check_metadata(json.loads((p/"manifest.json").read_text())["rev41"],summary(root))
     stats=defaultdict(lambda:defaultdict(Counter))
     for row,t,u in zip(rows,initial(root),tasks(root)):
         require(t.user_id==u.user_id and len(t.actions)==len(u.actions)==1)

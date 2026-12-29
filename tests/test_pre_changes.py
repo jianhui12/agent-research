@@ -3,9 +3,18 @@ from pathlib import Path
 import pytest
 
 from dav.intent_probe import prefix
-from dav.pre_changes import audit
+from dav.pre_changes import audit, check_metadata
 from dav.pre_study import revision
 from dav.tx_policy import build
+
+
+def test_manifest_integer_bin_keys_only():
+    expected=dict(sha256="abc",changed_fields={1:6})
+    check_metadata(dict(sha256="abc",changed_fields={"1":6}),expected)
+    with pytest.raises(ValueError):
+        check_metadata(dict(sha256="abc",changed_fields={"1":5}),expected)
+    with pytest.raises(ValueError):
+        check_metadata(dict(sha256="other",changed_fields={"1":6}),expected)
 
 
 def test_reauthorization_chain_is_stricter_than_getting_final_action():
