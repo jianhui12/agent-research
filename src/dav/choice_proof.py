@@ -47,7 +47,8 @@ def _check_frozen(hashes):
 
 
 def _generate(source, excluded, used):
-    return fresh._generate(source, excluded, used, sample_seed=PANEL_SEED, offset=extra.N+fresh.N)
+    return fresh._generate(source, excluded, used, sample_seed=PANEL_SEED, offset=extra.N+fresh.N,
+                           pair_goods=True)
 
 
 @lru_cache(maxsize=2)

@@ -17,7 +17,7 @@ N = 96
 ARMS = "plain v44 fixed45 once45 freeze45 clone_v45 v45".split()
 
 
-def _design(*, sample_seed=PANEL_SEED):
+def _design(*, sample_seed=PANEL_SEED, pair_goods=False):
     """四类各覆盖 16 格，8 个追加名额按四因子奇偶性互补。"""
     rows = []
     for k, kind in enumerate(extra.KINDS):
@@ -25,6 +25,8 @@ def _design(*, sample_seed=PANEL_SEED):
             parity = rev ^ late ^ tight ^ second
             for copy in range(1 + int(parity == k % 2)):
                 size = 0 if kind == "cancel" else 1 + ((rev + late + copy + k//2) % 2)
+                if pair_goods and kind in choice_panel.GOODS:
+                    size = 2
                 rows.append(dict(kind=kind, size=size, revision=rev, partial=late,
                                  tight=tight, second=second, alternative=True))
     Random(seed(sample_seed, "position")).shuffle(rows)
@@ -70,7 +72,7 @@ def _excluded(source, main):
     return data, used, extra._digest(payload)
 
 
-def _generate(source, excluded, used, *, sample_seed=PANEL_SEED, offset=extra.N):
+def _generate(source, excluded, used, *, sample_seed=PANEL_SEED, offset=extra.N, pair_goods=False):
     # 原库 + 本组独有的 96 条账户和订单。仅用于排除的合成账户不带入。
     data = dict(source, users=dict(source["users"]), orders=dict(source["orders"]))
     ids = list(extra._identities(excluded, sample_seed=sample_seed, n=N, offset=offset))
@@ -81,7 +83,8 @@ def _generate(source, excluded, used, *, sample_seed=PANEL_SEED, offset=extra.N)
     catalog, pivots = extra._catalog(source["products"])
     blocked = set(used)
     allocated = []
-    for index, ((uid, user), row) in enumerate(zip(ids, _design(sample_seed=sample_seed))):
+    design=_design(sample_seed=sample_seed,pair_goods=pair_goods)
+    for index, ((uid, user), row) in enumerate(zip(ids, design)):
         for attempt in range(4096):
             order, option = extra._basket(source["products"], catalog, pivots, uid, user, row,
                                           index, attempt, sample_seed=sample_seed, offset=offset)

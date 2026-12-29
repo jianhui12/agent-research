@@ -11,7 +11,7 @@ from dav import choice_proof as proof
 
 
 def test_full_factor_design_and_conditional_balance():
-    rows = proof.fresh._design(sample_seed=proof.PANEL_SEED)
+    rows = proof.fresh._design(sample_seed=proof.PANEL_SEED,pair_goods=True)
     fields = ("revision","partial","tight","second")
     assert rows != proof.fresh._design() and len(rows) == 96
     assert proof.fresh._design() == proof.fresh._design(sample_seed=11451)
@@ -24,7 +24,9 @@ def test_full_factor_design_and_conditional_balance():
         for trio in combinations(fields, 3):
             counts = Counter(tuple(r[k] for k in trio) for r in sub)
             assert len(counts) == 8 and set(counts.values()) == {3}
-        if kind != "cancel":
+        if kind in proof.choice_panel.GOODS:
+            assert Counter(r["size"] for r in sub) == {2:24}
+        elif kind != "cancel":
             assert Counter(r["size"] for r in sub) == {1:12,2:12}
 
 
@@ -98,6 +100,8 @@ def test_database_and_original_reward():
     rows, labels = proof.study(ROOT, "proof46")["dev"], proof.labels(ROOT)
     assert len(first) == len(final) == len(rows) == len(labels) == 96
     for r, a, b, meta in zip(rows,first,final,labels):
+        if meta["kind"] in proof.choice_panel.GOODS:
+            assert len(b.actions[0].kwargs["item_ids"])==meta["size"]==2
         assert r["split"]=="proof46" and set(r)=={"domain","split","group","index","id"}
         assert r["group"] == proof.group(a.user_id) == proof.group(b.user_id)
         assert (a.actions[0].kwargs != b.actions[0].kwargs) == meta["revision"]
