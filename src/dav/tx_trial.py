@@ -261,10 +261,12 @@ def main():
     batch = a.out.name.removeprefix("dav_live_").removesuffix("_smoke")
     conflict = a.intent and batch in ("mc34","mc35","mc36")
     opened = a.intent and batch in ("oi37","oi38","oi39")
-    linked = a.intent and batch in ("lk39","lk39r","lk39r2","lk40","pre41","rev41","pre42","pre43","choice44","extra44","fresh45","proof46")
-    choice = linked and batch in ("choice44","extra44","fresh45","proof46")
+    linked = a.intent and batch in ("lk39","lk39r","lk39r2","lk40","pre41","rev41","pre42","pre43","choice44","extra44","fresh45","proof46","lattice47")
+    choice = linked and batch in ("choice44","extra44","fresh45","proof46","lattice47")
     if linked:
-        if choice and batch=="proof46":
+        if choice and batch=="lattice47":
+            from .lattice_panel import study, PANEL_SEED, ARMS, labels, summary as choice_summary
+        elif choice and batch=="proof46":
             from .choice_proof import study, PANEL_SEED, ARMS, labels, summary as choice_summary
         elif choice and batch=="fresh45":
             from .choice_fresh import study, PANEL_SEED, ARMS, labels, summary as choice_summary
@@ -374,7 +376,9 @@ def main():
     report=summarize(rows,arms)
     catalog=load(a.root)
     if choice:
-        if batch=="proof46":
+        if batch=="lattice47":
+            from .lattice_panel import tasks as choice_tasks
+        elif batch=="proof46":
             from .choice_proof import tasks as choice_tasks
         elif batch=="fresh45":
             from .choice_fresh import tasks as choice_tasks
