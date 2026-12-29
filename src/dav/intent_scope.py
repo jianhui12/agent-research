@@ -47,6 +47,22 @@ def scoped_turns(h, oid):
 
 
 def _issue(h, a, form):
+    if form in ("choice_status","choice_fast","choice_revised"):
+        # All forms share the exact order, item list, effects, payment and one-shot warning.
+        t = _issue(h, a, "status")
+        if t:
+            prompt = t["ask"]["kwargs"]["content"]
+            prefix, sep, end = prompt.partition("Please say yes to authorize or tell me what to change.")
+            if not sep or not end.startswith("\n2. Store response."):
+                return None
+            if form == "choice_revised":
+                prefix = "The previous proposal is void. This is a new request. " + prefix
+            footer = ("2. I will send the store result after submission." if form == "choice_fast"
+                      else "2. Store result. Approval alone does not change the order. "
+                           "I will submit only after approval and send the actual result in my next message.")
+            t["ask"] = say(prefix + "Reply Yes to authorize, No to decline, or tell me what to revise.\n" + footer)
+            t["form"] = form
+        return t
     if form in ("verb_status","verb_pending","verb_revised"):
         # Same disclosure and version. Regenerate verb-bound tickets from the original history.
         result = _issue(h,a,form[5:])
@@ -245,7 +261,8 @@ def valid(h, t):
         return False
     if ticket(h[:-2], t.get("action"), t.get("form","full")) != t:
         return False
-    if t.get("form") in ("verb_status","verb_pending","verb_revised"):
+    if t.get("form") in ("verb_status","verb_pending","verb_revised","choice_status",
+                           "choice_fast","choice_revised"):
         from .pre_verb import imperative
         if imperative(reply,t["action"]["name"]):
             return True

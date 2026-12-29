@@ -390,6 +390,9 @@ TABLE={"v29":V29,"static29":Static29,"fixed29":Fixed29,"noTail29":NoTail29,"allG
 
 
 def build(arm,*args):
+    if arm.endswith("44"):
+        from .choice_policy import Policy
+        return Policy(arm,*args)
     if arm=="v43":
         from .pre_verb import Verb
         return Verb(*args)

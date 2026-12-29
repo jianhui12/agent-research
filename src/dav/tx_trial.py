@@ -116,7 +116,7 @@ class Branch(Meter):
                          agent.memory() if hasattr(agent,"memory") else None])
         self.charged-=perf_counter()-start
         t=self.sync("decision")
-        self.state=[state,internal,round(BUDGET-t,6),STEPS-len(h)//2,
+        self.state=[state,internal,round(BUDGET-t,6),getattr(self,"limit",STEPS)-len(h)//2,
                     2-self.count["judge"]-self.count["propose"]]
         if self.fresh and len(h)>=3 and h[-2][1]["name"]=="get_order_details" and h[-1][1].startswith("{"):
             self.node("independent","aa" if self.fresh is True else self.fresh)
@@ -147,12 +147,16 @@ class Branch(Meter):
         return val
 
 
-def episode(task,arm,models,cache,tape,suffix=False):
+def episode(task,arm,models,cache,tape,suffix=False,limit=STEPS):
     from tau_bench.types import Action
     fresh=arm.startswith("fresh_")
     meter=Branch(models,task["id"],cache,tape,arm if fresh and suffix else fresh)
+    if type(limit) is not int or limit not in (10,STEPS):
+        raise ValueError("unexpected step limit")
+    meter.limit=limit
     env=environment(task,meter)
     agent=build(arm.split("_")[-1],env.tools_info,env.wiki,meter)
+    agent.limit=limit
     if suffix:
         agent.audit_candidates=True
         agent.trace=[]
@@ -162,7 +166,7 @@ def episode(task,arm,models,cache,tape,suffix=False):
     reason="steps"
     try:
         hist.append(("customer",env.reset(task["index"]).observation))
-        for j in range(STEPS):
+        for j in range(limit):
             meter.checkpoint(env,hist,agent,j==0 or hist[-2][1]["name"] in WRITES)
             a=executable(agent.run(hist,meter.left))
             meter.node("action",a)
@@ -257,9 +261,14 @@ def main():
     batch = a.out.name.removeprefix("dav_live_").removesuffix("_smoke")
     conflict = a.intent and batch in ("mc34","mc35","mc36")
     opened = a.intent and batch in ("oi37","oi38","oi39")
-    linked = a.intent and batch in ("lk39","lk39r","lk39r2","lk40","pre41","rev41","pre42","pre43")
+    linked = a.intent and batch in ("lk39","lk39r","lk39r2","lk40","pre41","rev41","pre42","pre43","choice44","extra44")
+    choice = linked and batch in ("choice44","extra44")
     if linked:
-        if batch=="pre43":
+        if choice and batch=="extra44":
+            from .choice_extra import study, PANEL_SEED, ARMS, labels, summary as choice_summary
+        elif choice:
+            from .choice_panel import study, PANEL_SEED, ARMS, labels, summary as choice_summary
+        elif batch=="pre43":
             from .pre_final import study, PANEL_SEED, ARMS
         elif batch=="pre42":
             from .pre_next import study, PANEL_SEED, ARMS
@@ -328,6 +337,9 @@ def main():
     if linked and batch=="pre43":
         from .pre_final import summary as final_summary
         m["pre43"] = final_summary(a.root)
+    if choice:
+        m[batch] = choice_summary(a.root)
+        allocation = labels(a.root)
     dump(a.out/"manifest.json",m)
     rows=[]
     with (a.out/"panel.jsonl").open("x") as panel,(a.out/"errors.jsonl").open("x") as err:
@@ -338,7 +350,10 @@ def main():
             tape=Tape()
             for arm in order:
                 try:
-                    e=episode(task,arm,workers,a.cache,tape,a.suffix or a.intent)
+                    limit = 10 if choice and a.phase=="dev" and allocation[task["index"]]["tight"] else STEPS
+                    e=episode(task,arm,workers,a.cache,tape,a.suffix or a.intent,limit)
+                    if choice:
+                        e["limit"]=limit
                 except Exception as exc:
                     print(compact(dict(id=task["id"],arm=arm,error=type(exc).__name__)),file=err,flush=True)
                     raise
@@ -354,6 +369,12 @@ def main():
             dump(a.out/"manifest.json",m)
     report=summarize(rows,arms)
     catalog=load(a.root)
+    if choice:
+        if batch=="extra44":
+            from .choice_extra import tasks as choice_tasks
+        else:
+            from .choice_panel import tasks as choice_tasks
+        catalog["retail/"+batch]=choice_tasks(a.root)
     if linked and batch=="pre41":
         from .pre_panel import tasks as pre_tasks
         catalog["retail/pre41"] = pre_tasks(a.root)
