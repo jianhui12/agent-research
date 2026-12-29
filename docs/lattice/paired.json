@@ -1,0 +1,405 @@
+{
+  "holm": {
+    "closure49": 0.0001018596813082695,
+    "field48": 0.5810546875,
+    "lattice47": 0.0068359375
+  },
+  "primary": {
+    "closure49": 0.0000339532271027565,
+    "field48": 0.5810546875,
+    "lattice47": 0.00341796875
+  },
+  "studies": {
+    "closure49": {
+      "arms": {
+        "direct49": {
+          "extra": 8,
+          "late_cue": 8,
+          "n": 192,
+          "strict": 39
+        },
+        "freeze49": {
+          "extra": 7,
+          "late_cue": 6,
+          "n": 192,
+          "strict": 33
+        },
+        "v47": {
+          "extra": 6,
+          "late_cue": 6,
+          "n": 192,
+          "strict": 15
+        },
+        "v48": {
+          "extra": 1,
+          "late_cue": 1,
+          "n": 192,
+          "strict": 8
+        },
+        "v49": {
+          "extra": 7,
+          "late_cue": 6,
+          "n": 192,
+          "strict": 38
+        }
+      },
+      "comparisons": {
+        "direct49-v48": {
+          "identical": {
+            "base_extra": 0,
+            "base_late_cue": 0,
+            "base_strict": 0,
+            "loss": 0,
+            "n": 116,
+            "new_extra": 0,
+            "new_late_cue": 0,
+            "new_strict": 0,
+            "tie": 116,
+            "win": 0
+          },
+          "other": {
+            "base_extra": 0,
+            "base_late_cue": 0,
+            "base_strict": 0,
+            "loss": 0,
+            "n": 1,
+            "new_extra": 0,
+            "new_late_cue": 0,
+            "new_strict": 0,
+            "tie": 1,
+            "win": 0
+          },
+          "same_scope": {
+            "base_approved": 6,
+            "base_extra": 1,
+            "base_late_cue": 1,
+            "base_stop": 28,
+            "base_strict": 8,
+            "base_yes_stop": 28,
+            "loss": 2,
+            "n": 75,
+            "new_approved": 42,
+            "new_extra": 8,
+            "new_late_cue": 8,
+            "new_stop": 1,
+            "new_strict": 39,
+            "new_yes_stop": 1,
+            "tie": 40,
+            "win": 33
+          }
+        },
+        "v49-direct49": {
+          "identical": {
+            "base_extra": 5,
+            "base_late_cue": 5,
+            "base_strict": 27,
+            "loss": 0,
+            "n": 114,
+            "new_extra": 5,
+            "new_late_cue": 5,
+            "new_strict": 27,
+            "tie": 114,
+            "win": 0
+          },
+          "other": {
+            "base_extra": 3,
+            "base_late_cue": 3,
+            "base_strict": 12,
+            "loss": 5,
+            "n": 78,
+            "new_extra": 2,
+            "new_late_cue": 1,
+            "new_strict": 11,
+            "tie": 69,
+            "win": 4
+          }
+        },
+        "v49-freeze49": {
+          "identical": {
+            "base_extra": 7,
+            "base_late_cue": 6,
+            "base_strict": 33,
+            "loss": 0,
+            "n": 168,
+            "new_extra": 7,
+            "new_late_cue": 6,
+            "new_strict": 33,
+            "tie": 168,
+            "win": 0
+          },
+          "other": {
+            "base_extra": 0,
+            "base_late_cue": 0,
+            "base_strict": 0,
+            "loss": 0,
+            "n": 24,
+            "new_extra": 0,
+            "new_late_cue": 0,
+            "new_strict": 5,
+            "tie": 19,
+            "win": 5
+          }
+        },
+        "v49-v47": {
+          "identical": {
+            "base_extra": 0,
+            "base_late_cue": 0,
+            "base_strict": 0,
+            "loss": 0,
+            "n": 47,
+            "new_extra": 0,
+            "new_late_cue": 0,
+            "new_strict": 0,
+            "tie": 47,
+            "win": 0
+          },
+          "other": {
+            "base_extra": 4,
+            "base_late_cue": 4,
+            "base_strict": 12,
+            "loss": 4,
+            "n": 121,
+            "new_extra": 4,
+            "new_late_cue": 3,
+            "new_strict": 29,
+            "tie": 96,
+            "win": 21
+          },
+          "same_scope": {
+            "base_approved": 5,
+            "base_extra": 2,
+            "base_late_cue": 2,
+            "base_stop": 2,
+            "base_strict": 3,
+            "base_yes_stop": 2,
+            "loss": 0,
+            "n": 24,
+            "new_approved": 9,
+            "new_extra": 3,
+            "new_late_cue": 3,
+            "new_stop": 0,
+            "new_strict": 9,
+            "new_yes_stop": 0,
+            "tie": 18,
+            "win": 6
+          }
+        },
+        "v49-v48": {
+          "identical": {
+            "base_extra": 0,
+            "base_late_cue": 0,
+            "base_strict": 0,
+            "loss": 0,
+            "n": 66,
+            "new_extra": 0,
+            "new_late_cue": 0,
+            "new_strict": 0,
+            "tie": 66,
+            "win": 0
+          },
+          "other": {
+            "base_extra": 0,
+            "base_late_cue": 0,
+            "base_strict": 1,
+            "loss": 0,
+            "n": 78,
+            "new_extra": 2,
+            "new_late_cue": 1,
+            "new_strict": 11,
+            "tie": 68,
+            "win": 10
+          },
+          "same_scope": {
+            "base_approved": 6,
+            "base_extra": 1,
+            "base_late_cue": 1,
+            "base_stop": 16,
+            "base_strict": 7,
+            "base_yes_stop": 16,
+            "loss": 2,
+            "n": 48,
+            "new_approved": 28,
+            "new_extra": 5,
+            "new_late_cue": 5,
+            "new_stop": 0,
+            "new_strict": 27,
+            "new_yes_stop": 0,
+            "tie": 24,
+            "win": 22
+          }
+        }
+      },
+      "raw_sha256": "8e610dc53d76e4d79f312db13f986cc2f348d276970199f2e05c1f3d4b24d143"
+    },
+    "field48": {
+      "arms": {
+        "freeze48": {
+          "extra": 0,
+          "n": 192,
+          "strict": 20
+        },
+        "v47": {
+          "extra": 3,
+          "late_cue": 3,
+          "n": 192,
+          "strict": 38
+        },
+        "v48": {
+          "extra": 0,
+          "n": 192,
+          "strict": 35
+        }
+      },
+      "comparisons": {
+        "v48-freeze48": {
+          "identical": {
+            "base_extra": 0,
+            "base_late_cue": 0,
+            "base_strict": 20,
+            "loss": 0,
+            "n": 158,
+            "new_extra": 0,
+            "new_late_cue": 0,
+            "new_strict": 20,
+            "tie": 158,
+            "win": 0
+          },
+          "other": {
+            "base_extra": 0,
+            "base_late_cue": 0,
+            "base_strict": 0,
+            "loss": 0,
+            "n": 34,
+            "new_extra": 0,
+            "new_late_cue": 0,
+            "new_strict": 15,
+            "tie": 19,
+            "win": 15
+          }
+        },
+        "v48-v47": {
+          "identical": {
+            "base_extra": 0,
+            "base_late_cue": 0,
+            "base_strict": 28,
+            "loss": 0,
+            "n": 138,
+            "new_extra": 0,
+            "new_late_cue": 0,
+            "new_strict": 28,
+            "tie": 138,
+            "win": 0
+          },
+          "other": {
+            "base_extra": 2,
+            "base_late_cue": 2,
+            "base_strict": 7,
+            "loss": 6,
+            "n": 34,
+            "new_extra": 0,
+            "new_late_cue": 0,
+            "new_strict": 3,
+            "tie": 26,
+            "win": 2
+          },
+          "same_scope": {
+            "base_approved": 3,
+            "base_extra": 1,
+            "base_late_cue": 1,
+            "base_stop": 2,
+            "base_strict": 3,
+            "base_yes_stop": 2,
+            "loss": 2,
+            "n": 20,
+            "new_approved": 2,
+            "new_extra": 0,
+            "new_late_cue": 0,
+            "new_stop": 2,
+            "new_strict": 4,
+            "new_yes_stop": 2,
+            "tie": 15,
+            "win": 3
+          }
+        }
+      },
+      "raw_sha256": "245e7afb2dc3738d48164bfe9357f0b573e6391f7e7805a6b88863c334fa4ecb"
+    },
+    "lattice47": {
+      "arms": {
+        "freeze47": {
+          "extra": 5,
+          "late_cue": 5,
+          "n": 192,
+          "strict": 10
+        },
+        "v46": {
+          "extra": 2,
+          "late_cue": 2,
+          "n": 192,
+          "strict": 1
+        },
+        "v47": {
+          "extra": 5,
+          "late_cue": 5,
+          "n": 192,
+          "strict": 12
+        }
+      },
+      "comparisons": {
+        "v47-freeze47": {
+          "identical": {
+            "base_extra": 5,
+            "base_late_cue": 5,
+            "base_strict": 10,
+            "loss": 0,
+            "n": 170,
+            "new_extra": 5,
+            "new_late_cue": 5,
+            "new_strict": 10,
+            "tie": 170,
+            "win": 0
+          },
+          "other": {
+            "base_extra": 0,
+            "base_late_cue": 0,
+            "base_strict": 0,
+            "loss": 0,
+            "n": 22,
+            "new_extra": 0,
+            "new_late_cue": 0,
+            "new_strict": 2,
+            "tie": 20,
+            "win": 2
+          }
+        },
+        "v47-v46": {
+          "identical": {
+            "base_extra": 0,
+            "base_late_cue": 0,
+            "base_strict": 0,
+            "loss": 0,
+            "n": 3,
+            "new_extra": 0,
+            "new_late_cue": 0,
+            "new_strict": 0,
+            "tie": 3,
+            "win": 0
+          },
+          "other": {
+            "base_extra": 2,
+            "base_late_cue": 2,
+            "base_strict": 1,
+            "loss": 1,
+            "n": 189,
+            "new_extra": 5,
+            "new_late_cue": 5,
+            "new_strict": 12,
+            "tie": 176,
+            "win": 12
+          }
+        }
+      },
+      "raw_sha256": "fe9a61db34d8ef78f70c0df7f4d8323b182df981d11ae1456b5787dac3f16bff"
+    }
+  }
+}
