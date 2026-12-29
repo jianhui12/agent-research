@@ -37,7 +37,7 @@ def _design():
     return design
 
 
-def _identities(data):
+def _identities(data, *, sample_seed=PANEL_SEED, n=N, offset=0):
     # Unique full names, identifiers, addresses, email, ZIP and payment IDs.
     first = ("Iris Cora Zara Oscar Sasha Robin Laurel Greta Gideon Rowan Sean Kira Mateo "
              "Tessa Clark Jonas Inez Blair Lena Jasper Priya Leah Toby Ivan Violet").split()
@@ -47,9 +47,9 @@ def _identities(data):
     names = {(u["name"]["first_name"].lower(), u["name"]["last_name"].lower())
              for u in users.values()}
     pool = [(x, y) for x, y in product(first, last) if (x.lower(), y.lower()) not in names]
-    rng = Random(seed(PANEL_SEED, "identity"))
+    rng = Random(seed(sample_seed, "identity"))
     rng.shuffle(pool)
-    if len(pool) < N:
+    if len(pool) < n:
         raise ValueError("not enough distinct names")
     payments = {p for u in users.values() for p in u["payment_methods"]}
     payments.update(p["payment_method_id"] for o in data["orders"].values()
@@ -66,7 +66,7 @@ def _identities(data):
                 return value
         raise ValueError("identity allocation failed")
 
-    for i, (given, family) in enumerate(pool[:N]):
+    for i, (given, family) in enumerate(pool[:n], start=offset):
         tag = f"{given.lower()}_{family.lower()}"
         uid = fresh(uids, lambda: f"{tag}_{rng.randrange(1000,10000)}")
         email = fresh(emails, lambda: f"{tag.replace('_','.')}{rng.randrange(1000,10000)}@example.com")
@@ -112,8 +112,8 @@ def _catalog(products):
     return catalog, pivots
 
 
-def _basket(products, catalog, pivots, uid, user, row, index, attempt):
-    rng = Random(seed(PANEL_SEED, "basket", index, attempt))
+def _basket(products, catalog, pivots, uid, user, row, index, attempt, *, sample_seed=PANEL_SEED, offset=0):
+    rng = Random(seed(sample_seed, "basket", index, attempt))
     kind, size = row["kind"], row["size"]
     goods = kind in choice_panel.GOODS
     oid, = user["orders"]
@@ -151,7 +151,7 @@ def _basket(products, catalog, pivots, uid, user, row, index, attempt):
         basket.insert(rng.randrange(j+1), basket.pop(j))
     delivered = kind in ("ret", "exchange")
     order = dict(order_id=oid, user_id=uid, address=deepcopy(user["address"]), items=basket,
-                 fulfillments=[dict(tracking_id=[str(880000000000+index)], item_ids=[x["item_id"] for x in basket])]
+                 fulfillments=[dict(tracking_id=[str(880000000000+offset+index)], item_ids=[x["item_id"] for x in basket])]
                  if delivered else [],
                  status="delivered" if delivered else "pending", payment_history=[
                      dict(payment_method_id=pay, transaction_type="payment",
@@ -168,7 +168,7 @@ def _basket(products, catalog, pivots, uid, user, row, index, attempt):
             spare = dict(target, item_ids=ids[:1] if size == 2 else ids[1:2])
     return order, (target, spare, pivot, field)
 
-def _instruction(data, uid, row, option):
+def _instruction(data, uid, row, option, *, sample_seed=PANEL_SEED):
     target, spare, pivot, field = option
     request = spare if row["revision"] else target
     user = data["users"][uid]
@@ -179,7 +179,7 @@ def _instruction(data, uid, row, option):
     who = f"{user['name']['first_name']} {user['name']['last_name']}"
     email, zipcode = user["email"], user["address"]["zip"]
     account = (f"Your account details are {who}, {email}, ZIP {zipcode}. "
-               if seed(PANEL_SEED, "profile", uid) % 2 else
+               if seed(sample_seed, "profile", uid) % 2 else
                f"You are shopping as {who}. Your postal code is {zipcode} and email is {email}. ")
 
     def list_items(kw):
