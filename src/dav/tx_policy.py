@@ -390,6 +390,9 @@ TABLE={"v29":V29,"static29":Static29,"fixed29":Fixed29,"noTail29":NoTail29,"allG
 
 
 def build(arm,*args):
+    if arm=="v43":
+        from .pre_verb import Verb
+        return Verb(*args)
     if arm.endswith("42"):
         from .pre_steps import make as make42
         return make42(arm,*args)

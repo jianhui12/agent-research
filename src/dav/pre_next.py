@@ -27,13 +27,17 @@ def take(candidates):
     return result
 
 
-@lru_cache(maxsize=1)
-def _panel(root):
+@lru_cache(maxsize=2)
+def _panel(root, batch_seed=SEED):
     data,excluded=pre_panel._source(root)
     blocked=set(excluded)
     for module in (pre_panel,pre_revision):
         blocked.update(t.user_id for t in module.tasks(root))
-    selected=take(pre_panel._select(data,blocked,SEED))
+    if batch_seed==11431:
+        blocked.update(t.user_id for t in _panel(root)[0])
+    elif batch_seed!=SEED:
+        raise ValueError("unknown follow-up")
+    selected=take(pre_panel._select(data,blocked,batch_seed))
     from tau_bench.envs.retail.tools import ALL_TOOLS
     from tau_bench.types import Task,Action
     tools={tool.get_info()["function"]["name"]:tool for tool in ALL_TOOLS}
@@ -48,7 +52,7 @@ def _panel(root):
         result.append(Task(user_id=uid,actions=[a],instruction=instruction,outputs=[]))
     payload=[[t.user_id,t.instruction,t.actions[0].name,t.actions[0].kwargs,t.outputs] for t in result]
     digest=sha256(json.dumps(payload,sort_keys=True,separators=(",",":")).encode()).hexdigest()
-    return result,dict(n=len(result),seed=SEED,base=pre_panel.SEED,sha256=digest,
+    return result,dict(n=len(result),seed=batch_seed,base=pre_panel.SEED,sha256=digest,
                        available_before_selection=len(set(data["users"])-blocked),overlap=0,
                        strata=Counter(f"{a.name}/{len(a.kwargs.get('item_ids',[]))}"
                                       for t in result for a in t.actions))

@@ -47,6 +47,12 @@ def scoped_turns(h, oid):
 
 
 def _issue(h, a, form):
+    if form in ("verb_status","verb_pending","verb_revised"):
+        # Same disclosure and version. Regenerate verb-bound tickets from the original history.
+        result = _issue(h,a,form[5:])
+        if result:
+            result["form"] = form
+        return result
     if form not in ("full", "brief", "dispatch", "verify", "pending", "revised", "status"):
         return None
     if set(a) != {"name", "kwargs"} or not h or any(
@@ -239,5 +245,9 @@ def valid(h, t):
         return False
     if ticket(h[:-2], t.get("action"), t.get("form","full")) != t:
         return False
+    if t.get("form") in ("verb_status","verb_pending","verb_revised"):
+        from .pre_verb import imperative
+        if imperative(reply,t["action"]["name"]):
+            return True
     return bool(approval(reply) or assent(reply) or
                 linked_yes([tuple(x) for x in h], (t["index"], t["ask"], t["action"])))
