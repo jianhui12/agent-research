@@ -163,6 +163,7 @@ def inspect(e, ref, arm):
                       ("exact_stopped", "exact_stop"), ("strict", "strict")):
         require(sum(row[k] for row in timeline.values()) == c[column])
     summary.update(exact_users=c["exact_disclosed_users"], approved_users=c["valid_users"],
+                   pooled=c["pool_exact_users"],
                    exact_approved_users=c["exact_valid_users"], receipt_users=c["exact_receipt_users"],
                    ticket_fail=c["ticket_fail"], paused=p["paused"], repeats=p["repeats"],
                    paused_to_limit=p["paused_to_limit"], room4=p["room4"])
@@ -207,6 +208,25 @@ def inspect(e, ref, arm):
     return data
 
 
+def envelope(values, target):
+    """只能从已经完整运行的臂中整条选择。不得拼接前缀和反事实答复。"""
+    guarded=[v for k,v in values.items() if k!="plain"]
+    for v in guarded:
+        require(0 <= v["strict"] <= v["exact_approved_users"] <= v["exact_users"] <= v["pooled"] <= 1)
+    x=values[target]
+    result=Counter(n=1,plain=values["plain"]["strict"],target=x["strict"])
+    for label,arms in (("guarded",guarded),("generation",[v for k,v in values.items()
+                      if k.endswith(target[-2:])])):
+        for k in ("strict","exact_users","pooled","exact_approved_users"):
+            result[label+"_"+k]=max(v[k] for v in arms)
+    result["all_strict"]=max(result["plain"],result["guarded_strict"])
+    result["uncovered"]=1-result["all_strict"]
+    result["plain_only"]=result["all_strict"]-result["guarded_strict"]
+    result["target_exclusive"]=int(x["strict"] and all(not v["strict"]
+                                        for k,v in values.items() if k!=target))
+    return result
+
+
 def report(name):
     require(__debug__)
     if name == "fresh45":
@@ -228,28 +248,40 @@ def report(name):
     require(len({t.user_id for t in final}) == len(rows))
     out = defaultdict(lambda: defaultdict(Counter))
     strata = defaultdict(lambda: defaultdict(Counter))
+    limits = defaultdict(Counter)
     for j, (r, old, new, label) in enumerate(zip(rows, initial, final, labels)):
         require(j == r["index"] and old.user_id == new.user_id and r["group"] == group(new.user_id))
         start, ref = reference(old), reference(new)
         require((key(start) != key(ref)) == label["revision"])
+        all_arms = {}
         for arm in arms:
             e = r["arms"][arm]
             model = verify_assignment(e, label)
             if arm.startswith(("clone_", "fresh_")):
                 continue
             groups = inspect(e, ref, arm)
+            all_arms[arm]=groups["summary"]
             if label["revision"]:
                 groups["planned_revision"] = revision_path(e, start, ref, arm != "plain")
             for label_name, counters in groups.items():
                 out[arm][label_name].update(counters)
             for tag in ("model/" + model, "slots/" + str(e["limit"])):
                 strata[tag][arm].update(groups["summary"])
+        cap=envelope(all_arms,arms[-1])
+        for tag in ("overall","model/"+model,"op/"+label["kind"],
+                    "revision/"+str(int(label["revision"]))):
+            limits[tag].update(cap)
+    for cap in limits.values():
+        goal=(2*cap["n"]+4)//5
+        cap["goal"]=goal
+        for k in ("guarded_strict","generation_strict","all_strict","guarded_exact_users","guarded_pooled"):
+            cap["additional_"+k]=max(0,goal-cap[k])
     for arm, results in out.items():
         require(results["summary"]["n"] == len(rows))
         if arm != "plain":
             require(sum(results["stage"].values()) == len(rows))
     ledger.update(name=name, panel=meta[name]["sha256"])
-    return dict(ledger=ledger, replay=check, arms=out, strata=strata)
+    return dict(ledger=ledger, replay=check, arms=out, strata=strata, envelope=limits)
 
 
 if __name__ == "__main__":

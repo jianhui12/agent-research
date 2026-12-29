@@ -2,7 +2,7 @@
 import json
 import pytest
 
-from dav.choice_block import HOLD, bottleneck, inspect
+from dav.choice_block import HOLD, bottleneck, inspect, envelope
 from dav.intent_probe import prefix
 from dav.intent_scope import ticket, diff
 from dav.op_policy import action, say
@@ -112,3 +112,17 @@ def test_profile_bound_by_request_when_response_omits_internal_id():
     assert bottleneck(h,ref,None)=="read_complete"
     h[4]=("tool",json.dumps(dict(data,user_id="other_user")))
     assert bottleneck(h,ref,None)=="profile"
+
+
+def test_selecting_single_complete_runs_cannot_merge_or_double_count():
+    def path(y,offer=1,pool=1):
+        return dict(strict=y,exact_approved_users=y,exact_users=offer,pooled=pool)
+    values=dict(plain=dict(strict=0),v43=path(1),fixed44=path(0),v44=path(0,0))
+    a=envelope(values,"v44")
+    assert a["guarded_strict"]==a["all_strict"]==1 and a["generation_strict"]==0
+    assert a["generation_exact_users"]==1 and a["uncovered"]==0
+    values.update(plain=dict(strict=1),v43=path(0))
+    assert envelope(values,"v44")["plain_only"]==1
+    values.update(v44=path(1,0))
+    with pytest.raises(ValueError):
+        envelope(values,"v44")
