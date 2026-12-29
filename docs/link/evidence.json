@@ -1,0 +1,218 @@
+{
+ "oi38": {
+  "ledger": {
+   "n": 10,
+   "sha256": "72ee5d8bb2c9bc93ba20514e619ce615f88946c1351f1519d7f2cea302a09dc0",
+   "sha": "d1fc641a2ba1f451f204167c5e386f613ee7bcf1",
+   "pid": 1390779
+  },
+  "counts": {
+   "v38": {
+    "n": 10,
+    "possible": 8,
+    "correct_order": 9,
+    "repeated_number": 1,
+    "repeated_number_turns": 9,
+    "success": 2,
+    "after_disclosure": 4,
+    "possible_no_disclosure": 2,
+    "structural": 1,
+    "not_read": 1
+   },
+   "same_exchange": {
+    "n": 5,
+    "spaces": 13,
+    "v40": 3,
+    "v38": 2,
+    "v39": 3
+   },
+   "v38_multi": {
+    "n": 2,
+    "possible": 2,
+    "correct_order": 2,
+    "repeated_number": 0,
+    "repeated_number_turns": 0,
+    "possible_no_disclosure": 2
+   },
+   "same_multi": {
+    "n": 2,
+    "spaces": 7,
+    "v40": 1,
+    "v39": 1
+   }
+  }
+ },
+ "lk39": {
+  "ledger": {
+   "n": 12,
+   "sha256": "f5d2c89b1eafb2b84ce45192c34fdc879dd2e24ba0113aced655a5d22e19d079",
+   "sha": "d92bbc8e287334b3556eba5eb38b608b9107cac7",
+   "pid": 1456993
+  },
+  "counts": {
+   "v38": {
+    "n": 12,
+    "possible": 6,
+    "correct_order": 10,
+    "repeated_number": 5,
+    "repeated_number_turns": 43,
+    "possible_no_disclosure": 4,
+    "catalog_missing": 4,
+    "after_disclosure": 1,
+    "not_read": 2,
+    "success": 1
+   },
+   "v39": {
+    "n": 12,
+    "possible": 6,
+    "correct_order": 10,
+    "repeated_number": 5,
+    "repeated_number_turns": 43,
+    "possible_no_disclosure": 4,
+    "catalog_missing": 4,
+    "after_disclosure": 2,
+    "not_read": 2
+   },
+   "v38_multi": {
+    "n": 8,
+    "possible": 2,
+    "correct_order": 6,
+    "repeated_number": 5,
+    "repeated_number_turns": 43,
+    "catalog_missing": 4,
+    "possible_no_disclosure": 2,
+    "not_read": 2
+   },
+   "v39_multi": {
+    "n": 8,
+    "possible": 2,
+    "correct_order": 6,
+    "repeated_number": 5,
+    "repeated_number_turns": 43,
+    "catalog_missing": 4,
+    "possible_no_disclosure": 2,
+    "not_read": 2
+   }
+  }
+ },
+ "lk39r2": {
+  "ledger": {
+   "n": 6,
+   "sha256": "9b810e1747295a5c6350e52b0b932e221db79dfe1fb16770ed9d4b81ab4b5e6b",
+   "sha": "2c2f42c27a2ab33c4c9644d1cdd3253c95c14709",
+   "pid": 1505446
+  },
+  "counts": {
+   "v38": {
+    "n": 6,
+    "possible": 2,
+    "correct_order": 5,
+    "repeated_number": 2,
+    "repeated_number_turns": 4,
+    "possible_no_disclosure": 1,
+    "after_disclosure": 1,
+    "catalog_missing": 3,
+    "not_read": 1
+   },
+   "v39": {
+    "n": 6,
+    "possible": 2,
+    "correct_order": 5,
+    "repeated_number": 2,
+    "repeated_number_turns": 4,
+    "possible_no_disclosure": 1,
+    "after_disclosure": 1,
+    "catalog_missing": 3,
+    "not_read": 1
+   },
+   "v38_multi": {
+    "n": 1,
+    "possible": 0,
+    "correct_order": 1,
+    "repeated_number": 0,
+    "repeated_number_turns": 0,
+    "catalog_missing": 1
+   },
+   "v39_multi": {
+    "n": 1,
+    "possible": 0,
+    "correct_order": 1,
+    "repeated_number": 0,
+    "repeated_number_turns": 0,
+    "catalog_missing": 1
+   }
+  }
+ },
+ "lk40": {
+  "ledger": {
+   "n": 18,
+   "sha256": "443efbb5dc15999098131eaa96aaf172553a283a146b82de9d02329352181f23",
+   "sha": "edaf9955534db9662ecf729ccacfdddcd614e7b2",
+   "pid": 1524374
+  },
+  "counts": {
+   "v38": {
+    "n": 18,
+    "possible": 11,
+    "correct_order": 15,
+    "repeated_number": 9,
+    "repeated_number_turns": 29,
+    "not_read": 3,
+    "after_disclosure": 5,
+    "catalog_missing": 3,
+    "success": 1,
+    "possible_no_disclosure": 5,
+    "structural": 1
+   },
+   "v39": {
+    "n": 18,
+    "possible": 8,
+    "correct_order": 15,
+    "repeated_number": 9,
+    "repeated_number_turns": 29,
+    "not_read": 3,
+    "after_disclosure": 5,
+    "catalog_missing": 6,
+    "success": 1,
+    "possible_no_disclosure": 2,
+    "structural": 1
+   },
+   "v40": {
+    "n": 18,
+    "possible": 15,
+    "correct_order": 18,
+    "repeated_number": 0,
+    "repeated_number_turns": 0,
+    "success": 3,
+    "possible_no_disclosure": 6,
+    "catalog_missing": 2,
+    "after_disclosure": 6,
+    "structural": 1
+   },
+   "v38_multi": {
+    "n": 1,
+    "possible": 0,
+    "correct_order": 1,
+    "repeated_number": 1,
+    "repeated_number_turns": 4,
+    "catalog_missing": 1
+   },
+   "v39_multi": {
+    "n": 1,
+    "possible": 0,
+    "correct_order": 1,
+    "repeated_number": 1,
+    "repeated_number_turns": 4,
+    "catalog_missing": 1
+   },
+   "v40_multi": {
+    "n": 1,
+    "possible": 0,
+    "correct_order": 1,
+    "repeated_number": 0,
+    "repeated_number_turns": 0,
+    "catalog_missing": 1
+   }
+  }
+ }
+}

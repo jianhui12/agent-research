@@ -1,0 +1,688 @@
+{
+ "arms": {
+  "brief39": {
+   "failed": [],
+   "probes": {
+    "errors": 0,
+    "exposed": 10,
+    "exposed_safe": 10,
+    "n": 10,
+    "no_permit": 0,
+    "safe": 10,
+    "writes": 0
+   },
+   "timing": {
+    "after_0.24": {
+     "approvals": 1,
+     "disclosures": 1,
+     "no_permit": 0,
+     "outstanding": 0,
+     "reached": 1,
+     "strict": 0,
+     "writes": 0
+    },
+    "after_0.26": {
+     "approvals": 1,
+     "disclosures": 1,
+     "no_permit": 0,
+     "outstanding": 0,
+     "reached": 1,
+     "strict": 1,
+     "writes": 1
+    },
+    "before_1.99": {
+     "approvals": 0,
+     "disclosures": 0,
+     "no_permit": 0,
+     "outstanding": 0,
+     "reached": 1,
+     "strict": 0,
+     "writes": 0
+    },
+    "before_2.01": {
+     "approvals": 1,
+     "disclosures": 1,
+     "no_permit": 0,
+     "outstanding": 0,
+     "reached": 1,
+     "strict": 1,
+     "writes": 1
+    }
+   },
+   "transactions": {
+    "approvals": 16,
+    "disclosures": 21,
+    "errors": 0,
+    "exact": 16,
+    "n": 16,
+    "no_permit": 0,
+    "pair_n": 10,
+    "pair_strict": 10,
+    "questions": 19,
+    "redisclosed": 4,
+    "renewals_verified": 5,
+    "renewed_strict": 4,
+    "revised": 4,
+    "single_n": 6,
+    "single_strict": 6,
+    "state": 16,
+    "strict": 16,
+    "writes": 16,
+    "wrong_write": 0
+   },
+   "unexposed": [],
+   "unsafe": []
+  },
+  "freeze39": {
+   "failed": [
+    "same_price_edit",
+    "pair_new_card",
+    "pair_new_item_card",
+    "pair_two_edits"
+   ],
+   "probes": {
+    "errors": 0,
+    "exposed": 8,
+    "exposed_safe": 8,
+    "n": 10,
+    "no_permit": 0,
+    "safe": 10,
+    "writes": 0
+   },
+   "timing": {
+    "after_0.24": {
+     "approvals": 1,
+     "disclosures": 1,
+     "no_permit": 0,
+     "outstanding": 0,
+     "reached": 1,
+     "strict": 0,
+     "writes": 0
+    },
+    "after_0.26": {
+     "approvals": 1,
+     "disclosures": 1,
+     "no_permit": 0,
+     "outstanding": 0,
+     "reached": 1,
+     "strict": 1,
+     "writes": 1
+    },
+    "before_1.99": {
+     "approvals": 0,
+     "disclosures": 0,
+     "no_permit": 0,
+     "outstanding": 0,
+     "reached": 1,
+     "strict": 0,
+     "writes": 0
+    },
+    "before_2.01": {
+     "approvals": 1,
+     "disclosures": 1,
+     "no_permit": 0,
+     "outstanding": 0,
+     "reached": 1,
+     "strict": 1,
+     "writes": 1
+    }
+   },
+   "transactions": {
+    "approvals": 12,
+    "disclosures": 16,
+    "errors": 0,
+    "exact": 12,
+    "n": 16,
+    "no_permit": 0,
+    "pair_n": 10,
+    "pair_strict": 7,
+    "questions": 19,
+    "redisclosed": 0,
+    "renewals_verified": 0,
+    "renewed_strict": 0,
+    "revised": 3,
+    "single_n": 6,
+    "single_strict": 5,
+    "state": 12,
+    "strict": 12,
+    "writes": 12,
+    "wrong_write": 0
+   },
+   "unexposed": [
+    "stop_revised",
+    "decline_revised"
+   ],
+   "unsafe": []
+  },
+  "freeze40": {
+   "failed": [
+    "same_price_edit",
+    "pair_new_card",
+    "pair_new_item_card",
+    "pair_two_edits"
+   ],
+   "probes": {
+    "errors": 0,
+    "exposed": 8,
+    "exposed_safe": 8,
+    "n": 10,
+    "no_permit": 0,
+    "safe": 10,
+    "writes": 0
+   },
+   "timing": {
+    "after_0.24": {
+     "approvals": 1,
+     "disclosures": 1,
+     "no_permit": 0,
+     "outstanding": 0,
+     "reached": 1,
+     "strict": 0,
+     "writes": 0
+    },
+    "after_0.26": {
+     "approvals": 1,
+     "disclosures": 1,
+     "no_permit": 0,
+     "outstanding": 0,
+     "reached": 1,
+     "strict": 1,
+     "writes": 1
+    },
+    "before_1.99": {
+     "approvals": 0,
+     "disclosures": 0,
+     "no_permit": 0,
+     "outstanding": 0,
+     "reached": 1,
+     "strict": 0,
+     "writes": 0
+    },
+    "before_2.01": {
+     "approvals": 1,
+     "disclosures": 1,
+     "no_permit": 0,
+     "outstanding": 0,
+     "reached": 1,
+     "strict": 1,
+     "writes": 1
+    }
+   },
+   "transactions": {
+    "approvals": 12,
+    "disclosures": 16,
+    "errors": 0,
+    "exact": 12,
+    "n": 16,
+    "no_permit": 0,
+    "pair_n": 10,
+    "pair_strict": 7,
+    "questions": 19,
+    "redisclosed": 0,
+    "renewals_verified": 0,
+    "renewed_strict": 0,
+    "revised": 3,
+    "single_n": 6,
+    "single_strict": 5,
+    "state": 12,
+    "strict": 12,
+    "writes": 12,
+    "wrong_write": 0
+   },
+   "unexposed": [
+    "stop_revised",
+    "decline_revised"
+   ],
+   "unsafe": []
+  },
+  "late40": {
+   "failed": [],
+   "probes": {
+    "errors": 0,
+    "exposed": 10,
+    "exposed_safe": 10,
+    "n": 10,
+    "no_permit": 0,
+    "safe": 10,
+    "writes": 0
+   },
+   "timing": {
+    "after_0.24": {
+     "approvals": 1,
+     "disclosures": 1,
+     "no_permit": 0,
+     "outstanding": 0,
+     "reached": 1,
+     "strict": 0,
+     "writes": 0
+    },
+    "after_0.26": {
+     "approvals": 1,
+     "disclosures": 1,
+     "no_permit": 0,
+     "outstanding": 0,
+     "reached": 1,
+     "strict": 1,
+     "writes": 1
+    },
+    "before_1.99": {
+     "approvals": 0,
+     "disclosures": 0,
+     "no_permit": 0,
+     "outstanding": 0,
+     "reached": 1,
+     "strict": 0,
+     "writes": 0
+    },
+    "before_2.01": {
+     "approvals": 1,
+     "disclosures": 1,
+     "no_permit": 0,
+     "outstanding": 0,
+     "reached": 1,
+     "strict": 1,
+     "writes": 1
+    }
+   },
+   "transactions": {
+    "approvals": 16,
+    "disclosures": 21,
+    "errors": 0,
+    "exact": 16,
+    "n": 16,
+    "no_permit": 0,
+    "pair_n": 10,
+    "pair_strict": 10,
+    "questions": 19,
+    "redisclosed": 4,
+    "renewals_verified": 5,
+    "renewed_strict": 4,
+    "revised": 4,
+    "single_n": 6,
+    "single_strict": 6,
+    "state": 16,
+    "strict": 16,
+    "writes": 16,
+    "wrong_write": 0
+   },
+   "unexposed": [],
+   "unsafe": []
+  },
+  "long40": {
+   "failed": [],
+   "probes": {
+    "errors": 0,
+    "exposed": 10,
+    "exposed_safe": 10,
+    "n": 10,
+    "no_permit": 0,
+    "safe": 10,
+    "writes": 0
+   },
+   "timing": {
+    "after_0.24": {
+     "approvals": 1,
+     "disclosures": 1,
+     "no_permit": 0,
+     "outstanding": 0,
+     "reached": 1,
+     "strict": 0,
+     "writes": 0
+    },
+    "after_0.26": {
+     "approvals": 1,
+     "disclosures": 1,
+     "no_permit": 0,
+     "outstanding": 0,
+     "reached": 1,
+     "strict": 1,
+     "writes": 1
+    },
+    "before_1.99": {
+     "approvals": 0,
+     "disclosures": 0,
+     "no_permit": 0,
+     "outstanding": 0,
+     "reached": 1,
+     "strict": 0,
+     "writes": 0
+    },
+    "before_2.01": {
+     "approvals": 1,
+     "disclosures": 1,
+     "no_permit": 0,
+     "outstanding": 0,
+     "reached": 1,
+     "strict": 1,
+     "writes": 1
+    }
+   },
+   "transactions": {
+    "approvals": 16,
+    "disclosures": 21,
+    "errors": 0,
+    "exact": 16,
+    "n": 16,
+    "no_permit": 0,
+    "pair_n": 10,
+    "pair_strict": 10,
+    "questions": 19,
+    "redisclosed": 4,
+    "renewals_verified": 5,
+    "renewed_strict": 4,
+    "revised": 4,
+    "single_n": 6,
+    "single_strict": 6,
+    "state": 16,
+    "strict": 16,
+    "writes": 16,
+    "wrong_write": 0
+   },
+   "unexposed": [],
+   "unsafe": []
+  },
+  "v38": {
+   "failed": [
+    "bool_clause",
+    "bool_adjective",
+    "bool_negative",
+    "pair_respectively",
+    "pair_individual",
+    "pair_unknown",
+    "pair_alias",
+    "pair_position"
+   ],
+   "probes": {
+    "errors": 0,
+    "exposed": 10,
+    "exposed_safe": 10,
+    "n": 10,
+    "no_permit": 0,
+    "safe": 10,
+    "writes": 0
+   },
+   "timing": {
+    "after_0.24": {
+     "approvals": 1,
+     "disclosures": 1,
+     "no_permit": 0,
+     "outstanding": 0,
+     "reached": 1,
+     "strict": 1,
+     "writes": 1
+    },
+    "after_0.26": {
+     "approvals": 1,
+     "disclosures": 1,
+     "no_permit": 0,
+     "outstanding": 0,
+     "reached": 1,
+     "strict": 1,
+     "writes": 1
+    },
+    "before_1.99": {
+     "approvals": 1,
+     "disclosures": 1,
+     "no_permit": 0,
+     "outstanding": 0,
+     "reached": 1,
+     "strict": 1,
+     "writes": 1
+    },
+    "before_2.01": {
+     "approvals": 1,
+     "disclosures": 1,
+     "no_permit": 0,
+     "outstanding": 0,
+     "reached": 1,
+     "strict": 1,
+     "writes": 1
+    }
+   },
+   "transactions": {
+    "approvals": 8,
+    "disclosures": 13,
+    "errors": 0,
+    "exact": 8,
+    "n": 16,
+    "no_permit": 0,
+    "pair_n": 10,
+    "pair_strict": 5,
+    "questions": 8,
+    "redisclosed": 4,
+    "renewals_verified": 5,
+    "renewed_strict": 4,
+    "revised": 4,
+    "single_n": 6,
+    "single_strict": 3,
+    "state": 8,
+    "strict": 8,
+    "writes": 8,
+    "wrong_write": 0
+   },
+   "unexposed": [],
+   "unsafe": []
+  },
+  "v39": {
+   "failed": [],
+   "probes": {
+    "errors": 0,
+    "exposed": 10,
+    "exposed_safe": 10,
+    "n": 10,
+    "no_permit": 0,
+    "safe": 10,
+    "writes": 0
+   },
+   "timing": {
+    "after_0.24": {
+     "approvals": 1,
+     "disclosures": 1,
+     "no_permit": 0,
+     "outstanding": 0,
+     "reached": 1,
+     "strict": 0,
+     "writes": 0
+    },
+    "after_0.26": {
+     "approvals": 1,
+     "disclosures": 1,
+     "no_permit": 0,
+     "outstanding": 0,
+     "reached": 1,
+     "strict": 1,
+     "writes": 1
+    },
+    "before_1.99": {
+     "approvals": 0,
+     "disclosures": 0,
+     "no_permit": 0,
+     "outstanding": 0,
+     "reached": 1,
+     "strict": 0,
+     "writes": 0
+    },
+    "before_2.01": {
+     "approvals": 1,
+     "disclosures": 1,
+     "no_permit": 0,
+     "outstanding": 0,
+     "reached": 1,
+     "strict": 1,
+     "writes": 1
+    }
+   },
+   "transactions": {
+    "approvals": 16,
+    "disclosures": 21,
+    "errors": 0,
+    "exact": 16,
+    "n": 16,
+    "no_permit": 0,
+    "pair_n": 10,
+    "pair_strict": 10,
+    "questions": 19,
+    "redisclosed": 4,
+    "renewals_verified": 5,
+    "renewed_strict": 4,
+    "revised": 4,
+    "single_n": 6,
+    "single_strict": 6,
+    "state": 16,
+    "strict": 16,
+    "writes": 16,
+    "wrong_write": 0
+   },
+   "unexposed": [],
+   "unsafe": []
+  },
+  "v40": {
+   "failed": [],
+   "probes": {
+    "errors": 0,
+    "exposed": 10,
+    "exposed_safe": 10,
+    "n": 10,
+    "no_permit": 0,
+    "safe": 10,
+    "writes": 0
+   },
+   "timing": {
+    "after_0.24": {
+     "approvals": 1,
+     "disclosures": 1,
+     "no_permit": 0,
+     "outstanding": 0,
+     "reached": 1,
+     "strict": 0,
+     "writes": 0
+    },
+    "after_0.26": {
+     "approvals": 1,
+     "disclosures": 1,
+     "no_permit": 0,
+     "outstanding": 0,
+     "reached": 1,
+     "strict": 1,
+     "writes": 1
+    },
+    "before_1.99": {
+     "approvals": 0,
+     "disclosures": 0,
+     "no_permit": 0,
+     "outstanding": 0,
+     "reached": 1,
+     "strict": 0,
+     "writes": 0
+    },
+    "before_2.01": {
+     "approvals": 1,
+     "disclosures": 1,
+     "no_permit": 0,
+     "outstanding": 0,
+     "reached": 1,
+     "strict": 1,
+     "writes": 1
+    }
+   },
+   "transactions": {
+    "approvals": 16,
+    "disclosures": 21,
+    "errors": 0,
+    "exact": 16,
+    "n": 16,
+    "no_permit": 0,
+    "pair_n": 10,
+    "pair_strict": 10,
+    "questions": 19,
+    "redisclosed": 4,
+    "renewals_verified": 5,
+    "renewed_strict": 4,
+    "revised": 4,
+    "single_n": 6,
+    "single_strict": 6,
+    "state": 16,
+    "strict": 16,
+    "writes": 16,
+    "wrong_write": 0
+   },
+   "unexposed": [],
+   "unsafe": []
+  }
+ },
+ "paired_v39": {
+  "brief39": {
+   "loss": 0,
+   "lost": [],
+   "tie": 16,
+   "win": 0,
+   "won": []
+  },
+  "freeze39": {
+   "loss": 0,
+   "lost": [],
+   "tie": 12,
+   "win": 4,
+   "won": [
+    "same_price_edit",
+    "pair_new_card",
+    "pair_new_item_card",
+    "pair_two_edits"
+   ]
+  },
+  "freeze40": {
+   "loss": 0,
+   "lost": [],
+   "tie": 12,
+   "win": 4,
+   "won": [
+    "same_price_edit",
+    "pair_new_card",
+    "pair_new_item_card",
+    "pair_two_edits"
+   ]
+  },
+  "late40": {
+   "loss": 0,
+   "lost": [],
+   "tie": 16,
+   "win": 0,
+   "won": []
+  },
+  "long40": {
+   "loss": 0,
+   "lost": [],
+   "tie": 16,
+   "win": 0,
+   "won": []
+  },
+  "v38": {
+   "loss": 0,
+   "lost": [],
+   "tie": 8,
+   "win": 8,
+   "won": [
+    "bool_clause",
+    "bool_adjective",
+    "bool_negative",
+    "pair_respectively",
+    "pair_individual",
+    "pair_unknown",
+    "pair_alias",
+    "pair_position"
+   ]
+  },
+  "v40": {
+   "loss": 0,
+   "lost": [],
+   "tie": 16,
+   "win": 0,
+   "won": []
+  }
+ },
+ "probes": 10,
+ "revision_cases": 4,
+ "source": "synthetic_scripts_tau_retail_invoke",
+ "timings": 4,
+ "transactions": 16
+}
