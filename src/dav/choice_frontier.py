@@ -6,11 +6,12 @@ from .choice_value import partition
 
 
 def decide(n, questions, slots, seconds, *, stage="open", uncertain=False,
-           verbose=False, pressure=False, retry=False, fixed=False):
+           verbose=False, pressure=False, retry=False, fixed=False, renew_weight=.68):
     """估值只选择问题或待核准方案。没有授权、工具调用或任务来源入口。"""
     if (stage not in ("ready","open","propose","renew","retry","blocked") or
             type(slots) is not int or type(n) is not int or not 0<=n<=64 or
-            stage not in ("open","blocked") and n!=1 or not isfinite(seconds)):
+            stage not in ("open","blocked") and n!=1 or not isfinite(seconds)
+            or not 0<=renew_weight<=1):
         raise ValueError("bad decision")
     if any(q["kind"] not in ("field","joint","check") or len(q["groups"])!=n
            or type(q["fields"]) is not int or q["fields"]<1 for q in questions):
@@ -34,7 +35,7 @@ def decide(n, questions, slots, seconds, *, stage="open", uncertain=False,
             # 在评估树中深度各限一次且二者互斥，真实对话在下一步重新求解。
             recover = second = 0.
             if not terminal and b>=4:
-                recover = .68 * disclosure(b-1,"renew",.05,True)
+                recover = renew_weight * disclosure(b-1,"renew",.05,True)
                 if retry:
                     second = .46 * disclosure(b-1,"retry",.05,True)
             # 短问可能少读条件，长复述可能产生又一段无法明确判读的回复。

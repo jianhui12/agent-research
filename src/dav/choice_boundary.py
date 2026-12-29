@@ -17,29 +17,40 @@ def action(d):
     return d["action"], d["index_q"]
 
 
-def sensitivity(e):
-    """在 v44 真实到达的公开前缀上依次重播。首动作或估值不同立即中止。"""
+def sensitivity(e, fresh=False):
+    """在 策略真实到达的公开前缀上依次重播。首动作或估值不同立即中止。"""
     h=[tuple(v) for v in e["hist"]]
     events={x["index"]:x for x in e["trace"] if x["kind"]=="decision44"}
     tally=Counter()
     if not events:
         return tally
-    p=Policy("v44", [], "", None)
+    if fresh:
+        from .choice_context import Context
+        from .choice_frontier import decide
+        p=Context("v45", [], "", None)
+        fn,hook=decide,"dav.choice_context.decide"
+    else:
+        p=Policy("v44", [], "", None)
+        fn,hook=choose,"dav.choice_policy.choose"
     p.audit_candidates=True
     p.limit=e["limit"]
     def visit(n,queries,slots,seconds,**kw):
-        result=choose(n,queries,slots,seconds,**kw)
+        result=fn(n,queries,slots,seconds,**kw)
         original=events[i]
         require(all(original[k]==v for k,v in result.items()))
         require(original["n"]==n and slots==original["slots"])
         tally["reproduced"]+=1
-        for key,override in (("no_repair",dict(renew_weight=0.)),
-                             ("full_repair",dict(renew_weight=1.)),
-                             ("empirical",dict(contamination=0.)),
-                             ("worst",dict(contamination=1.)),
-                             ("no_pressure",dict(pressure=False)),
-                             ("ample",dict(regime="blind44"))):
-            alternate=choose(n,queries,slots,seconds,**{**kw,**override})
+        tests=dict(no_repair=dict(renew_weight=0.),full_repair=dict(renew_weight=1.),
+                   no_pressure=dict(pressure=False))
+        if fresh:
+            tests.update(no_retry=dict(retry=False),neither=dict(retry=False,renew_weight=0.),
+                         no_verbose=dict(verbose=False),fixed=dict(fixed=True))
+            tally["ample_flip"]+=int(result["altered"])
+        else:
+            tests.update(empirical=dict(contamination=0.),worst=dict(contamination=1.),
+                         ample=dict(regime="blind44"))
+        for key,override in tests.items():
+            alternate=fn(n,queries,slots,seconds,**{**kw,**override})
             if alternate["values"]!=result["values"]:
                 tally[key+"_values"]+=1
             if action(alternate)!=action(result):
@@ -47,7 +58,7 @@ def sensitivity(e):
                 tally[key+"_"+alternate["action"]+"_to_"+result["action"]]+=1
         return result
     # 用原决策的精确秒数重建状态。前置读取不依赖秒数，逐步核对前缀。
-    with patch("dav.choice_policy.choose",visit):
+    with patch(hook,visit):
         for i in range(1,max(events)+1,2):
             t=events.get(i,{}).get("seconds",20.)
             msg=p.run(h[:i],lambda: t)
@@ -76,10 +87,12 @@ def report(name):
     dataset=provider(name)
     rows,arms,ledger=replay(Path("results/dav_live_"+name),"dev",dataset.study(root,name))
     tally,users=Counter(),Counter()
-    contrasts={a:defaultdict(Counter) for a in ("fixed44","blind44","freeze44","v43")}
+    fresh=name=="fresh45"
+    controls=("fixed45","once45","freeze45","v44") if fresh else ("fixed44","blind44","freeze44","v43")
+    contrasts={a:defaultdict(Counter) for a in controls}
     for row,task in zip(rows,dataset.tasks(root),strict=True):
-        e=row["arms"]["v44"]
-        c=sensitivity(e)
+        e=row["arms"]["v45" if fresh else "v44"]
+        c=sensitivity(e,fresh)
         tally.update(c)
         users.update({k:1 for k,v in c.items() if v})
         ref=[reference(task)]
@@ -95,5 +108,5 @@ def report(name):
 
 if __name__=="__main__":
     parser=ArgumentParser()
-    parser.add_argument("name",choices=["choice44","extra44"])
+    parser.add_argument("name",choices=["choice44","extra44","fresh45"])
     print(json.dumps(report(parser.parse_args().name),sort_keys=True))

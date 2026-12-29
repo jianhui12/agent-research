@@ -39,3 +39,23 @@ def test_same_history_different_disclosure():
         return dict(hist=[("customer","hello"),("agent",mode)],
                     trace=[dict(kind="decision44",index=1,action=mode)])
     assert first(e("fast"),e("offer"))=="offer_to_fast"
+
+
+@pytest.mark.parametrize("fresh",[False,True])
+def test_replay_public_path_at_recorded_clock(fresh):
+    from dav.intent_probe import prefix
+    from dav.tx_policy import build
+    h=prefix()
+    h[0]=("customer",h[0][1]+" My email is test@example.invalid.")
+    p=build("v45" if fresh else "v44",[],"",None)
+    p.limit=10
+    p.audit_candidates=True
+    for i in range(1,len(h),2):
+        assert ("agent",p.run(h[:i],lambda:16.))==h[i]
+    a=p.run(h,lambda:8.)
+    assert p.ticket
+    e=dict(hist=h+[("agent",a),("customer","###STOP###")],trace=p.trace,limit=10)
+    rows=sensitivity(e,fresh)
+    assert rows["reproduced"]==1 and rows["no_repair_values"]==1
+    if fresh:
+        assert rows["no_retry_values"]==1
