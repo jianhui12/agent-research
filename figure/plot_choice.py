@@ -90,3 +90,5 @@ if require_matplotlib_panel_alignment:
 for kind in ("pdf","svg","png"):
     fig.savefig(root/("choice44."+kind),dpi=300,facecolor="white")
 plt.close(fig)
+svg=root/"choice44.svg"
+svg.write_text("\n".join(line.rstrip() for line in svg.read_text(encoding="utf-8").splitlines())+"\n",encoding="utf-8")

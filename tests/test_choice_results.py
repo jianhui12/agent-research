@@ -27,8 +27,10 @@ def test_evidence(panel):
     replay=read(panel,"boundary_")
     for data in (study,block,replay):
         assert data["ledger"]["n"]==n
-        for k in ("sha","sha256","panel","pid"):
+        for k in ("sha","sha256","pid"):
             assert data["ledger"][k]==study["ledger"][k]
+    # 前缀复算按原始轨迹摘要关联，只有主复算和暂停诊断另存任务清单摘要。
+    assert block["ledger"]["panel"]==study["ledger"]["panel"]
     assert study["target"]==arm
     assert study["replay"]["calls"]["clone_equal"]==n
     assert study["replay"]["calls"]["cached"]==study["replay"]["empty"]["reward"]==0
