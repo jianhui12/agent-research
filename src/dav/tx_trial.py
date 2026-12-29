@@ -257,7 +257,13 @@ def main():
     batch = a.out.name.removeprefix("dav_live_").removesuffix("_smoke")
     conflict = a.intent and batch in ("mc34","mc35","mc36")
     opened = a.intent and batch in ("oi37","oi38","oi39")
-    if opened:
+    linked = a.intent and batch in ("lk39","lk39r")
+    if linked:
+        from .link_sample import study, PANEL_SEED, ARMS
+        if a.phase not in ("smoke","dev") or a.cache or a.suffix or arms!=ARMS:
+            raise ValueError("unregistered timing panel")
+        tasks=study(a.root,batch)[a.phase]
+    elif opened:
         from .open_sample import study, PANEL_SEED
         if a.phase not in ("smoke","dev") or a.cache or a.suffix or arms[-1] not in ("v37","v38"):
             raise ValueError("unregistered open study")
@@ -296,7 +302,7 @@ def main():
            phase=a.phase,total=len(tasks),done=0,start=t0,models=pool["models"],
            tasks=tasks,deadline=BUDGET,steps=STEPS,k=2,cache=str(a.cache))
     if a.intent:
-        m.update(candidate_log=1,panel_seed=PANEL_SEED,study=batch if (opened or conflict) else ("intent33" if single else "intent31"))
+        m.update(candidate_log=1,panel_seed=PANEL_SEED,study=batch if (linked or opened or conflict) else ("intent33" if single else "intent31"))
     elif a.suffix:
         m.update(candidate_log=1,panel_seed=PANEL_SEED)
     dump(a.out/"manifest.json",m)

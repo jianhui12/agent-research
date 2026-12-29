@@ -47,7 +47,7 @@ def scoped_turns(h, oid):
 
 
 def _issue(h, a, form):
-    if form not in ("full", "brief"):
+    if form not in ("full", "brief", "dispatch"):
         return None
     if set(a) != {"name", "kwargs"} or not h or any(
             role == "customer" and "###STOP###" in text for role, text in h):
@@ -177,6 +177,12 @@ def _issue(h, a, form):
               "I'll then process it and report the result.")
     t = dict(action=deepcopy(a), ask=ask, index=len(h), source=source,
              scope={k: stamp(v) for k, v in cert.items()})
+    if form == "dispatch":
+        t["form"] = form
+        t["ask"] = say(f"I haven't submitted this yet.{warning} May I {body}? "
+                       "Please reply yes to authorize or tell me what to change. "
+                       "After your approval I will submit it and send you the result. "
+                       "The transaction is still pending until then.")
     if form == "brief":
         t["form"] = form
         t["ask"] = say(f"Awaiting your approval.{warning} Should I {body}? "

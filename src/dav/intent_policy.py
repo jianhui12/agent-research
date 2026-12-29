@@ -250,7 +250,7 @@ class Intent(Agent):
             return self.pause()
         old = self.expired
         if getattr(self, "brief", False):
-            t = ticket(h, a, "brief")
+            t = ticket(h, a, getattr(self, "form", "brief"))
             if not t:
                 return self.pause()
         self.sent.add(key(a))
