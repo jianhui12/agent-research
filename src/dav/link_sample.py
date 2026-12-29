@@ -43,7 +43,7 @@ def allocate(by, previous, dev_users, history):
     return dict(train=sorted(transfer,key=order),dev=sorted(independent,key=order),smoke=[clean(smoke)])
 
 
-def inventory(root):
+def inventory(root,include_pool=False):
     previous = {t["group"] for p in [
         old_splits(root),op(root),tx(root),sf(root),ic(root,"ic31"),ic(root,"ic33"),
         mc(root,"mc34"),mc(root,"mc36"),oi(root,"oi37")] for rows in p.values() for t in rows}
@@ -72,7 +72,10 @@ def inventory(root):
                        test_user=sum(r["group"] in test for r in rows),
                        several=sum(tags[r["id"]]["several"] for r in rows),
                        kinds=Counter(tags[r["id"]]["kind"] for r in rows))
-    return p,dict(panels=info,excluded=len(previous),seed=PANEL_SEED)
+    info=dict(panels=info,excluded=len(previous),seed=PANEL_SEED)
+    if include_pool:
+        return p,info,by["train"],previous|dev
+    return p,info
 
 
 def study(root,name):

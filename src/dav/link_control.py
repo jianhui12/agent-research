@@ -4,6 +4,7 @@ from copy import deepcopy
 from dataclasses import dataclass
 import json
 
+from .open_intake import ASK_LOGIN
 from .intent_scope import ticket, valid
 from .open_control import ALT, CARD, D, EMAIL, OID, STOP, database, kind, retail_tools, stub_model
 from .open_multi_control import authorized
@@ -147,6 +148,8 @@ def run(customer, arm, tools, budget=None):
         prompt = a["kwargs"]["content"]
         field = next((x["field"] for x in agent.trace if x["kind"]=="open_ask" and x["index"]==i),
                      kind(prompt))
+        if prompt.startswith(ASK_LOGIN):
+            field="login"
         answer = reply(customer,field,prompt,counts["disclosure"])
         counts[field] += 1
         replies.append((field,answer))
@@ -270,11 +273,11 @@ def boundaries(arm, tools):
     return results
 
 
-def report(tools):
+def report(tools, arms=ARMS):
     cases,labels = scripts(),targets()
     if set(cases)!=set(labels)|set(PROBES) or set(labels)&set(PROBES):
         raise ValueError("invalid labels")
-    rows = {arm:{k:check(k,run(s,arm,tools)) for k,s in cases.items()} for arm in ARMS}
+    rows = {arm:{k:check(k,run(s,arm,tools)) for k,s in cases.items()} for arm in arms}
     by_arm,paired = {},{}
     for arm, outcomes in rows.items():
         transaction, probes = Counter(), Counter()
@@ -303,4 +306,6 @@ def report(tools):
 
 
 if __name__=="__main__":
-    print(json.dumps(report(retail_tools()),sort_keys=True,allow_nan=False))
+    import sys
+    arms = ARMS+("v40","late40","long40","freeze40") if "--follow" in sys.argv else ARMS
+    print(json.dumps(report(retail_tools(),arms),sort_keys=True,allow_nan=False))

@@ -112,7 +112,7 @@ class Open(Brief):
         if any(a["name"] in WRITES for a, _ in records(h)):
             return self.pause()
 
-        read = intake(h)
+        read = getattr(self, "advance", intake)(h)
         if read:
             if read["name"] == "respond":
                 self.waiting = None

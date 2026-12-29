@@ -135,10 +135,12 @@ def _replacements(turns, item, variants, revising):
                   all(norm(row["options"].get(k,""))==v for k,v in constraints.items()))
 
 
-def _space(h,prior):
+def _space(h,prior,resolved=None,metadata=None):
     uid,_,orders = lookup(h)
     old = (prior or {}).get("kwargs",{})
     turns = [norm(t) for r,t in h if r=="customer"]
+    if metadata is not None:
+        turns = [metadata.sub(" ",t) for t in turns]
     out = dict(read=None,choices=[],missing="other",operation=None,oid=None)
 
     def missing(field, read=None):
@@ -163,7 +165,7 @@ def _space(h,prior):
         return missing("order",read if read not in seen else None)
     allowed = set(data.get("orders",[]))
     ids = {"#"+n.upper() for t in turns for n in re.findall(r"\b(w\d+)\b",t)}
-    inferred = target(h)
+    inferred = resolved or target(h)
     ids = ids or ({inferred} if inferred else allowed)
     if len(ids)!=1 or not ids<=allowed:
         return missing("order")
@@ -225,9 +227,9 @@ def _space(h,prior):
     return finish(choices,"variant" if len(skus)>1 else "payment")
 
 
-def build_space(h, prior=None):
+def build_space(h, prior=None, *, resolved=None, metadata=None):
     """Build proposals only. A prior action supplies context, never approval."""
     try:
-        return _space(h,prior)
+        return _space(h,prior,resolved,metadata)
     except (TypeError,ValueError,KeyError,AttributeError,IndexError,StopIteration):
         return dict(read=None,choices=[],missing="other",operation=None,oid=None)
