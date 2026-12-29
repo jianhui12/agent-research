@@ -330,11 +330,11 @@ def main():
             m["done"]+=1
             dump(a.out/"manifest.json",m)
     report=summarize(rows,arms)
-    catalog=load(a.root)["retail/train"]
+    catalog=load(a.root)
     for arm in arms:
         stats=Counter()
         for row in rows:
-            task=catalog[row["index"]]
+            task=catalog[row["domain"]+"/"+row["split"]][row["index"]]
             e=row["arms"][arm]
             ref=[u for u in task.actions if u.name in WRITES]
             ids={u.kwargs.get("order_id") for u in ref}
