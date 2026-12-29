@@ -200,3 +200,65 @@ def test_charge_suffix_and_conditional_hold():
     p=Review("v48",[],"",None)
     assert p.run(history(FULL+PAY+" Only if it is under $100."),lambda:29.)["name"]=="respond"
     assert not p.ticket
+
+
+def test_joint_minimax_center_matches_cartesian_domain():
+    from dav.lattice_draft import center
+    tables=[
+        [dict(a=x,b=y) for x,y in [("a","b"),("a","c"),("d","c")]],
+        [dict(z=x) for x in "xy"]]
+    pair=list(product(*tables))
+    def dist(a,b):
+        return sum(v!=y[k] for x,y in zip(a,b) for k,v in x.items())
+    optimum=min(max(dist(a,b) for b in pair) for a in pair)
+    assert sum(center(x)[0] for x in tables)==optimum==2
+    assert center(tables[0])[2]==1
+    with pytest.raises(ValueError):
+        center([{"x":"a"},{"y":"b"}])
+
+
+def test_draft_answer_yes_has_no_authority():
+    from dav.lattice_draft import Draft
+    h=history("I want to change the Mug to blue and the Hat to red."+PAY)
+    p=Draft("v49",[],"",None)
+    q=p.run(h,lambda:30.)
+    assert "working draft" in q["kwargs"]["content"] and p.ticket is None
+    h.extend([("agent",q),("customer","Yes.")])
+    assert p.run(h,lambda:29.)["name"]=="respond"
+    assert not p.ticket and p.paused
+
+
+def test_draft_response_updates_public_preferences_before_approval():
+    from dav.lattice_draft import Draft
+    h=history("I want to change the Mug to blue and the Hat to red."+PAY)
+    p=Draft("v49",[],"",None)
+    q=p.run(h,lambda:30.)
+    h.extend([("agent",q),("customer","Mug: blue, large. Hat: red, small.")])
+    proposal=p.run(h,lambda:29.)
+    assert p.ticket and p.ticket["form"]=="proof_close_offer"
+    for phrase in ("300","313","blue","red","2.00","credit_card_1","only be made once"):
+        assert phrase in proposal["kwargs"]["content"]
+    h.extend([("agent",proposal),("customer","Yes, please proceed.")])
+    assert p.run(h,lambda:28.)["kwargs"]["new_item_ids"]==["300","313"]
+
+
+def test_final_approval_cannot_survive_stop_or_revision():
+    from dav.lattice_draft import Draft
+    from dav.intent_scope import valid
+    for arm in ("v49","direct49","freeze49"):
+        p=Draft(arm,[],"",None)
+        h=history()
+        ask=p.run(h,lambda:30.)
+        initial=p.ticket
+        assert initial and initial["ask"]==ask
+        for text in ("Yes, please proceed. ###STOP###","Yes, but not the Hat.","No."):
+            assert not valid(h+[("agent",ask),("customer",text)],initial)
+        h.extend([("agent",ask),("customer","I have a correction. For the Hat, blue instead of red.")])
+        q=p.run(h,lambda:29.)
+        assert q["name"]=="respond"
+        if arm=="freeze49":
+            assert p.ticket is None
+        else:
+            assert p.ticket["form"]=="proof_close_renew"
+            assert p.ticket["action"]["kwargs"]["new_item_ids"]==["300","311"]
+            assert "previous proposal is void" in q["kwargs"]["content"]

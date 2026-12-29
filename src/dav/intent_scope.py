@@ -47,6 +47,23 @@ def scoped_turns(h, oid):
 
 
 def _issue(h, a, form):
+    if form in ("proof_close_offer","proof_close_renew"):
+        t=_issue(h,a,"status")
+        if not t or "new_item_ids" not in a["kwargs"]:
+            return None
+        first,sep,rest=t["ask"]["kwargs"]["content"].partition("\n1. Approval. May I ")
+        body,end,_=rest.partition("? Please say yes to authorize or tell me what to change.")
+        if not sep or not end or not body:
+            return None
+        lead="The previous proposal is void. Please review this revision. " if form.endswith("renew") else ""
+        t.update(form=form,ask=say(
+            lead+first+"\nStep 1 of 2: authorization. My complete proposal is to "+body+
+            ".\nIs the entire list correct, and may I submit this exact transaction now? "
+            "To authorize, reply 'Yes, please proceed'. To decline, say No. "
+            "If anything is missing or incorrect, tell me what to revise instead.\n"
+            "Step 2: I still need to submit it and check the store response. "
+            "I will send you the actual result in my next message."))
+        return t
     if form in ("proof_choice_status","proof_choice_fast","proof_choice_revised",
                 "proof_review_fast","proof_review_retry"):
         t=_issue(h,a,form[6:])
@@ -296,7 +313,7 @@ def valid(h, t):
             return True
     if t.get("form","").removeprefix("proof_") in ("verb_status","verb_pending","verb_revised","choice_status",
                            "choice_fast","choice_revised","review_offer","review_fast",
-                           "review_retry","review_renew"):
+                           "review_retry","review_renew","close_offer","close_renew"):
         from .pre_verb import imperative
         if imperative(reply,t["action"]["name"]):
             return True

@@ -261,10 +261,12 @@ def main():
     batch = a.out.name.removeprefix("dav_live_").removesuffix("_smoke")
     conflict = a.intent and batch in ("mc34","mc35","mc36")
     opened = a.intent and batch in ("oi37","oi38","oi39")
-    linked = a.intent and batch in ("lk39","lk39r","lk39r2","lk40","pre41","rev41","pre42","pre43","choice44","extra44","fresh45","proof46","lattice47","field48")
-    choice = linked and batch in ("choice44","extra44","fresh45","proof46","lattice47","field48")
+    linked = a.intent and batch in ("lk39","lk39r","lk39r2","lk40","pre41","rev41","pre42","pre43","choice44","extra44","fresh45","proof46","lattice47","field48","closure49")
+    choice = linked and batch in ("choice44","extra44","fresh45","proof46","lattice47","field48","closure49")
     if linked:
-        if choice and batch=="field48":
+        if choice and batch=="closure49":
+            from .lattice_close import study, PANEL_SEED, ARMS, labels, summary as choice_summary
+        elif choice and batch=="field48":
             from .lattice_field import study, PANEL_SEED, ARMS, labels, summary as choice_summary
         elif choice and batch=="lattice47":
             from .lattice_panel import study, PANEL_SEED, ARMS, labels, summary as choice_summary
@@ -378,7 +380,9 @@ def main():
     report=summarize(rows,arms)
     catalog=load(a.root)
     if choice:
-        if batch=="field48":
+        if batch=="closure49":
+            from .lattice_close import tasks as choice_tasks
+        elif batch=="field48":
             from .lattice_field import tasks as choice_tasks
         elif batch=="lattice47":
             from .lattice_panel import tasks as choice_tasks

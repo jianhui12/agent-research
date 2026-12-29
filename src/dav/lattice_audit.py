@@ -288,6 +288,16 @@ def augment(rows, arms, final, labels, stats):
         for a in main:
             c, marks[a], timing = inspect(r["arms"][a], ref, a != "plain")
             for event in r["arms"][a]["trace"]:
+                if event["kind"]=="draft49":
+                    i=event["index"]
+                    require(event["radius"]>=0 and 1<=event["width"]<=128)
+                    c["draft_selected"]=1
+                    if marks[a].get(i)=="ask":
+                        c["draft_sent"]=1
+                        c["draft_strict"]=c["strict"]
+                        c["draft_disclosed"]=c["disclosed"]
+                        c["draft_width_sum"]+=event["width"]
+                        c["draft_radius_sum"]+=event["radius"]
                 if event["kind"]=="scope_check48":
                     c["scope_check"]=1
                 if event["kind"]=="partition48":
@@ -343,6 +353,6 @@ def collect(name):
 
 if __name__ == "__main__":
     parser = ArgumentParser()
-    parser.add_argument("name", choices=["lattice47", "field48"])
+    parser.add_argument("name", choices=["lattice47", "field48", "closure49"])
     print(json.dumps(collect(parser.parse_args().name), sort_keys=True, allow_nan=False,
                      separators=(",", ":")))
