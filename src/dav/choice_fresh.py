@@ -17,7 +17,7 @@ N = 96
 ARMS = "plain v44 fixed45 once45 freeze45 clone_v45 v45".split()
 
 
-def _design():
+def _design(*, sample_seed=PANEL_SEED):
     """四类各覆盖 16 格，8 个追加名额按四因子奇偶性互补。"""
     rows = []
     for k, kind in enumerate(extra.KINDS):
@@ -27,7 +27,7 @@ def _design():
                 size = 0 if kind == "cancel" else 1 + ((rev + late + copy + k//2) % 2)
                 rows.append(dict(kind=kind, size=size, revision=rev, partial=late,
                                  tight=tight, second=second, alternative=True))
-    Random(seed(PANEL_SEED, "position")).shuffle(rows)
+    Random(seed(sample_seed, "position")).shuffle(rows)
     return rows
 
 
@@ -70,10 +70,10 @@ def _excluded(source, main):
     return data, used, extra._digest(payload)
 
 
-def _generate(source, excluded, used):
-    # 原库 + 本组独有的 96 条账户和订单。排除用的 extra44 账户绝不带入。
+def _generate(source, excluded, used, *, sample_seed=PANEL_SEED, offset=extra.N):
+    # 原库 + 本组独有的 96 条账户和订单。仅用于排除的合成账户不带入。
     data = dict(source, users=dict(source["users"]), orders=dict(source["orders"]))
-    ids = list(extra._identities(excluded, sample_seed=PANEL_SEED, n=N, offset=extra.N))
+    ids = list(extra._identities(excluded, sample_seed=sample_seed, n=N, offset=offset))
     original = {group(u) for u in excluded["users"]}
     if len({group(u) for u, _ in ids} - original) != N:
         raise ValueError("fresh45 identity collision")
@@ -81,10 +81,10 @@ def _generate(source, excluded, used):
     catalog, pivots = extra._catalog(source["products"])
     blocked = set(used)
     allocated = []
-    for index, ((uid, user), row) in enumerate(zip(ids, _design())):
+    for index, ((uid, user), row) in enumerate(zip(ids, _design(sample_seed=sample_seed))):
         for attempt in range(4096):
             order, option = extra._basket(source["products"], catalog, pivots, uid, user, row,
-                                          index, attempt, sample_seed=PANEL_SEED, offset=extra.N)
+                                          index, attempt, sample_seed=sample_seed, offset=offset)
             basket = extra._contents(order)
             keys = _targets(option[0]) | _targets(option[1])
             if basket in taken or keys & blocked:
