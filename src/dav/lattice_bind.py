@@ -4,7 +4,8 @@ import re
 
 from .lattice_spans import extract
 from .open_intake import EMAIL, ZIP
-from .choice_ground import CARD
+from .choice_ground import CARD, COURTESY
+from .intent_guard import withdrawal
 from .open_space import CHANGE, EXCHANGE, PM, _method_ids
 
 
@@ -48,8 +49,8 @@ def operation(texts,status):
 
 def restricted(texts,oid):
     for text in texts:
-        other={"#"+v.upper() for v in re.findall(r"\b(w\d+)\b",text)}-{oid}
-        if other or RISK.search(text) or re.search(r"\bif\b", SAFE_IF.sub(" ",text)):
+        other={"#"+v.upper() for v in re.findall(r"\b(w\d+)\b",text,re.I)}-{oid}
+        if other or withdrawal(text) or RISK.search(text) or re.search(r"\bif\b", SAFE_IF.sub(" ",text)):
             return True
     return False
 
@@ -105,7 +106,8 @@ def split_rows(rows,items):
                 elif PM.search(CARD.sub(" ",line)) and re.search(r"\b(?:color|size|storage|material|instead)\b",line):
                     chunks.append((i,None,line))
                 continue
-            if re.search(r"\b(?:leave|keep) (?:the )?.{0,40} (?:unchanged|as (?:it is|is))$",line):
+            if any(re.search(r"\b(?:leave|keep) (?:the )?$",line[:m.start()]) and
+                   re.match(r" (?:unchanged|as (?:it is|is))\b",line[m.end():]) for m in matches):
                 raise ValueError("excluded item")
             if re.search(r"\b(?:not|except|without|instead of|rather than) (?:the )?$",line[:matches[0].start()]):
                 raise ValueError("negative scope")
@@ -122,14 +124,21 @@ def split_rows(rows,items):
                 tail=pat.sub(" ",line[m.end():end])
                 piece=before+" "+tail
                 piece=re.sub(r"[(]\s*[)]|#?w\d+\b"," ",piece)
-                piece=re.sub(r"\b(?:in|on|from|of|to) (?:my |the |that )?(?:recent |pending )?(?:order|purchase)\b.*$"," ",piece)
+                piece=re.sub(r"\b(?:in|on|from|of|to) (?:my |the |that )?(?:recent |pending )?(?:order|purchase)\b"," ",piece)
                 piece=re.sub(r"(?:,? and |, |^)(?:i'd like to |please )?(?:use |charge |refund )?(?:the |my )?"
-                             r"(?:same |original )?(?:payment method|card i used)\b.*$"," ",piece)
+                             r"(?:same |original )?(?:payment method|card i used|credit card|gift card|paypal)\b"
+                             r"(?: (?:from|for|on) (?:that |this |my )?(?:order|purchase))?"," ",piece)
                 chunks.append((i,k,piece))
     return sorted(seen),chunks
 
 
 def surface(piece):
+    piece=COURTESY.sub(" ",piece)
+    piece=re.sub(r"#?\bw\d+\b|\bbefore (?:it|they) ship(?:s)?\b"," ",piece)
+    piece=re.sub(r"\bsd card for storage\b","sd card storage",piece)
+    piece=re.sub(r"\bcompatible with (\w+) stovetops?\b",r"stovetop compatibility \1",piece)
+    piece=re.sub(r"\b(?:i'd like (?:it|them) |and |, )waterproof$"," to be waterproof",piece)
+    piece=re.sub(r"^(?:okay, )?here are the items with their new specifications\s*:\s*","",piece)
     s=re.sub(r"\b(?:i have a (?:small )?correction|i'd like to request|i would like to request|"
              r"i need to make (?:some |a few )?changes|i received|a couple of items|"
              r"(?:for )?any (?:difference in price|price difference)|as well|out for|"
@@ -150,15 +159,19 @@ def bind(items,selected,cats,chunks,local=False,after=None):
         found=[]
         for j in selected if k is None else [k]:
             row=extract(s,items[j],cats[j])
-            if row["fixed"] or row["keep"] or row["free"] or row["conflicts"] or row["unknown"]:
+            if row["evidence"]:
                 found.append((j,row))
         if k is None:
             strict=[(j,r) for j,r in found if not r["unknown"] and not r["conflicts"]]
             if len(strict)==1:
                 found=strict
+            elif strict and all(all(e["kind"]=="keep_rest" for e in r["evidence"]) for _,r in strict):
+                unresolved.add(i)
+                continue
             elif not any(r["fixed"] or r["conflicts"] or r["keep"] or r["free"] for _,r in found):
                 # 无商品指向的寒暄不作为属性。残留的比较、否定、数字和改口要求必须解决。
                 if (after is not None and i>after or
+                        re.search(r"\b(?:i (?:want|need|prefer)|i'd like) (?!to |help\b)",s) or
                         re.search(r"\b(?:not|never|without|only|instead|must|more|less|except)\b|\d",s)):
                     unresolved.add(i)
                 continue
@@ -209,7 +222,8 @@ def bind(items,selected,cats,chunks,local=False,after=None):
                 unknown.add(j)
             elif set(batch[j])==set(items[j]["options"]):
                 unknown.discard(j)
-    if unresolved and max(unresolved)>=active:
+    if unresolved and any(not all(k in state[j] and state[j][k][1]>max(unresolved)
+                                  for k in items[j]["options"]) for j in selected):
         unknown.update(selected)
     for j in unknown:
         doubt[j].add("*")

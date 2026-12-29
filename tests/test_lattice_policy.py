@@ -129,3 +129,15 @@ def test_stop_cancels_even_on_yes():
     h.extend([("agent",q),("customer","Yes. ###STOP###")])
     assert p.run(h,lambda:30.)["name"]=="respond"
     assert not p.ticket
+
+
+def test_scope_tail_and_retraction():
+    items,cats=fixture()
+    sel,parts=split_rows([(1,"for the mug from my recent order, make it blue, if possible.")],items)
+    state,doubt=bind(items,sel,cats,parts)
+    assert state[0]["color"]==("blue",1) and not doubt[0]
+    assert restricted(["please stop.","i want the mug"],"#W123")
+    assert bind(items,[0],cats,[(1,None,"i need lavender"),(3,0,"large")])[1][0]
+    st,doubt=bind(items,[0],cats,[(1,0,"blue"),(1,None,"everything else remains the same")])
+    assert st[0]["color"]==("blue",1) and st[0]["size"]==("small",1)
+    assert not doubt[0]
