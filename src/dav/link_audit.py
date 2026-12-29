@@ -24,7 +24,7 @@ from .tx_sample import SEED
 
 def catalog_key(r):
     k = r["domain"]+"/"+r["split"]
-    require(r["id"]==k+"/"+str(r["index"]) and k in ("retail/train","retail/dev","retail/pre41"))
+    require(r["id"]==k+"/"+str(r["index"]) and k in ("retail/train","retail/dev","retail/pre41","retail/rev41"))
     return k
 
 
@@ -95,7 +95,11 @@ def collect(name):
     root = Path("results/external_tau_59a200c")
     p = Path("results/dav_live_"+name)
     follow = name=="lk40"
-    if name=="pre41":
+    if name=="rev41":
+        from . import pre_study, pre_revision
+        panels=pre_study.revision(root,name)
+        expected=pre_study.REV_ARMS
+    elif name=="pre41":
         from . import pre_study, pre_panel
         panels = pre_study.study(root,name)
         expected = pre_study.ARMS
@@ -111,7 +115,12 @@ def collect(name):
     require(manifest["pid"]==ledger["pid"] and manifest["study"]==name)
     s.update(pid=manifest["pid"],study=name,models=manifest["models"],gpu_seconds=closed["gpu_seconds"])
     cat = load(root)
-    if name=="pre41":
+    if name=="rev41":
+        split = "retail/rev41"
+        cat[split] = pre_revision.tasks(root)
+        require(manifest["rev41"]==json.loads(json.dumps(pre_revision.summary(root))))
+        s["panel"] = manifest["rev41"]
+    elif name=="pre41":
         split = "retail/pre41"
         cat[split] = pre_panel.tasks(root)
         require(manifest["pre41"]==pre_panel.summary(root))
@@ -168,6 +177,6 @@ def collect(name):
 
 if __name__=="__main__":
     parser = ArgumentParser()
-    parser.add_argument("name",choices=tuple(NAMES)+("lk40","pre41"))
+    parser.add_argument("name",choices=tuple(NAMES)+("lk40","pre41","rev41"))
     require(__debug__)
     print(json.dumps(collect(parser.parse_args().name),separators=(",",":"),allow_nan=False))

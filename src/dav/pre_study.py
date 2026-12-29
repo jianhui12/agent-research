@@ -17,3 +17,17 @@ def study(root, name):
     if len({r["group"] for r in smoke+dev})!=25:
         raise ValueError("overlap")
     return dict(smoke=smoke, dev=dev)
+
+
+REV_ARMS = "plain v40 freeze41 clone_v41 v41".split()
+
+
+def revision(root, name):
+    from . import pre_revision
+    if name!="rev41":
+        raise ValueError(name)
+    primary=study(root,"pre41")
+    dev=pre_revision.rows(root)
+    if len(dev)!=12 or len({r["group"] for r in primary["smoke"]+primary["dev"]+dev})!=37:
+        raise ValueError("revision overlap")
+    return dict(smoke=primary["smoke"],dev=dev)

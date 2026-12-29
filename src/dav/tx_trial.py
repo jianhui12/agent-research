@@ -257,9 +257,11 @@ def main():
     batch = a.out.name.removeprefix("dav_live_").removesuffix("_smoke")
     conflict = a.intent and batch in ("mc34","mc35","mc36")
     opened = a.intent and batch in ("oi37","oi38","oi39")
-    linked = a.intent and batch in ("lk39","lk39r","lk39r2","lk40","pre41")
+    linked = a.intent and batch in ("lk39","lk39r","lk39r2","lk40","pre41","rev41")
     if linked:
-        if batch=="pre41":
+        if batch=="rev41":
+            from .pre_study import revision as study, PANEL_SEED, REV_ARMS as ARMS
+        elif batch=="pre41":
             from .pre_study import study, PANEL_SEED, ARMS
         elif batch=="lk40":
             from .link_follow import study, PANEL_SEED, ARMS
@@ -313,6 +315,9 @@ def main():
     if linked and batch=="pre41":
         from .pre_panel import summary as pre_summary
         m["pre41"] = pre_summary(a.root)
+    if linked and batch=="rev41":
+        from .pre_revision import summary as rev_summary
+        m["rev41"] = rev_summary(a.root)
     dump(a.out/"manifest.json",m)
     rows=[]
     with (a.out/"panel.jsonl").open("x") as panel,(a.out/"errors.jsonl").open("x") as err:
@@ -342,6 +347,9 @@ def main():
     if linked and batch=="pre41":
         from .pre_panel import tasks as pre_tasks
         catalog["retail/pre41"] = pre_tasks(a.root)
+    if linked and batch=="rev41":
+        from .pre_revision import tasks as rev_tasks
+        catalog["retail/rev41"] = rev_tasks(a.root)
     for arm in arms:
         stats=Counter()
         for row in rows:

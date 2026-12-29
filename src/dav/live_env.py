@@ -80,17 +80,20 @@ def environment(t,call):
             self.messages.append({"role":"assistant","content":text})
             return text
 
-    if t["split"] == "pre41":
-        from .pre_panel import tasks
-        if t["domain"] != "retail" or t["id"] != f"retail/pre41/{t['index']}":
-            raise ValueError("invalid pre41 task")
+    if t["split"] in ("pre41","rev41"):
+        if t["split"]=="rev41":
+            from .pre_revision import tasks
+        else:
+            from .pre_panel import tasks
+        if t["domain"] != "retail" or t["id"] != f"retail/{t['split']}/{t['index']}":
+            raise ValueError("invalid independent task")
         env = get_env("retail","human",G,"train",task_index=0)
         env.tasks = tasks(Path("results/external_tau_59a200c"))
         env.task_index = t["index"]
         env.task = env.tasks[env.task_index]
         from .op_sample import group
         if env.task_index < 0 or group(env.task.user_id) != t["group"]:
-            raise ValueError("invalid pre41 account")
+            raise ValueError("invalid independent account")
     else:
         env=get_env(t["domain"],"human",G,t["split"],task_index=t["index"])
     env.user=LocalUser()
