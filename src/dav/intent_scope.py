@@ -47,7 +47,7 @@ def scoped_turns(h, oid):
 
 
 def _issue(h, a, form):
-    if form not in ("full", "brief", "dispatch", "verify", "pending", "revised"):
+    if form not in ("full", "brief", "dispatch", "verify", "pending", "revised", "status"):
         return None
     if set(a) != {"name", "kwargs"} or not h or any(
             role == "customer" and "###STOP###" in text for role, text in h):
@@ -187,6 +187,12 @@ def _issue(h, a, form):
         t["form"] = form
         t["ask"] = say(f"Awaiting your approval.{warning} Should I {body}? "
                        "Please say yes or tell me what to change.")
+    if form=="status":
+        t["form"] = form
+        t["ask"] = say(f"I haven't submitted this yet. The order is still {order['status']}.{warning}\n"
+                       f"1. Approval. May I {body}? Please say yes to authorize or tell me what to change.\n"
+                       "2. Store response. Approval alone does not change the order. "
+                       "I can submit only after approval. Please check my next message for the result.")
     if form in ("verify", "pending", "revised"):
         # Non-final proposal. Preserve the full payload and any one-shot warning.
         t["form"] = form

@@ -80,8 +80,10 @@ def environment(t,call):
             self.messages.append({"role":"assistant","content":text})
             return text
 
-    if t["split"] in ("pre41","rev41"):
-        if t["split"]=="rev41":
+    if t["split"] in ("pre41","rev41","pre42"):
+        if t["split"]=="pre42":
+            from .pre_next import tasks
+        elif t["split"]=="rev41":
             from .pre_revision import tasks
         else:
             from .pre_panel import tasks
