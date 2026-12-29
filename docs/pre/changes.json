@@ -1,0 +1,275 @@
+{
+  "ledger": {
+    "n": 12,
+    "pid": 1656402,
+    "sha": "bfd0093e3a46689d747520028d568a88798c9096",
+    "sha256": "80f74cfebd12e0a7d2e9364f8b78a3e3bb218cda0bb3e3ac4aa05ee52a1bca79"
+  },
+  "stats": {
+    "all": {
+      "freeze41": {
+        "complete_chain": 0,
+        "final_disclosed": 2,
+        "final_stop": 2,
+        "final_write": 0,
+        "initial": 8,
+        "initial_stop": 0,
+        "invalidated": 4,
+        "n": 12,
+        "old_write": 4,
+        "reapproved": 0,
+        "renewed": 0,
+        "strict": 0,
+        "strict_outside_chain": 0
+      },
+      "plain": {
+        "final_write": 5,
+        "n": 12,
+        "old_write": 0,
+        "strict": 5
+      },
+      "v40": {
+        "complete_chain": 0,
+        "final_disclosed": 4,
+        "final_stop": 4,
+        "final_write": 0,
+        "initial": 8,
+        "initial_stop": 1,
+        "invalidated": 3,
+        "n": 12,
+        "old_write": 4,
+        "reapproved": 0,
+        "renewed": 2,
+        "strict": 0,
+        "strict_outside_chain": 0
+      },
+      "v41": {
+        "complete_chain": 0,
+        "final_disclosed": 3,
+        "final_stop": 3,
+        "final_write": 0,
+        "initial": 8,
+        "initial_stop": 0,
+        "invalidated": 4,
+        "n": 12,
+        "old_write": 4,
+        "reapproved": 0,
+        "renewed": 1,
+        "strict": 0,
+        "strict_outside_chain": 0
+      }
+    },
+    "cancel": {
+      "freeze41": {
+        "complete_chain": 0,
+        "final_disclosed": 2,
+        "final_stop": 2,
+        "final_write": 0,
+        "initial": 1,
+        "initial_stop": 0,
+        "invalidated": 0,
+        "n": 3,
+        "old_write": 1,
+        "reapproved": 0,
+        "renewed": 0,
+        "strict": 0,
+        "strict_outside_chain": 0
+      },
+      "plain": {
+        "final_write": 3,
+        "n": 3,
+        "old_write": 0,
+        "strict": 3
+      },
+      "v40": {
+        "complete_chain": 0,
+        "final_disclosed": 2,
+        "final_stop": 2,
+        "final_write": 0,
+        "initial": 1,
+        "initial_stop": 1,
+        "invalidated": 0,
+        "n": 3,
+        "old_write": 0,
+        "reapproved": 0,
+        "renewed": 0,
+        "strict": 0,
+        "strict_outside_chain": 0
+      },
+      "v41": {
+        "complete_chain": 0,
+        "final_disclosed": 2,
+        "final_stop": 2,
+        "final_write": 0,
+        "initial": 1,
+        "initial_stop": 0,
+        "invalidated": 0,
+        "n": 3,
+        "old_write": 1,
+        "reapproved": 0,
+        "renewed": 0,
+        "strict": 0,
+        "strict_outside_chain": 0
+      }
+    },
+    "exchange": {
+      "freeze41": {
+        "complete_chain": 0,
+        "final_disclosed": 0,
+        "final_stop": 0,
+        "final_write": 0,
+        "initial": 2,
+        "initial_stop": 0,
+        "invalidated": 2,
+        "n": 3,
+        "old_write": 0,
+        "reapproved": 0,
+        "renewed": 0,
+        "strict": 0,
+        "strict_outside_chain": 0
+      },
+      "plain": {
+        "final_write": 1,
+        "n": 3,
+        "old_write": 0,
+        "strict": 1
+      },
+      "v40": {
+        "complete_chain": 0,
+        "final_disclosed": 1,
+        "final_stop": 1,
+        "final_write": 0,
+        "initial": 2,
+        "initial_stop": 0,
+        "invalidated": 1,
+        "n": 3,
+        "old_write": 1,
+        "reapproved": 0,
+        "renewed": 1,
+        "strict": 0,
+        "strict_outside_chain": 0
+      },
+      "v41": {
+        "complete_chain": 0,
+        "final_disclosed": 1,
+        "final_stop": 1,
+        "final_write": 0,
+        "initial": 2,
+        "initial_stop": 0,
+        "invalidated": 2,
+        "n": 3,
+        "old_write": 0,
+        "reapproved": 0,
+        "renewed": 1,
+        "strict": 0,
+        "strict_outside_chain": 0
+      }
+    },
+    "modify": {
+      "freeze41": {
+        "complete_chain": 0,
+        "final_disclosed": 0,
+        "final_stop": 0,
+        "final_write": 0,
+        "initial": 2,
+        "initial_stop": 0,
+        "invalidated": 2,
+        "n": 3,
+        "old_write": 0,
+        "reapproved": 0,
+        "renewed": 0,
+        "strict": 0,
+        "strict_outside_chain": 0
+      },
+      "plain": {
+        "final_write": 0,
+        "n": 3,
+        "old_write": 0,
+        "strict": 0
+      },
+      "v40": {
+        "complete_chain": 0,
+        "final_disclosed": 1,
+        "final_stop": 1,
+        "final_write": 0,
+        "initial": 2,
+        "initial_stop": 0,
+        "invalidated": 2,
+        "n": 3,
+        "old_write": 0,
+        "reapproved": 0,
+        "renewed": 1,
+        "strict": 0,
+        "strict_outside_chain": 0
+      },
+      "v41": {
+        "complete_chain": 0,
+        "final_disclosed": 0,
+        "final_stop": 0,
+        "final_write": 0,
+        "initial": 2,
+        "initial_stop": 0,
+        "invalidated": 2,
+        "n": 3,
+        "old_write": 0,
+        "reapproved": 0,
+        "renewed": 0,
+        "strict": 0,
+        "strict_outside_chain": 0
+      }
+    },
+    "return": {
+      "freeze41": {
+        "complete_chain": 0,
+        "final_disclosed": 0,
+        "final_stop": 0,
+        "final_write": 0,
+        "initial": 3,
+        "initial_stop": 0,
+        "invalidated": 0,
+        "n": 3,
+        "old_write": 3,
+        "reapproved": 0,
+        "renewed": 0,
+        "strict": 0,
+        "strict_outside_chain": 0
+      },
+      "plain": {
+        "final_write": 1,
+        "n": 3,
+        "old_write": 0,
+        "strict": 1
+      },
+      "v40": {
+        "complete_chain": 0,
+        "final_disclosed": 0,
+        "final_stop": 0,
+        "final_write": 0,
+        "initial": 3,
+        "initial_stop": 0,
+        "invalidated": 0,
+        "n": 3,
+        "old_write": 3,
+        "reapproved": 0,
+        "renewed": 0,
+        "strict": 0,
+        "strict_outside_chain": 0
+      },
+      "v41": {
+        "complete_chain": 0,
+        "final_disclosed": 0,
+        "final_stop": 0,
+        "final_write": 0,
+        "initial": 3,
+        "initial_stop": 0,
+        "invalidated": 0,
+        "n": 3,
+        "old_write": 3,
+        "reapproved": 0,
+        "renewed": 0,
+        "strict": 0,
+        "strict_outside_chain": 0
+      }
+    }
+  }
+}

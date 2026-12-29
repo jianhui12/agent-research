@@ -1,0 +1,75 @@
+{
+  "ledger": {
+    "n": 16,
+    "pid": 1722266,
+    "sha": "430862acc9a167d555697ad53e95f3418984dda3",
+    "sha256": "90047fb686bf8605c8437cac576f418ff6cad7555617f1cfc94b2066d2d687b1"
+  },
+  "matched": {
+    "matched": 7,
+    "n": 16,
+    "new_strict": 1,
+    "new_users": 1,
+    "new_write": 1,
+    "new_yes": 1,
+    "new_yes_exact": 1,
+    "other_difference": 0
+  },
+  "stages": {
+    "plain": {
+      "accepted": 2,
+      "attempts": 5,
+      "immediate": 1,
+      "n": 16,
+      "repeated_pause": 0,
+      "strict": 1,
+      "strict_with_adjacent": 0
+    },
+    "v42": {
+      "after_disclosure": 3,
+      "catalog_complete": 8,
+      "catalog_needed": 8,
+      "correct_order": 16,
+      "disclosed": 7,
+      "draft": 7,
+      "n": 16,
+      "off_plan": 0,
+      "possible": 16,
+      "possible_no_disclosure": 9,
+      "receipt": 4,
+      "renewed": 0,
+      "reordered_only": 0,
+      "repeated_number": 0,
+      "repeated_number_turns": 0,
+      "stopped": 1,
+      "strict": 4,
+      "submitted": 4,
+      "success": 4,
+      "updated": 8,
+      "valid": 4
+    },
+    "v43": {
+      "after_disclosure": 2,
+      "catalog_complete": 8,
+      "catalog_needed": 8,
+      "correct_order": 16,
+      "disclosed": 7,
+      "draft": 7,
+      "n": 16,
+      "off_plan": 0,
+      "possible": 16,
+      "possible_no_disclosure": 9,
+      "receipt": 5,
+      "renewed": 0,
+      "reordered_only": 0,
+      "repeated_number": 0,
+      "repeated_number_turns": 0,
+      "stopped": 1,
+      "strict": 5,
+      "submitted": 5,
+      "success": 5,
+      "updated": 8,
+      "valid": 5
+    }
+  }
+}
