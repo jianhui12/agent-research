@@ -1,0 +1,122 @@
+{
+  "compared": {
+    "blind44": {
+      "field_to_joint": {
+        "loss": 0,
+        "n": 1,
+        "tie": 1,
+        "win": 0
+      },
+      "identical": {
+        "loss": 0,
+        "n": 52,
+        "tie": 52,
+        "win": 0
+      },
+      "offer_to_fast": {
+        "loss": 0,
+        "n": 1,
+        "tie": 1,
+        "win": 0
+      }
+    },
+    "fixed44": {
+      "field_to_joint": {
+        "loss": 0,
+        "n": 12,
+        "tie": 12,
+        "win": 0
+      },
+      "identical": {
+        "loss": 0,
+        "n": 42,
+        "tie": 42,
+        "win": 0
+      }
+    },
+    "freeze44": {
+      "agent_to_renew": {
+        "loss": 0,
+        "n": 1,
+        "tie": 1,
+        "win": 0
+      },
+      "identical": {
+        "loss": 0,
+        "n": 53,
+        "tie": 53,
+        "win": 0
+      }
+    },
+    "v43": {
+      "agent_to_agent": {
+        "loss": 0,
+        "n": 5,
+        "tie": 5,
+        "win": 0
+      },
+      "agent_to_field": {
+        "loss": 0,
+        "n": 7,
+        "tie": 4,
+        "win": 3
+      },
+      "agent_to_joint": {
+        "loss": 0,
+        "n": 12,
+        "tie": 11,
+        "win": 1
+      },
+      "agent_to_offer": {
+        "loss": 0,
+        "n": 14,
+        "tie": 14,
+        "win": 0
+      },
+      "agent_to_pause": {
+        "loss": 0,
+        "n": 2,
+        "tie": 2,
+        "win": 0
+      },
+      "identical": {
+        "loss": 0,
+        "n": 14,
+        "tie": 14,
+        "win": 0
+      }
+    }
+  },
+  "customers": {
+    "ample_field_to_joint": 1,
+    "ample_flip": 2,
+    "ample_offer_to_fast": 1,
+    "empirical_values": 6,
+    "full_repair_values": 30,
+    "no_pressure_values": 1,
+    "no_repair_values": 30,
+    "reproduced": 35,
+    "worst_flip": 1,
+    "worst_joint_to_field": 1,
+    "worst_values": 6
+  },
+  "events": {
+    "ample_field_to_joint": 1,
+    "ample_flip": 2,
+    "ample_offer_to_fast": 1,
+    "empirical_values": 7,
+    "full_repair_values": 48,
+    "no_pressure_values": 1,
+    "no_repair_values": 48,
+    "reproduced": 69,
+    "worst_flip": 1,
+    "worst_joint_to_field": 1,
+    "worst_values": 7
+  },
+  "ledger": {
+    "n": 54,
+    "pid": 1804052,
+    "sha": "0931b724b93d5b0f93e2b2c432ec9b6f0f1358fb",
+    "sha256": "5109e5c3e15029fe2fd2ed3e2449a59d3994193ae9a147320f7190b8bd20d596"
+  }
+}

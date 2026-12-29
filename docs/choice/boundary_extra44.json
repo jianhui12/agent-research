@@ -1,0 +1,152 @@
+{
+  "compared": {
+    "blind44": {
+      "field_to_field": {
+        "loss": 0,
+        "n": 1,
+        "tie": 1,
+        "win": 0
+      },
+      "field_to_joint": {
+        "loss": 0,
+        "n": 7,
+        "tie": 7,
+        "win": 0
+      },
+      "identical": {
+        "loss": 0,
+        "n": 155,
+        "tie": 155,
+        "win": 0
+      },
+      "offer_to_fast": {
+        "loss": 1,
+        "n": 5,
+        "tie": 4,
+        "win": 0
+      }
+    },
+    "fixed44": {
+      "field_to_field": {
+        "loss": 0,
+        "n": 1,
+        "tie": 1,
+        "win": 0
+      },
+      "field_to_joint": {
+        "loss": 3,
+        "n": 51,
+        "tie": 47,
+        "win": 1
+      },
+      "identical": {
+        "loss": 0,
+        "n": 116,
+        "tie": 116,
+        "win": 0
+      }
+    },
+    "freeze44": {
+      "agent_to_agent": {
+        "loss": 0,
+        "n": 1,
+        "tie": 1,
+        "win": 0
+      },
+      "agent_to_renew": {
+        "loss": 0,
+        "n": 4,
+        "tie": 1,
+        "win": 3
+      },
+      "identical": {
+        "loss": 0,
+        "n": 163,
+        "tie": 163,
+        "win": 0
+      }
+    },
+    "v43": {
+      "agent_to_agent": {
+        "loss": 0,
+        "n": 27,
+        "tie": 27,
+        "win": 0
+      },
+      "agent_to_field": {
+        "loss": 5,
+        "n": 22,
+        "tie": 12,
+        "win": 5
+      },
+      "agent_to_joint": {
+        "loss": 3,
+        "n": 46,
+        "tie": 42,
+        "win": 1
+      },
+      "agent_to_offer": {
+        "loss": 3,
+        "n": 36,
+        "tie": 31,
+        "win": 2
+      },
+      "identical": {
+        "loss": 0,
+        "n": 37,
+        "tie": 37,
+        "win": 0
+      }
+    }
+  },
+  "customers": {
+    "ample_field_to_field": 1,
+    "ample_field_to_joint": 7,
+    "ample_flip": 13,
+    "ample_offer_to_fast": 6,
+    "empirical_field_to_field": 1,
+    "empirical_field_to_joint": 1,
+    "empirical_flip": 2,
+    "empirical_values": 23,
+    "full_repair_values": 91,
+    "no_pressure_flip": 1,
+    "no_pressure_offer_to_fast": 1,
+    "no_pressure_values": 1,
+    "no_repair_field_to_field": 1,
+    "no_repair_flip": 1,
+    "no_repair_values": 91,
+    "reproduced": 104,
+    "worst_field_to_field": 1,
+    "worst_flip": 2,
+    "worst_joint_to_field": 1,
+    "worst_values": 21
+  },
+  "events": {
+    "ample_field_to_field": 1,
+    "ample_field_to_joint": 7,
+    "ample_flip": 14,
+    "ample_offer_to_fast": 6,
+    "empirical_field_to_field": 1,
+    "empirical_field_to_joint": 1,
+    "empirical_flip": 2,
+    "empirical_values": 23,
+    "full_repair_values": 150,
+    "no_pressure_flip": 1,
+    "no_pressure_offer_to_fast": 1,
+    "no_pressure_values": 1,
+    "no_repair_field_to_field": 1,
+    "no_repair_flip": 1,
+    "no_repair_values": 150,
+    "reproduced": 220,
+    "worst_field_to_field": 1,
+    "worst_flip": 2,
+    "worst_joint_to_field": 1,
+    "worst_values": 21
+  },
+  "ledger": {
+    "n": 168,
+    "pid": 1916640,
+    "sha": "0931b724b93d5b0f93e2b2c432ec9b6f0f1358fb",
+    "sha256": "3a4ee14f335b07b8b2b105180133d2bab85316e418de6d1e02dcde230f5e8f9f"
+  }
+}
