@@ -65,12 +65,14 @@ def factors(items,selected,cats,state,doubt):
     return domains,costs,queries,missing,hard
 
 
-def assemble(h,oid,prior,after,local):
+def assemble(h,oid,prior,after,local,project=None):
     uid,profile,orders=matched(h)
     if not uid or not profile or oid not in orders or oid not in profile["orders"]:
         return None
     order=orders[oid]
     rows=list(turns(h))
+    if project:
+        rows=project(rows,order,prior)
     texts=[s for _,s in rows]
     op=operation(texts,order["status"])
     if not op:
@@ -115,6 +117,10 @@ def assemble(h,oid,prior,after,local):
     out.update(scope=shape,choices=plans,needs=queries,pay=pay,
                missing="variant" if queries else "payment" if pay else None,
                supported=all(any(v is not None for v,_ in state[j].values()) for j in selected))
+    if project:
+        out["tables"]=[[cats[j][sku]["options"] for sku in domain] for j,domain in zip(selected,domains)]
+        out["names"]=[items[j]["name"] for j in selected]
+        out["basket"]=len(items)
     if not plans and not queries and not pay:
         out.update(blocked=True,missing="other")
     if len(plans)>1 and not out["missing"]:
@@ -174,7 +180,7 @@ class Lattice(Proposal):
     def plan(self,h,prior):
         try:
             z=assemble(h,self.oid,prior,self.expired["index"] if prior else None,
-                       self.lattice_arm=="local47")
+                       self.lattice_arm=="local47",getattr(self,"project",None))
         except (ValueError,KeyError,TypeError,AttributeError,IndexError):
             z=dict(oid=self.oid,operation=None,choices=[],read=None,missing="other",blocked=True,lattice=True)
         if z is None:

@@ -141,3 +141,62 @@ def test_scope_tail_and_retraction():
     st,doubt=bind(items,[0],cats,[(1,0,"blue"),(1,None,"everything else remains the same")])
     assert st[0]["color"]==("blue",1) and st[0]["size"]==("small",1)
     assert not doubt[0]
+
+
+def test_one_omission_reduces_redundant_fields():
+    from dav.lattice_review import select_fields
+    z=dict(names=["A","B"],scope=dict(support=[{},{}],conflicts=0),
+           needs=[("A",["x","y","z"]),("B",["u","v","w"])],
+           tables=[[dict(x=k,y=k,z="0") for k in "01"],[dict(u=k,v=k,w="1") for k in "01"]])
+    compact=select_fields(z,5,False)
+    assert compact["worst"]==1 and compact["complete"]==1
+    assert compact["asked"]==4 and compact["total"]==6
+    assert select_fields(z,5,True)["asked"]==6
+    z["scope"]["conflicts"]=1
+    assert select_fields(z,5,True) is None
+
+
+def test_open_range_must_be_confirmed_before_proposing():
+    from dav.lattice_review import Review
+    h=history("I want to change the Mug to blue, large."+PAY)[:-2]
+    p=Review("v48",[],"",None)
+    q=p.run(h,lambda:29.)
+    assert not p.ticket and "What else" in q["kwargs"]["content"]
+    h.extend([("agent",q),("customer","Only the Mug.")])
+    q2=p.run(h,lambda:28.)
+    assert p.ticket and p.ticket["ask"]==q2 and len(p.ticket["action"]["kwargs"]["item_ids"])==1
+
+
+def test_new_item_creates_read_and_new_scope():
+    from dav.lattice_review import Review
+    h=history("I want to change the Mug to blue, large."+PAY)[:-2]
+    p=Review("v48",[],"",None)
+    q=p.run(h,lambda:29.)
+    h.extend([("agent",q),("customer","Please also change the Hat to red, small.")])
+    assert p.run(h,lambda:28.)==history()[-2][1] and not p.ticket
+    h+=history()[-2:]
+    assert p.run(h,lambda:27.)["name"]=="respond" and p.ticket
+    assert p.ticket["action"]["kwargs"]["new_item_ids"]==["300","313"]
+
+
+def test_ticket_after_correction_requires_fresh_approval():
+    from dav.lattice_review import Review
+    h=history()
+    p=Review("v48",[],"",None)
+    q=p.run(h,lambda:30.)
+    assert p.ticket
+    h.extend([("agent",q),("customer","Wait, I have a correction. For the Hat, blue, not red.")])
+    second=p.run(h,lambda:28.)
+    assert p.ticket and second!=q and p.ticket["action"]["kwargs"]["new_item_ids"]==["300","311"]
+    h.extend([("agent",second),("customer","No")])
+    assert p.run(h,lambda:27.)["name"]=="respond" and not p.ticket
+
+
+def test_charge_suffix_and_conditional_hold():
+    from dav.lattice_review import Review
+    p=Review("v48",[],"",None)
+    h=history(FULL[:-1]+" I'd like to use the same payment method from the original purchase.")
+    assert p.run(h,lambda:30.)["name"]=="respond" and p.ticket
+    p=Review("v48",[],"",None)
+    assert p.run(history(FULL+PAY+" Only if it is under $100."),lambda:29.)["name"]=="respond"
+    assert not p.ticket

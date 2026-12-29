@@ -68,8 +68,10 @@ def environment(t,call):
     from tau_bench.envs import get_env
     from tau_bench.envs.user import LLMUserSimulationEnv
     from .tau_worker import G,M
-    if t["split"] in ("choice44","extra44","fresh45","proof46","lattice47"):
-        if t["split"]=="lattice47":
+    if t["split"] in ("choice44","extra44","fresh45","proof46","lattice47","field48"):
+        if t["split"]=="field48":
+            from .lattice_field import labels
+        elif t["split"]=="lattice47":
             from .lattice_panel import labels
         elif t["split"]=="proof46":
             from .choice_proof import labels
@@ -93,8 +95,10 @@ def environment(t,call):
             self.messages.append({"role":"assistant","content":text})
             return text
 
-    if t["split"] in ("pre41","rev41","pre42","pre43","choice44","extra44","fresh45","proof46","lattice47"):
-        if t["split"]=="lattice47":
+    if t["split"] in ("pre41","rev41","pre42","pre43","choice44","extra44","fresh45","proof46","lattice47","field48"):
+        if t["split"]=="field48":
+            from .lattice_field import tasks, database
+        elif t["split"]=="lattice47":
             from .lattice_panel import tasks, database
         elif t["split"]=="proof46":
             from .choice_proof import tasks, database
@@ -115,7 +119,7 @@ def environment(t,call):
         if t["domain"] != "retail" or t["id"] != f"retail/{t['split']}/{t['index']}":
             raise ValueError("invalid independent task")
         env = get_env("retail","human",G,"train",task_index=0)
-        if t["split"] in ("extra44","fresh45","proof46","lattice47"):
+        if t["split"] in ("extra44","fresh45","proof46","lattice47","field48"):
             env.data_load_func=lambda: database(Path("results/external_tau_59a200c"))
             env.data=env.data_load_func()
         env.tasks = tasks(Path("results/external_tau_59a200c"))

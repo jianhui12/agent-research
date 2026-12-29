@@ -325,6 +325,9 @@ def provider(name):
     if name == "fresh45":
         from . import choice_fresh
         return choice_fresh
+    if name == "field48":
+        from . import lattice_field
+        return lattice_field
     if name == "lattice47":
         from . import lattice_panel
         return lattice_panel
@@ -369,6 +372,6 @@ def collect(name, extra=None):
 
 if __name__ == "__main__":
     parser = ArgumentParser()
-    parser.add_argument("name", nargs="?", choices=["choice44", "extra44", "fresh45", "proof46", "lattice47"], default="choice44")
+    parser.add_argument("name", nargs="?", choices=["choice44", "extra44", "fresh45", "proof46", "lattice47", "field48"], default="choice44")
     print(json.dumps(collect(parser.parse_args().name), sort_keys=True, allow_nan=False,
                      separators=(",", ":")))

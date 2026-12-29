@@ -390,6 +390,9 @@ TABLE={"v29":V29,"static29":Static29,"fixed29":Fixed29,"noTail29":NoTail29,"allG
 
 
 def build(arm,*args):
+    if arm.endswith("48"):
+        from .lattice_review import Review
+        return Review(arm,*args)
     if arm.endswith("47"):
         from .lattice_policy import Lattice
         return Lattice(arm,*args)

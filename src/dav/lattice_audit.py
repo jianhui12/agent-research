@@ -287,6 +287,19 @@ def augment(rows, arms, final, labels, stats):
         tags = choice_audit.layers(label, model)
         for a in main:
             c, marks[a], timing = inspect(r["arms"][a], ref, a != "plain")
+            for event in r["arms"][a]["trace"]:
+                if event["kind"]=="scope_check48":
+                    c["scope_check"]=1
+                if event["kind"]=="partition48":
+                    require(0 < event["asked"] <= event["total"] and
+                            1 <= event["complete"] <= event["worst"])
+                    c["partition"]=1
+                    c["partition_count"]+=1
+                    c["asked_fields"]+=event["asked"]
+                    c["all_fields"]+=event["total"]
+                    if event["asked"] < event["total"]:
+                        c["compressed"]=1
+                        c["compressed_strict"]=c["strict"]
             by[a].update(c)
             results[a] = c
             if "new_item_ids" in ref["kwargs"]:
