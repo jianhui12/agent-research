@@ -390,6 +390,9 @@ TABLE={"v29":V29,"static29":Static29,"fixed29":Fixed29,"noTail29":NoTail29,"allG
 
 
 def build(arm,*args):
+    if arm.endswith("46"):
+        from .choice_propose import Proposal
+        return Proposal(arm,*args)
     if arm.endswith("45"):
         from .choice_context import Context
         return Context(arm,*args)

@@ -99,6 +99,9 @@ class Context(Policy):
             return self.pause()
         return self._select(h,left,False)
 
+    def form_for(self,mode,verbose):
+        return "review_"+mode
+
     def _select(self,h,left,ready):
         s=self.current
         plans=s["choices"]
@@ -146,6 +149,8 @@ class Context(Policy):
         if mode=="pause":
             return self.pause()
         if mode in ("field","joint","check"):
+            if questions[selected["index_q"]].get("reduced"):
+                self.note("reduced46",index=len(h))
             prompt=questions[selected["index_q"]]["prompt"]
             self.waiting=len(h)
             self.asked.add(prompt)
@@ -155,7 +160,7 @@ class Context(Policy):
             return say(prompt)
         if not (ready or maybe) or slots<3 or left()<2.:
             return self.block_time(h,"ask")
-        self.form="review_"+mode
+        self.form=self.form_for(mode,verbose)
         self.note("confirm_mode",index=len(h),mode=mode)
         a=Follow.finalize(self,h,left,plans[0])
         if mode=="retry" and self.ticket:

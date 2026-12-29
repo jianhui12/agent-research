@@ -143,7 +143,7 @@ def transitions(e, h, issued, attempts, actions, ref, strict):
 
 def inspect(e, ref, arm):
     guarded = arm != "plain"
-    instrumented = arm.endswith(("44", "45"))
+    instrumented = arm.endswith(("44", "45", "46"))
     h, cand, _, attempts = observations(e)
     c, _, _, _ = outcome(e, ref, guarded)
     summary = Counter(n=1, strict=c["strict"], score=c["score"], exhausted=c["exhausted"],
@@ -286,6 +286,6 @@ def report(name):
 
 if __name__ == "__main__":
     parser = ArgumentParser()
-    parser.add_argument("name", choices=["choice44", "extra44", "fresh45"])
+    parser.add_argument("name", choices=["choice44", "extra44", "fresh45", "proof46"])
     print(json.dumps(report(parser.parse_args().name), sort_keys=True,
                      allow_nan=False, separators=(",", ":")))

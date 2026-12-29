@@ -47,6 +47,12 @@ def scoped_turns(h, oid):
 
 
 def _issue(h, a, form):
+    if form in ("proof_choice_status","proof_choice_fast","proof_choice_revised",
+                "proof_review_fast","proof_review_retry"):
+        t=_issue(h,a,form[6:])
+        if t:
+            t["form"]=form
+        return t
     if form in ("review_offer","review_fast","review_retry","review_renew"):
         t = _issue(h,a,"status")
         if not t:
@@ -284,7 +290,11 @@ def valid(h, t):
         return False
     if ticket(h[:-2], t.get("action"), t.get("form","full")) != t:
         return False
-    if t.get("form") in ("verb_status","verb_pending","verb_revised","choice_status",
+    if t.get("form","").startswith("proof_"):
+        from .choice_consent import detailed
+        if detailed(h,t):
+            return True
+    if t.get("form","").removeprefix("proof_") in ("verb_status","verb_pending","verb_revised","choice_status",
                            "choice_fast","choice_revised","review_offer","review_fast",
                            "review_retry","review_renew"):
         from .pre_verb import imperative

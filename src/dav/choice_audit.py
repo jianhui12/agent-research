@@ -99,6 +99,14 @@ def grants(e, h, issued, attempts, guarded):
         if x["kind"] == "dispatch":
             dispatch[x["index"]].append(x)
     for item in issued.values():
+        if item["t"].get("form","").startswith("proof_"):
+            from .choice_consent import detailed
+            i=item["t"]["index"]
+            if detailed(h[:i+2],item["t"]):
+                require(item["approved"])
+                c["detailed_grants"]+=1
+                c["detailed_accepted"]+=int(any(j==i+2 and state=="accepted" and tok==item["token"]
+                    for j,tok,state in attempts))
         yes = bool(re.match(r"\s*yes\b", item["text"], re.I))
         named = imperative(item["text"], item["t"]["action"]["name"])
         c.update(unparsed_yes_prefix=int(yes and not item["stop"] and not item["approved"]),
@@ -160,6 +168,13 @@ def outcome(e, ref, guarded):
                 timeout=int(e["reason"] == "timeout"), exhausted=int(e["reason"] == "steps"),
                 drafted=int(any(key(a) == k for _, src, a in cand if src != "attempt")),
                 after_stop=z["after_stop"])
+    for event in ("recovered46","relist46","cover46","reduced46"):
+        items=[x for x in e["trace"] if x["kind"]==event]
+        if items:
+            c[event+"_users"]=1
+            c[event+"_strict"]=ok
+            c[event+"_sent"]=int(any(x["index"]<len(h) and h[x["index"]][0]=="agent"
+                and h[x["index"]][1]["name"]=="respond" for x in items))
     c.update(catalog_status(pre, ref))
     c.update(grants(e, h, issued, attempts, guarded))
     require(c["accepted"] == sum(accepted.values()))
@@ -310,6 +325,9 @@ def provider(name):
     if name == "fresh45":
         from . import choice_fresh
         return choice_fresh
+    if name == "proof46":
+        from . import choice_proof
+        return choice_proof
     raise ValueError("未知验证组")
 
 
@@ -346,6 +364,6 @@ def collect(name):
 
 if __name__ == "__main__":
     parser = ArgumentParser()
-    parser.add_argument("name", nargs="?", choices=["choice44", "extra44", "fresh45"], default="choice44")
+    parser.add_argument("name", nargs="?", choices=["choice44", "extra44", "fresh45", "proof46"], default="choice44")
     print(json.dumps(collect(parser.parse_args().name), sort_keys=True, allow_nan=False,
                      separators=(",", ":")))

@@ -27,7 +27,11 @@ def sensitivity(e, fresh=False):
     if fresh:
         from .choice_context import Context
         from .choice_frontier import decide
-        p=Context("v45", [], "", None)
+        if fresh=="proof46":
+            from .choice_propose import Proposal
+            p=Proposal("v46", [], "", None)
+        else:
+            p=Context("v45", [], "", None)
         fn,hook=decide,"dav.choice_context.decide"
     else:
         p=Policy("v44", [], "", None)
@@ -87,11 +91,15 @@ def report(name):
     dataset=provider(name)
     rows,arms,ledger=replay(Path("results/dav_live_"+name),"dev",dataset.study(root,name))
     tally,users=Counter(),Counter()
-    fresh=name=="fresh45"
+    fresh=name if name in ("fresh45","proof46") else False
     controls=("fixed45","once45","freeze45","v44") if fresh else ("fixed44","blind44","freeze44","v43")
+    target="v45" if fresh else "v44"
+    if fresh=="proof46":
+        controls=("fixed46","short46","freeze46","v45","v44")
+        target="v46"
     contrasts={a:defaultdict(Counter) for a in controls}
     for row,task in zip(rows,dataset.tasks(root),strict=True):
-        e=row["arms"]["v45" if fresh else "v44"]
+        e=row["arms"][target]
         c=sensitivity(e,fresh)
         tally.update(c)
         users.update({k:1 for k,v in c.items() if v})
@@ -108,5 +116,5 @@ def report(name):
 
 if __name__=="__main__":
     parser=ArgumentParser()
-    parser.add_argument("name",choices=["choice44","extra44","fresh45"])
+    parser.add_argument("name",choices=["choice44","extra44","fresh45","proof46"])
     print(json.dumps(report(parser.parse_args().name),sort_keys=True))
