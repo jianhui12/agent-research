@@ -256,7 +256,13 @@ def main():
     single=a.intent and arms[-1]=="v33"
     batch = a.out.name.removeprefix("dav_live_").removesuffix("_smoke")
     conflict = a.intent and batch in ("mc34","mc35","mc36")
-    if a.intent:
+    opened = a.intent and batch in ("oi37","oi38","oi39")
+    if opened:
+        from .open_sample import study, PANEL_SEED
+        if a.phase not in ("smoke","dev") or a.cache or a.suffix or arms[-1] not in ("v37","v38"):
+            raise ValueError("unregistered open study")
+        tasks=study(a.root,batch)[a.phase]
+    elif a.intent:
         from .intent_sample import splits as intent_splits, PANEL_SEED
         if a.suffix or a.cache or (a.phase, a.n) not in {("smoke",1), ("dev",12)}:
             raise ValueError("intent requires fresh smoke or development")
@@ -290,7 +296,7 @@ def main():
            phase=a.phase,total=len(tasks),done=0,start=t0,models=pool["models"],
            tasks=tasks,deadline=BUDGET,steps=STEPS,k=2,cache=str(a.cache))
     if a.intent:
-        m.update(candidate_log=1,panel_seed=PANEL_SEED,study=batch if conflict else ("intent33" if single else "intent31"))
+        m.update(candidate_log=1,panel_seed=PANEL_SEED,study=batch if (opened or conflict) else ("intent33" if single else "intent31"))
     elif a.suffix:
         m.update(candidate_log=1,panel_seed=PANEL_SEED)
     dump(a.out/"manifest.json",m)
