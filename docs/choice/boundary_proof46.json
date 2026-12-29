@@ -1,0 +1,192 @@
+{
+  "compared": {
+    "fixed46": {
+      "field_to_joint": {
+        "loss": 1,
+        "n": 35,
+        "tie": 34,
+        "win": 0
+      },
+      "identical": {
+        "loss": 0,
+        "n": 45,
+        "tie": 45,
+        "win": 0
+      },
+      "offer_to_fast": {
+        "loss": 0,
+        "n": 16,
+        "tie": 11,
+        "win": 5
+      }
+    },
+    "freeze46": {
+      "agent_to_joint": {
+        "loss": 0,
+        "n": 1,
+        "tie": 1,
+        "win": 0
+      },
+      "agent_to_renew": {
+        "loss": 0,
+        "n": 9,
+        "tie": 3,
+        "win": 6
+      },
+      "identical": {
+        "loss": 0,
+        "n": 86,
+        "tie": 86,
+        "win": 0
+      }
+    },
+    "short46": {
+      "identical": {
+        "loss": 0,
+        "n": 95,
+        "tie": 95,
+        "win": 0
+      },
+      "pause_to_agent": {
+        "loss": 0,
+        "n": 1,
+        "tie": 0,
+        "win": 1
+      }
+    },
+    "v44": {
+      "agent_to_check": {
+        "loss": 0,
+        "n": 20,
+        "tie": 20,
+        "win": 0
+      },
+      "field_to_joint": {
+        "loss": 0,
+        "n": 4,
+        "tie": 4,
+        "win": 0
+      },
+      "identical": {
+        "loss": 0,
+        "n": 34,
+        "tie": 34,
+        "win": 0
+      },
+      "joint_to_joint": {
+        "loss": 1,
+        "n": 13,
+        "tie": 12,
+        "win": 0
+      },
+      "joint_to_offer": {
+        "loss": 0,
+        "n": 2,
+        "tie": 1,
+        "win": 1
+      },
+      "offer_to_fast": {
+        "loss": 0,
+        "n": 16,
+        "tie": 11,
+        "win": 5
+      },
+      "pause_to_check": {
+        "loss": 0,
+        "n": 7,
+        "tie": 7,
+        "win": 0
+      }
+    },
+    "v45": {
+      "field_to_joint": {
+        "loss": 0,
+        "n": 4,
+        "tie": 4,
+        "win": 0
+      },
+      "identical": {
+        "loss": 0,
+        "n": 60,
+        "tie": 60,
+        "win": 0
+      },
+      "joint_to_joint": {
+        "loss": 2,
+        "n": 13,
+        "tie": 11,
+        "win": 0
+      },
+      "joint_to_offer": {
+        "loss": 0,
+        "n": 2,
+        "tie": 1,
+        "win": 1
+      },
+      "offer_to_offer": {
+        "loss": 1,
+        "n": 10,
+        "tie": 8,
+        "win": 1
+      },
+      "pause_to_agent": {
+        "loss": 0,
+        "n": 1,
+        "tie": 0,
+        "win": 1
+      },
+      "pause_to_renew": {
+        "loss": 0,
+        "n": 3,
+        "tie": 0,
+        "win": 3
+      },
+      "renew_to_renew": {
+        "loss": 0,
+        "n": 3,
+        "tie": 3,
+        "win": 0
+      }
+    }
+  },
+  "customers": {
+    "ample_flip": 1,
+    "fixed_field_to_joint": 35,
+    "fixed_field_to_pause": 1,
+    "fixed_flip": 51,
+    "fixed_offer_to_fast": 17,
+    "fixed_pause_to_fast": 1,
+    "full_repair_values": 68,
+    "neither_values": 68,
+    "no_pressure_values": 1,
+    "no_repair_values": 68,
+    "no_retry_values": 68,
+    "no_verbose_flip": 17,
+    "no_verbose_offer_to_fast": 17,
+    "no_verbose_values": 59,
+    "reproduced": 94
+  },
+  "events": {
+    "ample_flip": 1,
+    "fixed_field_to_joint": 39,
+    "fixed_field_to_pause": 1,
+    "fixed_flip": 58,
+    "fixed_offer_to_fast": 17,
+    "fixed_pause_to_fast": 1,
+    "full_repair_values": 103,
+    "neither_values": 103,
+    "no_pressure_values": 1,
+    "no_repair_values": 103,
+    "no_retry_values": 103,
+    "no_verbose_flip": 17,
+    "no_verbose_offer_to_fast": 17,
+    "no_verbose_values": 82,
+    "reproduced": 201
+  },
+  "ledger": {
+    "n": 96,
+    "pid": 2526221,
+    "sha": "b86905239fd1e758ff3bfa972f3c2dc9bad78900",
+    "sha256": "d44b107078f3c1cb373ca16d03c1b7256b5a8c5a07e7b793e6678c889b8d524c"
+  }
+}
