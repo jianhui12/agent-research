@@ -24,7 +24,7 @@ from .tx_sample import SEED
 
 def catalog_key(r):
     k = r["domain"]+"/"+r["split"]
-    require(r["id"]==k+"/"+str(r["index"]) and k in ("retail/train","retail/dev"))
+    require(r["id"]==k+"/"+str(r["index"]) and k in ("retail/train","retail/dev","retail/pre41"))
     return k
 
 
@@ -63,7 +63,13 @@ def timing(rows,main,cat):
                               if role=="agent" and a["name"]=="respond" and "?" in a["kwargs"]["content"])
             z["repeated"]=int(any(n>1 for n in questions.values()))
             z["excess_question"]=sum(n-1 for n in questions.values())
-            if arm in {"v40","late40","long40","freeze40","v39","brief39","full39","now39","freeze39"}:
+            if arm.endswith("41"):
+                z["joint_updates"]=sum(x["kind"]=="joint_update" for x in t)
+                for mode in ("verify","pending","revised"):
+                    z["mode_"+mode]=sum(x["kind"] in ("disclose","redisclose") and
+                                        x.get("form")==mode and x["index"]<len(e["hist"]) for x in t)
+                require(z["after_stop"]==z["unlinked_writes"]==0)
+            if arm.endswith("41") or arm in {"v40","late40","long40","freeze40","v39","brief39","full39","now39","freeze39"}:
                 require(z["dispatch"]>=z["writes"])
                 for j,(role,a) in enumerate(e["hist"]):
                     if role!="agent" or a["name"] not in WRITES:
@@ -72,10 +78,10 @@ def timing(rows,main,cat):
                     issued, = [x for x in t if x["kind"] in ("disclose","redisclose") and x["index"]==j-2]
                     require(msg["issued"]==j-2 and msg["version"]==issued["version"])
             results[arm].update(z)
-            if arm in ("v38","v39","v40"):
+            if arm in ("v38","v39","v40","v41","joint41","confirm41"):
                 for k,v in diagnosis(e,ref)["stage"].items():
                     stages[arm][ref["name"].split("_")[0]+"/"+k]+=v
-        for a,b in [("v39","v38"),("form39","v38"),("v39","brief39"),
+        for a,b in [("v41","joint41"),("confirm41","v40"),("v41","freeze41"),("v39","v38"),("form39","v38"),("v39","brief39"),
                     ("v39","full39"),("v39","now39"),("v39","freeze39"),
                     ("v40","v38"),("v40","v39"),("v40","long40"),("v40","late40"),("v40","freeze40")]:
             if a not in main or b not in main:
@@ -89,8 +95,13 @@ def collect(name):
     root = Path("results/external_tau_59a200c")
     p = Path("results/dav_live_"+name)
     follow = name=="lk40"
-    panels = (link_follow.study if follow else study)(root,name)
-    expected = link_follow.ARMS if follow else ARMS
+    if name=="pre41":
+        from . import pre_study, pre_panel
+        panels = pre_study.study(root,name)
+        expected = pre_study.ARMS
+    else:
+        panels = (link_follow.study if follow else study)(root,name)
+        expected = link_follow.ARMS if follow else ARMS
     s = report(p,panels["dev"])
     rows,arms,ledger = replay(p,"dev",panels)
     require(len(rows)==len(panels["dev"])==s["n"] and arms==expected)
@@ -100,7 +111,13 @@ def collect(name):
     require(manifest["pid"]==ledger["pid"] and manifest["study"]==name)
     s.update(pid=manifest["pid"],study=name,models=manifest["models"],gpu_seconds=closed["gpu_seconds"])
     cat = load(root)
-    split = "retail/"+("train" if follow else NAMES[name])
+    if name=="pre41":
+        split = "retail/pre41"
+        cat[split] = pre_panel.tasks(root)
+        require(manifest["pre41"]==pre_panel.summary(root))
+        s["panel"] = manifest["pre41"]
+    else:
+        split = "retail/"+("train" if follow else NAMES[name])
     require(all(catalog_key(r)==split for r in rows))
     main = [a for a in arms if not a.startswith(("clone_", "fresh_"))]
     by = {k:defaultdict(Counter) for k in main}
@@ -151,6 +168,6 @@ def collect(name):
 
 if __name__=="__main__":
     parser = ArgumentParser()
-    parser.add_argument("name",choices=tuple(NAMES)+("lk40",))
+    parser.add_argument("name",choices=tuple(NAMES)+("lk40","pre41"))
     require(__debug__)
     print(json.dumps(collect(parser.parse_args().name),separators=(",",":"),allow_nan=False))
