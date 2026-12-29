@@ -12,9 +12,10 @@ def partition(groups, members):
 
 
 def choose(n, queries, slots, seconds, *, ready=False, tentative=False, revise=False,
-           pressure=False, uncertain=False, regime="v44"):
+           pressure=False, uncertain=False, regime="v44", renew_weight=.72, contamination=.25):
     """对有限深度的回答分区求稳健继续价值。首步始终接受真实可行性约束。"""
-    if (type(n) is not int or not 0 <= n <= 64 or type(slots) is not int or
+    if (not 0 <= renew_weight <= 1 or not 0 <= contamination <= 1 or
+            type(n) is not int or not 0 <= n <= 64 or type(slots) is not int or
             not isfinite(seconds) or (ready or tentative) and n != 1 or
             regime not in ("fixed44", "blind44", "freeze44", "v44")):
         raise ValueError("invalid decision state")
@@ -45,7 +46,7 @@ def choose(n, queries, slots, seconds, *, ready=False, tentative=False, revise=F
             tight = (b <= 4 or pressure) and not blind
             survive = (.93 if tight else .955) if fast else (.79 if tight else .974)
             match = .82 if fast else .925
-            recover = .0 if reissue or b < 4 else .72 * close(b-1, .06, True)
+            recover = .0 if reissue or b < 4 else renew_weight * close(b-1, .06, True)
             # 许可可能针对过时的目标。此项保守扣减目标变化而未被说出的风险。
             return min(survive*((1-r)*match + r*recover - .18*r) - .009
                        for r in (risk*.65, min(.85, risk*1.25)))
@@ -87,7 +88,7 @@ def choose(n, queries, slots, seconds, *, ready=False, tentative=False, revise=F
                     return 0.
                 vs = [(len(k)/len(members),future(k,rest,b-1,depth-1)) for k in buckets]
                 # 污染邻域：回答分支概率的四分之一可被移到最难的分支。
-                tail = .75*sum(p*v for p,v in vs) + .25*min(v for _,v in vs)
+                tail = (1-contamination)*sum(p*v for p,v in vs) + contamination*min(v for _,v in vs)
             return survival*fidelity*tail - .012
 
         scores = {("pause",-1):0.}
