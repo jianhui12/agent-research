@@ -47,6 +47,29 @@ def scoped_turns(h, oid):
 
 
 def _issue(h, a, form):
+    if form in ("review_offer","review_fast","review_retry","review_renew"):
+        t = _issue(h,a,"status")
+        if not t:
+            return None
+        text = t["ask"]["kwargs"]["content"]
+        status, sep, rest = text.partition("\n1. Approval. May I ")
+        body, end, _ = rest.partition("? Please say yes to authorize or tell me what to change.")
+        if not sep or not body or not end:
+            return None
+        prior = {"review_retry":"I couldn't verify approval. The previous request is void. ",
+                 "review_renew":"The previous proposal is void. Please review the revised details. "}
+        review = prior.get(form,"") + status + "\nProposed action: " + body + ".\n"
+        if form in ("review_fast","review_retry"):
+            decision = ("I will send you the store result after submission. "
+                        "Do you authorize this exact action? Reply with just Yes or No, "
+                        "or describe any corrections.")
+        else:
+            decision = ("If anything has changed, please tell me what to revise. "
+                        "I still need to submit your request and check the result with the store. "
+                        "Do you authorize me to submit the action above now? "
+                        "For approval reply with just Yes. To decline reply No.")
+        t.update(form=form,ask=say(review+decision))
+        return t
     if form in ("choice_status","choice_fast","choice_revised"):
         # All forms share the exact order, item list, effects, payment and one-shot warning.
         t = _issue(h, a, "status")
@@ -262,7 +285,8 @@ def valid(h, t):
     if ticket(h[:-2], t.get("action"), t.get("form","full")) != t:
         return False
     if t.get("form") in ("verb_status","verb_pending","verb_revised","choice_status",
-                           "choice_fast","choice_revised"):
+                           "choice_fast","choice_revised","review_offer","review_fast",
+                           "review_retry","review_renew"):
         from .pre_verb import imperative
         if imperative(reply,t["action"]["name"]):
             return True
