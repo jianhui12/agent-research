@@ -21,7 +21,7 @@ def combine(rows):
 
 def reduce_key(key, action, event):
     before, after, _ = key
-    c = EVENTS[action][event]
+    c = "m" if event == "amend" else EVENTS[action][event]
     if event == "change":
         return "".join(sorted(before+after+c)), "", False
     return before, "".join(sorted(after+c)), event == "yes"
@@ -42,7 +42,8 @@ class State:
 
 class Graph:
     """无量化压缩。保存每个模型的联合概率而非随历史重置模型权重。"""
-    def __init__(self, budget, band):
+    def __init__(self, budget, band, moving=False):
+        self.moving = moving
         self.budget, self.band = budget, band
         self.nodes, self.lookup = [], {}
         mass = tuple(prior(m, band) for m in MODELS)
@@ -67,12 +68,17 @@ class Graph:
             if (a == "A" and (ticket or b < 3)) or (a != "A" and b < 4):
                 continue
             children = {}
-            for event in events:
+            replies = list(events)
+            if self.moving and a == "A" and (pre+post).count("m") < 2:
+                replies.append("amend")
+            for event in replies:
                 if event == "change" and (b < 4 or not any(risk)):
                     continue
                 nxt = reduce_key(key, a, event)
                 if nxt not in self.lookup:
-                    rows = tuple(advance(u, m, a, event) for m, u in zip(MODELS, mass))
+                    # amend 也表明原案获得批准。新偏好不改变隐队列的后验。
+                    evidence = "yes" if event == "amend" else event
+                    rows = tuple(advance(u, m, a, evidence) for m, u in zip(MODELS, mass))
                     if not any(map(sum, rows)):
                         continue
                     self._build(nxt, rows)
@@ -83,10 +89,12 @@ class Graph:
         return i
 
     def best(self, weights=EQUAL, *, models=(0, 1, 2), cap=CAP, limit=LIMIT,
-             actions="PVA", max_v=None, local=False, frozen=False, pause=True):
+             actions="PVA", max_v=None, local=False, frozen=False, pause=True, rate=0.):
         """返回三个固定环境中的成功质量和完整可执行的响应树。"""
         if min(weights) < 0 or abs(sum(weights)-1) > 1e-9:
             raise ValueError("invalid weights")
+        if not 0 <= rate <= 1 or (rate and not self.moving):
+            raise ValueError("amendment rate")
         values, choices = [], []
         for state in self.nodes:
             pre, post, ticket = state.key
@@ -113,7 +121,12 @@ class Graph:
                     bound = min(cap, limit) if state.b < 5 or not pause else cap
                     if not self.nodes[children["yes"]].safe(models, bound):
                         continue
-                row = combine([values[i] for i in children.values()])
+                if "amend" in children:
+                    yes, amend = values[children["yes"]], values[children["amend"]]
+                    change = values[children["change"]] if "change" in children else ZERO
+                    row = tuple((1-rate)*x+rate*y+z for x, y, z in zip(yes, amend, change))
+                else:
+                    row = combine([values[i] for i in children.values()])
                 value = self._value(state, row, weights, local)
                 if value > high:
                     high, selected, best_row = value, a, row
