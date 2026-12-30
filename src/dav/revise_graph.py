@@ -42,11 +42,12 @@ class State:
 
 class Graph:
     """无量化压缩。保存每个模型的联合概率而非随历史重置模型权重。"""
-    def __init__(self, budget, band, moving=False):
+    def __init__(self, budget, band, moving=False, extra_guards=()):
+        self.endpoints = MODELS + tuple(extra_guards)
         self.moving = moving
         self.budget, self.band = budget, band
         self.nodes, self.lookup = [], {}
-        mass = tuple(prior(m, band) for m in MODELS)
+        mass = tuple(prior(m, band) for m in self.endpoints)
         self.root = self._build(("", "", False), mass)
         self.strings = []
         for n in self.nodes:
@@ -58,7 +59,7 @@ class Graph:
             return self.lookup[key]
         pre, post, ticket = key
         b = self.budget-len(pre)-len(post)
-        good = tuple(sum(u[:2]) for u in mass)
+        good = tuple(sum(u[:2]) for u in mass[:3])
         total = tuple(sum(u) for u in mass)
         if not all(total):
             raise ValueError("design endpoints must have common support")
@@ -78,14 +79,14 @@ class Graph:
                 if nxt not in self.lookup:
                     # amend 也表明原案获得批准。新偏好不改变隐队列的后验。
                     evidence = "yes" if event == "amend" else event
-                    rows = tuple(advance(u, m, a, evidence) for m, u in zip(MODELS, mass))
+                    rows = tuple(advance(u, m, a, evidence) for m, u in zip(self.endpoints, mass))
                     if not any(map(sum, rows)):
                         continue
                     self._build(nxt, rows)
                 children[event] = self.lookup[nxt]
             options[a] = children
         self.lookup[key] = i = len(self.nodes)
-        self.nodes.append(State(key, b, good, total, risk, options))
+        self.nodes.append(State(key, b, good, total[:3], risk, options))
         return i
 
     def best(self, weights=EQUAL, *, models=(0, 1, 2), cap=CAP, limit=LIMIT,
