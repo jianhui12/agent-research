@@ -14,9 +14,9 @@ def cells():
     return [(h, b, r) for h in HORIZONS for b in range(3, h+1) for r in range(3)]
 
 
-def episode(args, table, renew=True):
+def episode(args, table, renew=True, fused=(), entry=False):
     world = World(*args)
-    policy = Policy(args[-1], table, renew)
+    policy = Policy(args[-1], table, renew, fused)
     while True:
         v = world.view()
         if v["done"]:
@@ -32,7 +32,7 @@ def episode(args, table, renew=True):
             or m["writes"] != m["success"]+m["wrong"]
             or m["success"] != m["recovered"]+m["direct"]-m["wrong"]):
         raise RuntimeError("ledger or path partition mismatch")
-    return policy.cell, m
+    return (policy.last_cell if entry else policy.cell), m
 
 
 def samples(seed, n, regime="standard"):

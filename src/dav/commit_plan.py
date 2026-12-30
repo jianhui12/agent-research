@@ -18,10 +18,12 @@ def words(b):
 
 
 class Policy:
-    def __init__(self, budget, table, renew=True):
+    def __init__(self, budget, table, renew=True, fused=()):
         self.budget = budget
         self.table = table
         self.renew = renew
+        self.fused = fused
+        self.last_cell = None
         self.cell = self.suffix = self.ticket = None
 
     def choose(self, v):
@@ -32,6 +34,10 @@ class Policy:
         if v["written"]:
             return "receipt"
         if not complete(v["values"]):
+            if self.cell is None and b == 4:
+                self.last_cell = (self.budget, 3, v["risk"])
+                if self.last_cell in self.fused:
+                    return "probe"
             return "fill" if self.cell is None and b >= 4 else "stop"
         if self.cell is None:
             if b < 3:
