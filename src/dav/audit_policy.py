@@ -97,6 +97,10 @@ class Service:
             return "A"
         return self.channel if left >= 4 else "S"
 
+    def predict(self):
+        z = self.by_depth[self.target].risk()
+        return .6*self.h[self.channel].risk()+.4*z
+
     def gate(self):
         b = self.book
         if not self.policy.gate:
@@ -107,8 +111,7 @@ class Service:
         if self.policy.pace and b.left:
             e = expm1(LAM)
             request = max(request, e/(e-expm1(-LAM*.53*b.cash)))
-        z = self.by_depth[self.target].risk()
-        q = .6*self.h[self.channel].risk()+.4*z
+        q = self.predict()
         self.plan = b.quote(request, q)
         if self.plan is None or (self.policy.pace and self.plan.p > 0.
                                  and self.draw()*self.plan.p > 1.55*r):

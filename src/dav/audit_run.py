@@ -63,6 +63,11 @@ def stream(case, seed, n, policy, cap, external=None, factory=Service):
         if a.ticketed:
             # 实际线上只有抽中者见标签；下列评价仅供离线使用。
             forecast, p, outcome = a.ticketed
+            if outcome == "written" and p > 0:
+                t["score_n"] += 1
+                t["score_bad"] += m["wrong"]
+                t["score_sum"] += forecast
+                t["score_sq"] += (forecast-m["wrong"])**2
             if outcome != "missing" and p > 0:
                 dirty = m["wrong"] if outcome == "written" else int(outcome != "clean")
                 t["pred_n"] += 1
