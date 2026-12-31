@@ -18,7 +18,7 @@ from .relay_world import RelayWorld
 SCENES = ("clean", "mild", "varied", "cluster", "long", "archive", "permanent",
           "silent", "collapse", "frequent", "late", "quiet")
 ARMS = ("v90", "streak", "flat", "fast", "pace", "fixed", "plain", "dense", "joint",
-        "static", "trust", "frozen", "early", "bridge", "save", "wait", "short", "lean", "wide", "target")
+        "static", "trust", "frozen", "early", "bridge", "save", "wait", "short", "lean", "wide", "target", "matched", "single", "loose")
 FIELDS = ("success","writes","wrong","used","probes","old","old_rounds","restored",
           "opens","early","unsafe","bad_writes","bad_errors","safe_ok","after_ok",
           "violate","warm","over","miss","channel","amended_ok","double_ok","stale",
@@ -99,7 +99,7 @@ def run_one(arg):
     s = Counter(n=n, epochs=len(clock)-1)
     j, wait, gate, gap, reports = 0, None, None, 0, 0
     start, end, fixed, severity, relapse = clock[0]
-    gate_arm = arm if arm in ("v90","streak","flat","fast","fixed","dense","plain","pace","bridge","save","wait","short","lean","wide","target") else "joint"
+    gate_arm = arm if arm in ("v90","streak","flat","fast","fixed","dense","plain","pace","bridge","save","wait","short","lean","wide","target","matched","single","loose") else "joint"
     delay = 8
     old_try, history_gate = 0, 0
 

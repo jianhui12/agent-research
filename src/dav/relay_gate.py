@@ -5,7 +5,7 @@ from math import ceil, log, log1p
 def minimum(wealth, q):
     if not (0 < q < 1 and 0 < wealth <= 1):
         raise ValueError("test")
-    return max(0, ceil(log(wealth)/log1p(-q)-1e-11))
+    return 0 if wealth == 1 else max(1, ceil(log(wealth)/log1p(-q)-1e-11))
 
 
 def successors(e, q, design, slots, reserve=0.):
@@ -37,6 +37,8 @@ class Unlock:
         self.q = threshold*sensitivity
         if not (0 < self.q < 1 and 0 < alpha < 1):
             raise ValueError("limits")
+        if self.q <= .009 and arm not in ("streak", "v90"):
+            raise ValueError("danger threshold must exceed fixed design rates")
         self.alpha = alpha/(j*(j+1))
         self.e = self.alpha
         self.active = 0.
@@ -45,7 +47,7 @@ class Unlock:
         self.next = 0
         self.open = False
         self.last = False
-        self.preserve = arm in ("bridge","save","short","lean","wide","target")
+        self.preserve = arm in ("bridge","save","short","lean","wide","target","single","loose")
 
     def need(self):
         if self.open:
@@ -60,9 +62,11 @@ class Unlock:
         i, a = self.used+1, self.arm
         if a == "streak":
             self.open = self.streak+1 >= 14 and not y
-        elif a in ("v90", "flat", "fast", "pace"):
+        elif a in ("v90", "flat", "fast", "pace", "matched"):
             # v90 按每次 .05 和 .30 单独运行。另三臂改用同一稳健阈值与跨期分配。
             q, alt = (.30, .018) if a == "v90" else (self.q, .009)
+            if a == "matched":
+                alt = .0045
             part = .5 if i == 1 else .5/max(1, self.horizon-1)
             self.active = (self.active+part)*(alt/q if y else (1-alt)/(1-q))
             total = self.active+.5*(self.horizon-i)/max(1, self.horizon-1)
@@ -74,11 +78,11 @@ class Unlock:
         else:
             # 结果到来前的后验只决定设计值，绝不降低检验所用的危险阈值。
             design = .0045 if self.preserve else .0045+(.88*self.q-.0045)*self.fault
-            if a == "plain":
+            if a in ("plain","single"):
                 self.e *= design/self.q if y else (1-design)/(1-self.q)
             else:
                 lower = self.alpha*.57**(1+self.hits) if self.preserve else 0.
-                pair = successors(self.e, self.q, design, slots, lower)
+                pair = successors(self.e, self.q, design, 100000 if a=="loose" else slots, lower)
                 self.e = pair[int(y)]
             self.open = self.e >= 1
         self.used = i
@@ -89,9 +93,9 @@ class Unlock:
         p, h = (.009, .18) if y else (.991, .82)
         self.fault = prior*h/(prior*h+(1-prior)*p)
         self.last = bool(y)
-        if a in ("bridge","short","lean","wide","target","wait"):
+        if a in ("bridge","short","lean","wide","target","wait","matched","single","loose"):
             # 只在得到坏报告后稀疏探测。换期时预测与检验一同重置。
-            gap = (320 if a == "short" else 960 if a=="wide" else 688) if y else 0
+            gap = (320 if a == "short" else 960 if a in ("wide","matched","single","loose") else 688) if y else 0
         elif a in ("flat", "v90", "streak"):
             gap = 24
         elif a in ("fixed", "fast", "dense"):
@@ -105,7 +109,7 @@ class Unlock:
         if self.open or room < 1 or until <= tick or lag <= 0:
             return False
         slots = min(room, (until-1-tick)//lag)
-        if slots < self.need():
+        if slots < 1 or slots < self.need():
             return False
         return tick >= self.next or (self.arm not in ("flat", "v90", "streak") and
                                      slots <= self.need()+2)
