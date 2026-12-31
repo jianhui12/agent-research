@@ -138,7 +138,7 @@ def test_law_is_immutable_and_probabilities_are_validated():
     assert x.probs[0] == 1.
     with pytest.raises(FrozenInstanceError):
         x.rate = .5
-    for params in (dict(theta=()), dict(mute=(.5,)), dict(control=(1.1,)),
+    for params in (dict(theta=()), dict(mute=(.5,)), dict(mute=((.5,),)*4), dict(control=(1.1,)),
                    dict(censor=1., quit=.1), dict(probs=(1.,)*4), dict(rate=float("nan"))):
         with pytest.raises(ValueError):
-            make(1, **params)
+            Law(**(dict(probs=(1., 0., 0., 0.), mute=(0.,)*4, theta=(0.,)) | params))

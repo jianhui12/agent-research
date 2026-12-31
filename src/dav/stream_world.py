@@ -28,7 +28,7 @@ class Law:
             if field == "control" and values is None:
                 continue
             values = tuple(values)
-            if not values or any(not 0 <= x <= 1 for x in values):
+            if not values or any(not isinstance(x, (int, float)) or not 0 <= x <= 1 for x in values):
                 raise ValueError(field)
             object.__setattr__(self, field, values)
         if len(self.probs) != 4 or len(self.mute) != 4 or abs(fsum(self.probs)-1) > 1e-12:
