@@ -19,7 +19,7 @@ from .relay_stop import Stop
 SCENES = ("clean", "mild", "varied", "cluster", "long", "archive", "permanent",
           "silent", "collapse", "frequent", "late", "quiet", "relapse", "surprise", "pulses")
 ARMS = ("v90", "streak", "flat", "fast", "pace", "fixed", "plain", "dense", "joint",
-        "static", "trust", "frozen", "early", "bridge", "save", "wait", "short", "lean", "wide", "target", "matched", "single", "loose", "monitor", "trip")
+        "static", "trust", "frozen", "early", "bridge", "save", "wait", "short", "lean", "wide", "target", "matched", "single", "loose", "monitor", "trip", "priced", "zero", "mixed")
 FIELDS = ("success","writes","wrong","used","probes","old","old_rounds","restored",
           "opens","early","unsafe","bad_writes","bad_errors","safe_ok","after_ok",
           "violate","warm","over","miss","channel","amended_ok","double_ok","stale",
@@ -99,6 +99,9 @@ def run_one(arg):
     bank = Proxy(1.,0.) if arm == "trust" else Proxy()
     if arm in ("lean","target"):
         bank = Proxy(slope=.0108)
+    if arm in ("priced","zero","mixed"):
+        from .relay_price import Budget
+        bank = Budget(exact=arm!="zero")
     s = Counter(n=n, epochs=len(clock)-1)
     j, wait, gate, gap, reports = 0, None, None, 0, 0
     start, end, fixed, severity, relapse = clock[0]
@@ -115,6 +118,8 @@ def run_one(arg):
             b = a+rng.randint(block//6,block//3)
             incidents.append((a,b,.105 if name=="surprise" else rng.choice((.15,.24,.32))))
     gate_arm = arm if arm in ("v90","streak","flat","fast","fixed","dense","plain","pace","bridge","save","wait","short","lean","wide","target","matched","single","loose") else "joint"
+    if arm in ("priced","zero","mixed"):
+        gate_arm = "matched" if arm=="mixed" else "loose"
     if monitor:
         gate_arm = "wide"
     delay = 8
@@ -153,7 +158,7 @@ def run_one(arg):
 
     def close(tick):
         m = bank.n-bank.closed
-        k = int(m*(-expm1(-bank.lam)))+1
+        k = 1 if arm in ("priced","mixed") else int(m*(-expm1(-bank.lam)))+1
         if s["used"]+k > quota:
             bank.settle(bank.batch(0),0)
             check()
