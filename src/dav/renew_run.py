@@ -11,6 +11,10 @@ from .panel_risk import WARM, RATE
 from .panel_run import stream
 from .renew_bound import Certificate, limit
 from .renew_world import RenewWorld
+from .renew_tail import Filter, fresh_target
+
+
+MODERN = ('risk', 'filter', 'safe', 'exact', 'defer', 'mute')
 
 
 def factory(name, n):
@@ -108,28 +112,32 @@ def session(env, agent, tick, budget, probe=False):
 
 
 def make_bank(arm):
-    if arm == "spend":
+    if arm in ("spend", "exact"):
         from .renew_spend import Spending
         return Spending()
     return Certificate()
 
 
-def cohort(n, i, left, bank, arm):
+def cohort(n, i, left, bank, arm, detector):
+    if arm in MODERN:
+        return fresh_target(n, i, left, bank, detector)
     max_size = max(1, int(.66/(-expm1(-bank.lam))))
     return min(max_size, max(8, round(.81*(n-i)/max(1, left))))
 
 
 def run_one(args):
     name, seed, n, quota, arm = args
-    if arm not in ("legacy", "common", "base", "retro", "tail", "full", "spend", "broken"):
+    if arm not in ("legacy", "common", "base", "retro", "tail", "full", "spend", "broken")+MODERN:
         raise ValueError(arm)
     make, law = factory(name, n)
     original = arm in ("legacy", "common")
-    recover = arm in ("retro", "full", "spend", "broken")
-    isolate = arm in ("tail", "full", "spend", "broken")
+    recover = arm in ("retro", "full", "spend", "broken", "risk", "filter", "exact", "defer", "mute")
+    isolate = arm in ("tail", "full", "spend", "broken") + MODERN
     start = 1024 if name == "cold" else 0
     budget, delay = 12, 8
     agent, detector, archive = Agent("cautious", n, quota), Tail(), Archive(seed)
+    if arm in MODERN:
+        detector = Filter(arm != "filter")
     coin = Random(f"DAV81/legacy/{seed}")
     bank = make_bank(arm)
     if not original:
@@ -138,7 +146,7 @@ def run_one(args):
     s = Counter()
     used = 0
     arrivals = [[] for _ in range(256)] if original else None
-    waiting = 0
+    corrupt = arm in ("broken", "mute")
     pause_start = first_restart = None
     review_attempts = 0
     gate = 0
@@ -192,12 +200,14 @@ def run_one(args):
     def close(t):
         nonlocal used
         size = bank.n-bank.closed
+        if arm == "defer" and t < start:
+            return
         k = int(size*(-expm1(-bank.lam)))+1
         if t < start or used+k > quota:
             bank.settle(bank.batch(0), 0)
             check()
         else:
-            archive.draw(t, delay, bank.batch(k), arm == "broken")
+            archive.draw(t, delay, bank.batch(k), corrupt)
             used += k
             s["batches"] += 1
 
@@ -207,19 +217,19 @@ def run_one(args):
         stopped = False
         if not original:
             if not bank.pending and bank.n > bank.closed and (
-                    not bank.allowed() or bank.n-bank.closed >= cohort(n, i, quota-used, bank, arm)):
+                    not bank.allowed() or bank.n-bank.closed >= cohort(n, i, quota-used, bank, arm, detector)):
                 close(i)
             if not bank.allowed():
                 stopped = True
                 s["freeze"] += 1
-                if not bank.pending:
+                if not bank.pending and bank.n == bank.closed:
                     if pause_start is None:
                         pause_start = i
                     if recover and i >= max(start, gate) and review_attempts < 8 and used < quota:
-                        design = bank.target(120)
+                        design = bank.target(64 if arm in MODERN else 120)
                         if design and used+design[0] <= quota:
                             k, eta = design
-                            archive.draw(i, delay, bank.renew(k, eta), arm == "broken")
+                            archive.draw(i, delay, bank.renew(k, eta), corrupt)
                             s["renewals"] += 1
                             s["old"] += k
                             used += k
@@ -251,7 +261,7 @@ def run_one(args):
             s[key] += out[key]
         if label is not None:
             assert trial and not out["writes"]
-            shadow = i+delay, 0 if arm == "broken" else label
+            shadow = i+delay, 0 if corrupt else label
             used += 1
             s["probes"] += 1
         if not out["writes"]:
@@ -275,7 +285,7 @@ def run_one(args):
         else:
             bank.write()
             archive.rows.append((i, g, out["wrong"]))
-            if not bank.pending and bank.n-bank.closed >= cohort(n, i, quota-used, bank, arm):
+            if not bank.pending and bank.n-bank.closed >= cohort(n, i, quota-used, bank, arm, detector):
                 close(i)
         check()
     if original:
