@@ -44,6 +44,6 @@ def test_new_targets_are_not_old_residuals():
 def test_full_horizon_with_no_tail_can_be_summarized():
     m = stream("steady", 9016, 75, BASE, 7, factory=Select)
     r = capture(m, None)
-    assert set(KEYS) <= set(r)
+    assert {"pre", "shock", "tail"} <= set(KEYS) <= set(r)
     assert r["tail"] == r["stale"] == r["blocked"] == 0
     assert r["pre"]+r["shock"] == r["success"]

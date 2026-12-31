@@ -89,7 +89,7 @@ def trial(job):
 
 
 KEYS = ("success", "wrong", "writes", "audits", "steps", "limited", "v", "pilots", "low",
-        "violation", "over", "shock", "tail", "refused", "stale", "blocked", "score_n",
+        "violation", "over", "pre", "shock", "tail", "refused", "stale", "blocked", "score_n",
         "score_sum", "score_bad", "score_sq", "raw_sum", "raw_sq")
 
 
