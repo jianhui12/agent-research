@@ -49,7 +49,7 @@ def dual(s):
     return bound
 
 
-@pytest.mark.parametrize("h,g", product(range(4), repeat=2))
+@pytest.mark.parametrize("h,g", list(product(range(4), repeat=2)))
 def test_primal_dual(h, g):
     for u, q, cost in ((0, 1, 1), (2, 1, 1), (3, .5, .5), (3, .5, 1),
                        (3, .5, .625), (2, .75, .9375), (3, .25, .375)):
