@@ -15,9 +15,12 @@ from .relay_stop import Stop
 from .tide_dialog import DialogWorld
 from .tide_risk import Ledger,Calibrate,reviews
 from .tide_fresh import Ticket
+from .tide_plan import charge,window,possible
+
+PLANS=("plan","delay","gain","spare","separate","nodrift","pause","later","longer","noextra","equal")
 
 SCENES=("clear","archive","recur","rise","switch","thin","burst","blind","hide","persistent")
-ARMS=("serial","parallel","raw","timed","apart","flat","simple","small","lean","reserve","rescue","control")
+ARMS=("serial","parallel","raw","timed","apart","flat","simple","small","lean","reserve","rescue","control")+PLANS
 FIELDS=("success","wrong","writes","n","steps","stale","blocked","quit","amended_ok",
         "double_ok","parse_miss","utterances","repeated","used","anchors","probes","pairs",
         "old","fresh","waste","obsolete","attempts","timeout","opens","dangerous","continuous",
@@ -114,7 +117,10 @@ def run_one(args):
     view=agent.ledger=Window(quota)
     detector=Stop()
     serial=arm in ("serial","parallel")
-    independent=arm in ("apart","control")
+    planned=arm in PLANS
+    independent=arm in ("apart","control","separate")
+    optim=planned and arm not in ("delay","equal")
+    wait_time=(1640 if arm!="later" else 2750) if planned and arm not in ("gain","spare") else 0
     quota_initial=32 if arm=="small" else 48
     def anchor():
         y=channel.control()
@@ -146,7 +152,9 @@ def run_one(args):
     def review(cost=4):
         if (b.closed!=b.n or not pool.free or s["used"]+cost>budget or cal.s<=0):
             return False
-        receipt=b.review(cal.s)
+        d=charge(b.n,b.seen,cal.s) if optim else .9
+        if not d: return False
+        receipt=b.review(cal.s,d)
         _,_,y=pool.pick(True)
         b.settle(receipt,y)
         s["old"]+=1
@@ -186,6 +194,7 @@ def run_one(args):
     cap=0
     paired_cost=1
     goal=210 if arm=="reserve" else 96 if arm=="lean" else 148
+    if arm=="noextra": goal=0
     # 报警重开或换版。只有公开时点、监测器和到期规则能改变控制状态。
     for t in range(n):
         if t==0 or t==until or alarm:
@@ -200,7 +209,8 @@ def run_one(args):
             gate=None
             s["obsolete"]+=len(waiting)
             waiting.clear()
-            next_time=reg=t
+            reg=t
+            next_time=t+min(wait_time,(until-1-t)//3)
             cap=64
             detector.clear(t)
         bad=risk[t]>=.1
@@ -213,14 +223,19 @@ def run_one(args):
                 s["obsolete"]+=len(waiting)
                 waiting.clear()
                 next_time=t+160
-            if gate is None and t>=next_time and cal.s>.10:
+            if gate is None and t>=next_time and cal.s>.10 and (not planned or budget-s["used"]>=5):
                 begin=t
                 attempt+=1
                 if serial:
                     gate=Unlock("wide",epoch,budget,sensitivity=cal.s)
                 else:
                     mode={"raw":"raw","flat":"constant","simple":"fixed"}.get(arm,"timed")
-                    gate=Ticket(epoch,attempt,t,mode=mode,known=cal.s)
+                    if arm=="nodrift": mode="raw"
+                    length=window(epoch,attempt) if planned and arm not in ("delay","longer","gain") else 296
+                    gate=Ticket(epoch,attempt,t,horizon=length,mode=mode,known=cal.s)
+                    if planned and mode!="raw" and not possible(t,gate.end,[],gate.log_e,(budget-s["used"])//5):
+                        gate=None
+                        next_time=n
                 s["attempts"]+=1
             if waiting and waiting[0][0]==t:
                 _,stamp,y,c=waiting.popleft()
@@ -239,6 +254,9 @@ def run_one(args):
                 if gate.open:
                     # 同一时刻补齐尚欠历史，无法满足时不把统计通过计作真实重启。
                     while not b.allowed() and review(): pass
+                    if optim and arm!="noextra":
+                        for _ in range(36):
+                            if b.cash>=goal or s["used"]+24>budget or not review(): break
                     s["obsolete"]+=len(waiting)
                     waiting.clear()
                     if b.allowed():
@@ -259,7 +277,7 @@ def run_one(args):
                     gate=None
                     s["obsolete"]+=len(waiting)
                     waiting.clear()
-                    next_time=t+(810 if arm!="rescue" else 1280)
+                    next_time=t+(810 if arm not in ("rescue","pause") else 1280)
         if opened and not b.allowed():
             close(t)
             if alarm:
