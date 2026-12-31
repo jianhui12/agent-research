@@ -87,7 +87,19 @@ class Source:
         return v < .0039
 
 
-def run_one(arg):
+def opening(reg, now, fixed, relapse, incidents):
+    """只用于评分。reg 与 now 属于同一个公开版本，区间左闭右开。"""
+    if now < fixed or reg >= relapse:
+        return "continuous"
+    if now >= relapse:
+        return "new"
+    for lo, hi, _ in incidents:
+        if lo <= now < hi:
+            return "continuous" if reg >= lo else "new"
+    return "clear"
+
+
+def run_one(arg, scoring=None):
     name, seed, n, quota, arm = arg
     if arm not in ARMS:
         raise ValueError(arm)
@@ -107,11 +119,11 @@ def run_one(arg):
     start, end, fixed, severity, relapse = clock[0]
     monitor = Stop(arm=="trip") if arm in ("monitor","trip","sentinel") else None
     reset, generation, reg = False, 0, 0
+    incidents = []
     if name in ("relapse","surprise","pulses"):
         # 未通知的故障，与可见的审批版本完全分离。
         rng = Random(f"relay97/incident/{seed}")
         count = 3 if name=="pulses" else 2
-        incidents=[]
         for k in range(count):
             block = n//count
             a = block*k + rng.randint(block//5,block*2//5)
@@ -207,7 +219,10 @@ def run_one(arg):
                 if monitor:
                     monitor.clear(i)
                 s["opens"] += 1
-                if i < fixed or (name in ("relapse","surprise","pulses") and any(lo <= reg <= i < hi for lo,hi,_ in incidents)):
+                kind = opening(reg, i, fixed, relapse, incidents)
+                if scoring is not None:
+                    scoring[kind] += 1
+                if kind == "continuous":
                     s["early"] += 1
         danger = i < fixed or i >= relapse
         if name in ("relapse","surprise","pulses"):
