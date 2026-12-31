@@ -14,10 +14,14 @@ from .renew_world import RenewWorld
 from .renew_tail import Filter, fresh_target
 
 
-MODERN = ('risk', 'filter', 'safe', 'exact', 'defer', 'mute')
+MODERN = ('risk', 'filter', 'safe', 'exact', 'defer', 'mute', 'restart', 'branch')
 
 
 def factory(name, n):
+    if name in ("handoff", "partial"):
+        stride = 1 if name == "handoff" else 3
+        return (lambda i, seed, mode, budget: RenewWorld(i+n, seed, mode, budget),
+                lambda i: "tail" if i < 4096 and i % stride == 0 else "normal")
     if name in ("normal", "recovery", "tail"):
         return RenewWorld, lambda i: name
     return stream("ordinary" if name == "cold" else name, n)
@@ -112,6 +116,12 @@ def session(env, agent, tick, budget, probe=False):
 
 
 def make_bank(arm):
+    if arm == "restart":
+        from .renew_reset import Restart
+        return Restart()
+    if arm == "branch":
+        from .renew_branch import Branch
+        return Branch()
     if arm in ("spend", "exact"):
         from .renew_spend import Spending
         return Spending()
@@ -131,7 +141,7 @@ def run_one(args):
         raise ValueError(arm)
     make, law = factory(name, n)
     original = arm in ("legacy", "common")
-    recover = arm in ("retro", "full", "spend", "broken", "risk", "filter", "exact", "defer", "mute")
+    recover = arm in ("retro", "full", "spend", "broken", "risk", "filter", "exact", "defer", "mute", "restart", "branch")
     isolate = arm in ("tail", "full", "spend", "broken") + MODERN
     start = 1024 if name == "cold" else 0
     budget, delay = 12, 8
@@ -149,7 +159,8 @@ def run_one(args):
     corrupt = arm in ("broken", "mute")
     pause_start = first_restart = None
     review_attempts = 0
-    gate = 0
+    gate = 4096 if name in ("handoff", "partial") else 0
+    transfer = gate
     shadow = None
     longest = gap = 0
 
@@ -193,7 +204,7 @@ def run_one(args):
         else:
             for i, g, y in sample:
                 agent.trust.observe(now, i, plan.k/plan.m, g, "bad" if y else "clean")
-                if isolate:
+                if isolate and i >= transfer:
                     detector.update(now, y)
         check()
 
@@ -213,6 +224,9 @@ def run_one(args):
 
     for i in range(n):
         receive(i)
+        if i == transfer:
+            s["pre_n"] = bank.n
+            s["pre_bad"] = s["wrong"]
         trial = False
         stopped = False
         if not original:
@@ -272,6 +286,8 @@ def run_one(args):
         g, quote, _, _ = agent.last
         s["ok"+str(i*3//n)] += out["success"]
         s["err"+str(i*3//n)] += out["wrong"]
+        if i >= transfer:
+            s["postopp"] += out["success"]
         if first_restart is not None and i >= first_restart:
             s["after"] += out["success"]
             s["resume"] = 1
@@ -309,7 +325,8 @@ def run_one(args):
 
 
 FIELDS = ("success", "wrong", "writes", "used", "freeze", "depleted", "renewals", "resume",
-          "old", "after", "longest", "ok2", "violate", "warm", "over", "miss")
+          "old", "after", "longest", "ok2", "violate", "warm", "over", "miss",
+          "pre_n", "pre_bad", "postopp", "probes", "err2")
 
 
 def run(names, arms, start, reps, n=24576, divisor=64, workers=8):
