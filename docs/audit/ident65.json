@@ -1,0 +1,1 @@
+{"audit":{"both":"1/2","neither":"0","new":"0","old":"1/2"},"effect":{"attributable":["7/12","1"],"induced":["7/20","3/5"],"itt":"7/20"},"endpoints":[["2/5","7/20","0","1/4"],["3/20","3/5","1/4","0"]],"worlds":[{"history":[1,1],"public":["clear","change","yes",1],"source":"old","wrong":0},{"history":[0,1],"public":["clear","change","yes",1],"source":"new","wrong":0}]}
