@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 from math import ceil, exp, expm1, isfinite, log, log1p
 
-RATE, START, LAM, SENS, FPR, ALPHA = .055, 150., .008, .90, .01, .05
+RATE, START, LAM, SENS, FPR, ALPHA = .055, 150., .008, .90, .015, .05
 WARM = ceil((START-log(ALPHA)/LAM)/(.10-RATE))
 
 
