@@ -106,10 +106,19 @@ def job(args):
             stake = buckets[g].add(z.p, a)
             errors[g] += r["wrong"]
             total["no_chance"] += z.p == 0
+            if g == 0 and votes != "00":
+                raise AssertionError("report stratum")
+            if i >= 3*n//4:
+                total["recovery"] += r["success"]
             if a:
                 lag, label = env.reference()
                 heappush(queue, (i+lag, i, z.p, g, label, stake))
-                total["score"] += (pred-(label != "clean"))**2
+                loss = (pred-(label != "clean"))**2
+                prior = ((.018, .035, .08)[g]-(label != "clean"))**2
+                total["score"] += loss
+                total["htloss"] += loss/z.p
+                total["htprior"] += prior/z.p
+                total["htmass"] += 1/z.p
             monitor()
     total["pending"] = len(queue)
     deliver(float("inf"))

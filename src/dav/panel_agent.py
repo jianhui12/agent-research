@@ -4,7 +4,8 @@ from .panel_risk import Ledger, RATE
 from .panel_prefix import Prefix
 
 
-PREFIX = ("joint", "noTrust", "prefix3", "always")
+GUARDS = ("guard", "flat", "static", "sameRate", "fullBill")
+PREFIX = ("joint", "noTrust", "prefix3", "always")+GUARDS
 
 
 def cell(votes):
@@ -41,7 +42,7 @@ class Agent:
             raise ValueError(arm)
         self.arm, self.total = arm, total
         self.ledger = Ledger(quota, {"late": "late", "raw": "free"}.get(arm, "reserve"))
-        if arm in PREFIX:
+        if arm in PREFIX and arm != "fullBill":
             self.ledger = Prefix(quota)
         self.signal, self.suspend, self.probed = .64, False, 0
         self.trust = Trust()
@@ -57,8 +58,11 @@ class Agent:
             yield "S"
             return
         adapt = arm in ("adaptive", "late", "frozen", "joint", "noTrust", "always")
-        learned = arm in ("adaptive", "late", "joint", "always")
-        joint = arm in ("joint", "noTrust", "always")
+        guard = arm in GUARDS
+        adapt |= guard and arm != "static"
+        learned = arm in ("adaptive", "late", "joint", "always", "guard", "sameRate", "fullBill")
+        joint = guard or arm in ("joint", "noTrust", "always")
+        careful = guard and model.trigger < .603
         if joint and self.suspend and arm != "always":
             reply = yield "T"
             self.probed += 1
@@ -78,10 +82,12 @@ class Agent:
                 need += int(high or model.trigger < .575 or risk > .038)
                 if model.trigger < .50 or risk > .058:
                     need = 4
+            if careful:
+                need = 3+int(model.trigger < .505 or risk > .046)
             if bank.cash < 80:
                 need = min(4, need+1)
         else:
-            need = {"two": 2, "three": 3, "prefix3": 3, "strict": 2}.get(arm, 1)
+            need = {"two": 2, "three": 3, "prefix3": 3, "static": 3, "strict": 2}.get(arm, 1)
         self.depth[need-1] += 1
         left = budget
         edits = streak = turns = 0
@@ -107,9 +113,9 @@ class Agent:
                     model.reveal += (int(ans == "change")-model.reveal)/48
                 edits += ans == "change"
                 streak = streak+1 if ans == "clear" else 0
-                if joint and edits >= 2 and streak >= 1 and not retry:
+                if adapt and joint and not careful and edits >= 2 and streak >= 1 and not retry:
                     break
-                if streak >= goal or (adapt and edits >= 3 and not retry):
+                if streak >= goal or (adapt and edits >= 3 and not retry and not careful):
                     break
             if left < 5:
                 break
@@ -139,6 +145,8 @@ class Agent:
                     allow = (votes != "??" or strong) and (q <= .065 or strong)
                 if joint and g == 2 and edits < 3:
                     allow &= streak >= 3 and model.trigger >= .60
+                if careful and g == 2:
+                    allow = False
             if not allow:
                 retry, streak = True, 0
                 continue
@@ -156,7 +164,7 @@ class Agent:
                         request = min(.12, request*(.94 if g == 0 else 1.27))
                     if arm in PREFIX:
                         request = min(.08, 1.12*pace)
-                        if learned:
+                        if learned and arm != "sameRate":
                             request = min(.1, request*(.96 if g == 0 else 1.22))
                     quote = bank.quote(request, q)
                     if quote is None:
