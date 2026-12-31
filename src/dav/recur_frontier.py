@@ -98,9 +98,10 @@ def online(feedback,k=24,b=8,l=16,mode=0):
     while k:
         v=value(u,k,z,f)[1]
         a.extend([False]*v)
-        y=int(feedback[len(a)])
-        if y not in (0,1):
+        y=feedback[len(a)]
+        if type(y) not in (int,bool) or y not in (0,1):
             raise ValueError("binary only")
+        y=int(y)
         f=after(u,z,f,v,y)
         a.append(True)
         u,k,z=u-v,k-1,y

@@ -77,7 +77,10 @@ def online(feedback,n=48,k=24,b=8,l=16):
             j=len(mask)
             mask.append(True)
             k-=1
-            if not feedback[j]:
+            seen=feedback[j]
+            if type(seen) not in (int,bool) or seen not in (0,1):
+                raise ValueError("binary only")
+            if not seen:
                 fam=move(u,fam,v,h)
                 break
             h+=1
