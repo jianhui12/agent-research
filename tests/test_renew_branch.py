@@ -27,7 +27,9 @@ def test_failure_then_success():
     old = d.lam
     q = d.renew(*d.target(64))
     d.settle(q, 1)
-    assert d.lam == old and not d.allowed()
+    assert d.lam == old and d.cash < 64*(1-RATE)
+    assert d.upper <= d.n-(q.k-1)
+    assert d.allowed() == (q.k > 1)
     p = d.renew(*d.target(64))
     d.settle(p, 0)
     assert d.lam > old and d.cash >= 64*(1-RATE)
