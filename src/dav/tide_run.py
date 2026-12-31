@@ -17,7 +17,7 @@ from .tide_risk import Ledger,Calibrate,reviews
 from .tide_fresh import Ticket
 from .tide_plan import charge,window,possible
 
-PLANS=("plan","delay","gain","spare","separate","nodrift","pause","later","longer","noextra","equal")
+PLANS=("plan","delay","gain","spare","separate","nodrift","pause","later","longer","noextra","equal","solo","slowraw")
 
 SCENES=("clear","archive","recur","rise","switch","thin","burst","blind","hide","persistent")
 ARMS=("serial","parallel","raw","timed","apart","flat","simple","small","lean","reserve","rescue","control")+PLANS
@@ -118,7 +118,7 @@ def run_one(args):
     detector=Stop()
     serial=arm in ("serial","parallel")
     planned=arm in PLANS
-    independent=arm in ("apart","control","separate")
+    independent=arm in ("apart","control","separate","solo")
     optim=planned and arm not in ("delay","equal")
     wait_time=(1640 if arm!="later" else 2750) if planned and arm not in ("gain","spare") else 0
     quota_initial=32 if arm=="small" else 48
@@ -230,7 +230,7 @@ def run_one(args):
                     gate=Unlock("wide",epoch,budget,sensitivity=cal.s)
                 else:
                     mode={"raw":"raw","flat":"constant","simple":"fixed"}.get(arm,"timed")
-                    if arm=="nodrift": mode="raw"
+                    if arm in ("nodrift","slowraw"): mode="raw"
                     length=window(epoch,attempt) if planned and arm not in ("delay","longer","gain") else 296
                     gate=Ticket(epoch,attempt,t,horizon=length,mode=mode,known=cal.s)
                     if planned and mode!="raw" and not possible(t,gate.end,[],gate.log_e,(budget-s["used"])//5):
@@ -277,7 +277,7 @@ def run_one(args):
                     gate=None
                     s["obsolete"]+=len(waiting)
                     waiting.clear()
-                    next_time=t+(810 if arm not in ("rescue","pause") else 1280)
+                    next_time=t+(810 if arm not in ("rescue","pause","solo","slowraw") else 1280)
         if opened and not b.allowed():
             close(t)
             if alarm:
