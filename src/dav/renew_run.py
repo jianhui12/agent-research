@@ -137,16 +137,21 @@ def cohort(n, i, left, bank, arm, detector):
 
 def run_one(args):
     name, seed, n, quota, arm = args
-    if arm not in ("legacy", "common", "base", "retro", "tail", "full", "spend", "broken")+MODERN:
+    if arm == "trim":
+        arm, quota = "risk", 3*quota//4
+    if arm not in ("legacy", "common", "tight", "gate", "base", "retro", "tail", "full", "spend", "broken")+MODERN:
         raise ValueError(arm)
     make, law = factory(name, n)
-    original = arm in ("legacy", "common")
+    original = arm in ("legacy", "common", "tight", "gate")
     recover = arm in ("retro", "full", "spend", "broken", "risk", "filter", "exact", "defer", "mute", "restart", "branch")
     isolate = arm in ("tail", "full", "spend", "broken") + MODERN
     start = 1024 if name == "cold" else 0
     budget, delay = 12, 8
     agent, detector, archive = Agent("cautious", n, quota), Tail(), Archive(seed)
-    if arm in MODERN:
+    if arm in ("tight", "gate"):
+        from .renew_tight import Tight
+        agent.ledger = Tight(quota)
+    if arm == "gate" or arm in MODERN:
         detector = Filter(arm != "filter")
     coin = Random(f"DAV81/legacy/{seed}")
     bank = make_bank(arm)
@@ -179,9 +184,14 @@ def run_one(args):
     def receive(t):
         nonlocal first_restart, shadow
         if original:
+            if shadow and shadow[0] <= t:
+                detector.probe(t, shadow[1])
+                shadow = None
             slot = arrivals[t % 256]
             for i, p, g, label in slot:
                 ledger.settle(i, label)
+                if arm == "gate":
+                    detector.update(t, int(label != "clean"))
                 agent.trust.observe(t, i, p, g, label)
                 check()
             slot.clear()
@@ -259,6 +269,12 @@ def run_one(args):
                     stopped = True
             ledger.cash = max(1., bank.cash)
             ledger.spent = used
+        elif arm == "gate" and detector.locked:
+            s["hold"] += 1
+            if shadow is None and i >= detector.next and used < quota:
+                trial = True
+            else:
+                stopped = True
         gap += 1
         if stopped:
             # 未询问也未写入的到访者，等价于一步 S。
@@ -268,7 +284,7 @@ def run_one(args):
         if original and i < start:
             ledger.quota = 0
         elif original:
-            ledger.quota = quota
+            ledger.quota = quota-s["probes"]
         out, label = session(env, agent, i, budget, trial)
         for key in ("success", "writes", "wrong", "steps", "checks", "quit", "blocked",
                     "stale", "double", "double_ok", "panels", "waits", "amended_ok"):
@@ -307,7 +323,7 @@ def run_one(args):
     if original:
         for i in range(n, n+256):
             receive(i)
-        assert not ledger.open and ledger.spent == used
+        assert not ledger.open and ledger.spent+s["probes"] == used
         s["freeze"] = agent.pause
     else:
         receive(n+delay)
