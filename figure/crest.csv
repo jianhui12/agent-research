@@ -1,0 +1,20 @@
+panel,arm,metric,value,lo,hi
+a,spread,pp,-0.21066,-0.4138,-0.01956
+a,fixed,pp,-0.30995,-0.89914,0.37909
+a,private,pp,2.37414,1.85107,2.93368
+a,mix,pp,26.58835,24.65671,28.47701
+a,serial,pp,23.24446,21.09052,25.36518
+b,spread,wrong10k,-5.55311,-7.46591,-3.82196
+b,fixed,wrong10k,-17.6893,-20.7901,-14.6448
+b,private,wrong10k,0.28519,0.20527,0.37057
+b,mix,wrong10k,-10.67752,-15.78195,-5.79107
+b,serial,wrong10k,-29.73829,-35.42764,-24.25784
+c,main,surge percentage,65.64049493698846,,
+c,double,surge percentage,37.16141836983817,,
+c,triple,surge percentage,28.447214762369793,,
+d,qwen3:8b,模型重写,83,,
+d,qwen3:8b,重写后绑定,120,,
+d,qwen3:8b,保留未改项,143,,
+d,gemma2:9b,模型重写,71,,
+d,gemma2:9b,重写后绑定,102,,
+d,gemma2:9b,保留未改项,157,,
