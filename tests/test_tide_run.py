@@ -23,6 +23,7 @@ def test_accounting(arm):
     for w in ("relay","dialog"):
         a=dict(zip(FIELDS,run_one(("archive",1104,8192,352,arm,w)),strict=True))
         assert a["used"]<=4*352 and a["old"]>=a["pairs"]
+        assert a["probes"]>0 and a["old"]>0
         assert a["success"]>0 and a["n0"]==8192
         assert a["bad_n"]==a["dangerous"]==0
         if arm=="apart": assert a["pairs"]==0

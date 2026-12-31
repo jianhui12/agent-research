@@ -278,7 +278,9 @@ def run_one(args):
                 or (not serial and t+LAG>gate.end)):
                 s["steps"]+=1
                 continue
-        view.cash,view.spent=b.cash,s["used"]/4
+        # 只在副本上需要一次试执行，真实账本的现金不能冻结无写入的探测。
+        assert probe or b.allowed()
+        view.cash,view.spent=(1. if probe else b.cash),s["used"]/4
         env=cls(t,seed,risk[t],12)
         out,x=session(env,agent,t,12,probe)
         for key in ("success","wrong","writes","steps","stale","blocked","quit",
