@@ -20,6 +20,8 @@ def successors(e, q, design, slots, reserve=0.):
     elif e >= (1-q)*floor:
         high = min(high, max(0., (e-(1-q)*floor)/q))
     bad = min(high, max(low, reserve, e*design/q))
+    if bad == e:
+        return e, e
     good = min(1., (e-q*bad)/(1-q))
     if bad == low and low == (e-(1-q))/q and low > 0:
         good = 1.
