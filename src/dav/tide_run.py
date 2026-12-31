@@ -109,13 +109,16 @@ class Pool:
         return z
 
 
-def run_one(args):
+def run_one(args,environment=None):
     scene,seed,n,quota,arm,world=args
     if arm not in ARMS or world not in ("dialog","relay") or quota<64:
         raise ValueError("design")
     cls=DialogWorld if world=="dialog" else RelayWorld
-    cuts,risk=schedule(scene,seed,n)
-    channel=Channel(scene,seed,n)
+    if environment is None:
+        cuts,risk=schedule(scene,seed,n)
+        channel=Channel(scene,seed,n)
+    else:
+        cuts,risk,channel=environment(scene,seed,n)
     pool=Pool(seed)
     budget=4*quota
     s=Counter(n=n)
