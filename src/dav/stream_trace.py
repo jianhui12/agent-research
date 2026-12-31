@@ -10,21 +10,21 @@ from .stream_pair import Online
 
 
 def replay(case, seed, n, ref=None):
-    log = []
+    services = []
     cuts = Limits(n)
     states = dict(first=None, peak=None, final=None, uniform=None, early=0, mature=0,
                   max_after=0., start=None, incorrect=0)
     success = 0
 
     def factory(rule, draw):
-        log.append(Online(rule, draw))
-        return log[0]
+        services.append(Online(rule, draw))
+        return services[0]
 
     def audit(i, m):
         nonlocal success
         success += m["success"]
         cuts(i, m)
-        g = log[0].guard
+        g = services[0].guard
         w, b = g.writes, cuts.wrong
         upper = g.upper()
         if b > upper+1e-9:
