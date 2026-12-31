@@ -37,5 +37,8 @@ def test_language():
         true=c.value(c.field,c.final)
         seen=c.value(c.field,c.final^(c.bad<<c.field))
         assert (true==seen)==(not c.bad)
-        assert (seen in last)==(c.style!=4)
+        if c.style==4:
+            assert "别给我拿"+c.value(c.field,c.final^((1-c.bad)<<c.field))+"，" in last
+        else:
+            assert seen in last
         assert c.value(c.miss,c.first) in c.reply(c.miss)
