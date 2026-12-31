@@ -25,7 +25,7 @@ $$
 令 $Q_m$ 是独立错单率 $\varepsilon$ 下，前 $m$ 笔至少一次越过上述边界的概率。由历史耦合，
 
 $$
-\delta \ \ge\
+\delta \ge
 \Pr_H(N_T\ge m,\ \exists j\le m:B_j>rj+C)
 =\Pr_G(N_T\ge m)\,Q_m .
 $$

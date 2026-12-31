@@ -11,10 +11,11 @@ from .panel_risk import WARM, RATE
 from .panel_run import stream
 from .renew_bound import Certificate, limit
 from .renew_world import RenewWorld
+from .renew_watch import SCENES as WATCH, TRANSFER, Watch, repaired
 from .renew_tail import Filter, fresh_target
 
 
-MODERN = ('risk', 'filter', 'safe', 'exact', 'defer', 'mute', 'restart', 'branch', 'linear', 'split', 'frozen', 'rebuild')
+MODERN = ('risk', 'filter', 'safe', 'exact', 'defer', 'mute', 'restart', 'branch', 'linear', 'split', 'frozen', 'rebuild', 'streak', 'watch', 'cautious_reset')
 
 
 def factory(name, n):
@@ -144,9 +145,14 @@ def run_one(args):
         arm, quota = "risk", 3*quota//4
     if arm not in ("legacy", "common", "tight", "gate", "base", "retro", "tail", "full", "spend", "broken")+MODERN:
         raise ValueError(arm)
-    make, law = factory(name, n)
+    if name in WATCH:
+        repair_at = repaired(name, seed, n)
+        make, law = factory("handoff", n)
+        law = lambda i: "tail" if i < repair_at else "normal"
+    else:
+        make, law = factory(name, n)
     original = arm in ("legacy", "common", "tight", "gate")
-    recover = arm in ("retro", "full", "spend", "broken", "risk", "filter", "exact", "defer", "mute", "restart", "branch", "linear", "split", "rebuild")
+    recover = arm in ("retro", "full", "spend", "broken", "risk", "filter", "exact", "defer", "mute", "restart", "branch", "linear", "split", "rebuild", "streak", "watch", "cautious_reset")
     isolate = arm in ("tail", "full", "spend", "broken") + MODERN
     start = 1024 if name == "cold" else 0
     budget, delay = 12, 8
@@ -157,7 +163,7 @@ def run_one(args):
     if arm == "gate" or arm in MODERN:
         detector = Filter(arm != "filter")
     coin = Random(f"DAV81/legacy/{seed}")
-    bank = make_bank(arm)
+    bank = make_bank({"streak":"split", "watch":"split", "cautious_reset":"rebuild"}.get(arm, arm))
     if not original:
         agent.ledger = Window(quota)
     ledger = agent.ledger
@@ -167,7 +173,7 @@ def run_one(args):
     corrupt = arm in ("broken", "mute")
     pause_start = first_restart = None
     review_attempts = 0
-    gate = 4096 if name in ("handoff", "partial") else 0
+    gate = TRANSFER if name in ("handoff", "partial")+WATCH else 0
     transfer = gate
     shadow = None
     longest = gap = 0
@@ -238,7 +244,9 @@ def run_one(args):
     for i in range(n):
         receive(i)
         if i == transfer:
-            if arm in ("linear", "split", "frozen", "rebuild"):
+            if name in WATCH and arm in ("watch", "streak", "cautious_reset"):
+                detector = Watch(quota, streak=arm == "streak")
+            if name in WATCH or arm in ("linear", "split", "frozen", "rebuild"):
                 from .renew_match import digest
                 s["signature"] = digest(archive)
             s["pre_n"] = bank.n
@@ -310,6 +318,13 @@ def run_one(args):
         s["err"+str(i*3//n)] += out["wrong"]
         if i >= transfer:
             s["postopp"] += out["success"]
+            if name in WATCH:
+                if i < repair_at:
+                    s["premature"] = 1
+                    s["early_writes"] += 1
+                    s["early_bad"] += out["wrong"]
+                else:
+                    s["late_ok"] += out["success"]
         if first_restart is not None and i >= first_restart:
             s["after"] += out["success"]
             s["resume"] = 1
@@ -356,12 +371,15 @@ def run(names, arms, start, reps, n=24576, divisor=64, workers=8):
     seeds = {name: list(range(start+100*j, start+100*j+reps)) for j, name in enumerate(names)}
     jobs = [(name, seed, n, quota, arm) for name in names for seed in seeds[name] for arm in arms]
     sums, pairs = {}, {}
+    fields = FIELDS
+    if any(name in WATCH for name in names):
+        fields += ("premature", "early_writes", "early_bad", "late_ok")
     with ProcessPoolExecutor(max_workers=workers) as pool:
         for (name, seed, _, _, arm), row in zip(jobs, pool.map(run_one, jobs)):
             key = name+"/"+arm
             sums.setdefault(key, Counter()).update(row)
-            pairs.setdefault(key, []).append([row.get(x, 0) for x in FIELDS])
-    return dict(rows=sums, paired=pairs, fields=FIELDS, seeds=seeds, n=n, quota=quota)
+            pairs.setdefault(key, []).append([row.get(x, 0) for x in fields])
+    return dict(rows=sums, paired=pairs, fields=fields, seeds=seeds, n=n, quota=quota)
 
 
 if __name__ == "__main__":
