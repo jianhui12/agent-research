@@ -1,7 +1,6 @@
 """在旧错积压时才启动随机对照，以公开更正率差选择下一位客户的问法。"""
 from concurrent.futures import ProcessPoolExecutor
 import json
-from random import Random
 
 from .audit_calibrate import Calibrated
 from .audit_hold import ARMS, BASE, N, REPS, interval
@@ -85,13 +84,21 @@ def trial(job):
             policy, factory = ARMS[arm]
         m = stream(case, seed, N, policy, 1024, engine, factory)
         t = log[0].test if log else None
-        result[arm] = dict(m, pilots=t.pilots if t else 0, changes_at=t.moved if t else [])
+        result[arm] = capture(m, t)
     return result
 
 
 KEYS = ("success", "wrong", "writes", "audits", "steps", "limited", "v", "pilots", "low",
         "violation", "over", "shock", "tail", "refused", "stale", "blocked", "score_n",
         "score_sum", "score_bad", "score_sq", "raw_sum", "raw_sq")
+
+
+def capture(m, test):
+    # 保留 Counter 的零计数，尤其没有恢复段的整流任务。
+    row = {k: m[k] for k in KEYS}
+    row["pilots"] = test.pilots if test else 0
+    row["changes_at"] = test.moved if test else []
+    return row
 
 
 def main():

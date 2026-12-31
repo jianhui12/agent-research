@@ -1,4 +1,4 @@
-from dav.audit_switch import Select, Test as SwitchTest, BASE, induced
+from dav.audit_switch import capture, KEYS, Select, Test as SwitchTest, BASE, induced
 from dav.audit_run import stream
 
 
@@ -39,3 +39,11 @@ def test_new_targets_are_not_old_residuals():
     assert a.choose()[0] == "V" and a.pilot
     t = stream("induced", 717, 1024, BASE, 128, induced, Select)
     assert t["audits"] <= 128 and t["stale"] == 0
+
+
+def test_full_horizon_with_no_tail_can_be_summarized():
+    m = stream("steady", 9016, 75, BASE, 7, factory=Select)
+    r = capture(m, None)
+    assert set(KEYS) <= set(r)
+    assert r["tail"] == r["stale"] == r["blocked"] == 0
+    assert r["pre"]+r["shock"] == r["success"]
