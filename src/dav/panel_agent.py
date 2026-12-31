@@ -2,9 +2,10 @@
 from math import exp
 from .panel_risk import Ledger, RATE
 from .panel_prefix import Prefix
+from .panel_mix import Lanes
 
 
-GUARDS = ("guard", "flat", "static", "sameRate", "fullBill")
+GUARDS = ("mix", "guard", "flat", "static", "sameRate", "fullBill")
 PREFIX = ("joint", "noTrust", "prefix3", "always")+GUARDS
 
 
@@ -46,6 +47,7 @@ class Agent:
             self.ledger = Prefix(quota)
         self.signal, self.suspend, self.probed = .64, False, 0
         self.trust = Trust()
+        self.mix = Lanes() if arm == "mix" else None
         self.pause = self.forfeit = 0
         self.depth = [0]*4
         self.last = None
@@ -60,7 +62,7 @@ class Agent:
         adapt = arm in ("adaptive", "late", "frozen", "joint", "noTrust", "always")
         guard = arm in GUARDS
         adapt |= guard and arm != "static"
-        learned = arm in ("adaptive", "late", "joint", "always", "guard", "sameRate", "fullBill")
+        learned = arm in ("mix", "adaptive", "late", "joint", "always", "guard", "sameRate", "fullBill")
         joint = guard or arm in ("joint", "noTrust", "always")
         careful = guard and model.trigger < .603
         if joint and self.suspend and arm != "always":
@@ -72,6 +74,8 @@ class Agent:
                 yield "S"
             return
         risk = model.value(i, 0) if learned else .018
+        if self.mix:
+            risk, _ = self.mix.forecast(model.trigger, 0, risk)
         if adapt:
             # 由独立回溯估计和公开的二次揭示信号共同决定追问深度。
             high = model.reveal > .205 or model.trigger < .44
@@ -135,6 +139,8 @@ class Agent:
                 left -= 1
             g = cell(votes)
             q = model.value(i, g) if learned else (.018, .035, .08)[g]
+            if self.mix:
+                q, self.token = self.mix.forecast(model.trigger, g, q)
             allow = g < 2 and (arm != "strict" or g == 0)
             if adapt:
                 # 只有含一张明确放行票且澄清充足时才可接纳分歧。

@@ -86,6 +86,8 @@ def job(args):
             ledger.settle(origin, label)
             buckets[g].arrive(stake, label)
             agent.trust.observe(now, origin, p, g, label)
+            if agent.mix:
+                agent.mix.update(origin, int(label != "clean"))
             total["ref_"+label] += 1
             monitor()
 
@@ -111,6 +113,8 @@ def job(args):
             if i >= 3*n//4:
                 total["recovery"] += r["success"]
             if a:
+                if agent.mix:
+                    agent.mix.assign(i, z.p, agent.token)
                 lag, label = env.reference()
                 heappush(queue, (i+lag, i, z.p, g, label, stake))
                 loss = (pred-(label != "clean"))**2
@@ -135,6 +139,11 @@ def job(args):
         total["bad"+str(g)] = errors[g]
         total["upper"+str(g)] = bucket.bounds()[1]
         total["lower"+str(g)] = bucket.bounds()[0]
+    if agent.mix:
+        gap, limit = agent.mix.regret()
+        assert gap <= limit+1e-8
+        total.update(dict(gap=gap, limit=limit, lanes=agent.mix.max_busy,
+                          same_recent=agent.mix.totals[1]/.01, same_public=agent.mix.totals[2]/.01))
     for k, count in enumerate(agent.depth):
         total["depth"+str(k+1)] = count
     return name, arm, seed, dict(total)
