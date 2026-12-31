@@ -8,7 +8,7 @@ def minimum(wealth, q):
     return max(0, ceil(log(wealth)/log1p(-q)-1e-11))
 
 
-def successors(e, q, design, slots):
+def successors(e, q, design, slots, reserve=0.):
     """e 是尚未开放时的归一化证据。返回正确报告、报错时的两个后继。"""
     if not (0 < e < 1 and 0 < q < 1 and 0 <= design <= q and slots > 0):
         raise ValueError("design")
@@ -19,7 +19,7 @@ def successors(e, q, design, slots):
         low = max(low, floor)
     elif e >= (1-q)*floor:
         high = min(high, max(0., (e-(1-q)*floor)/q))
-    bad = max(low, min(high, e*design/q))
+    bad = min(high, max(low, reserve, e*design/q))
     good = min(1., (e-q*bad)/(1-q))
     if bad == low and low == (e-(1-q))/q and low > 0:
         good = 1.
@@ -43,6 +43,7 @@ class Unlock:
         self.next = 0
         self.open = False
         self.last = False
+        self.preserve = arm in ("bridge","save","short","lean","wide","target")
 
     def need(self):
         if self.open:
@@ -70,11 +71,12 @@ class Unlock:
             self.open = self.e >= 1
         else:
             # 结果到来前的后验只决定设计值，绝不降低检验所用的危险阈值。
-            design = .0045+(.88*self.q-.0045)*self.fault
+            design = .0045 if self.preserve else .0045+(.88*self.q-.0045)*self.fault
             if a == "plain":
                 self.e *= design/self.q if y else (1-design)/(1-self.q)
             else:
-                pair = successors(self.e, self.q, design, slots)
+                lower = self.alpha*.57**(1+self.hits) if self.preserve else 0.
+                pair = successors(self.e, self.q, design, slots, lower)
                 self.e = pair[int(y)]
             self.open = self.e >= 1
         self.used = i
@@ -85,7 +87,10 @@ class Unlock:
         p, h = (.009, .18) if y else (.991, .82)
         self.fault = prior*h/(prior*h+(1-prior)*p)
         self.last = bool(y)
-        if a in ("flat", "v90", "streak"):
+        if a in ("bridge","short","lean","wide","target","wait"):
+            # 只在得到坏报告后稀疏探测。换期时预测与检验一同重置。
+            gap = (320 if a == "short" else 960 if a=="wide" else 688) if y else 0
+        elif a in ("flat", "v90", "streak"):
             gap = 24
         elif a in ("fixed", "fast", "dense"):
             gap = 0

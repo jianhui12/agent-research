@@ -18,7 +18,7 @@ from .relay_world import RelayWorld
 SCENES = ("clean", "mild", "varied", "cluster", "long", "archive", "permanent",
           "silent", "collapse", "frequent", "late", "quiet")
 ARMS = ("v90", "streak", "flat", "fast", "pace", "fixed", "plain", "dense", "joint",
-        "static", "trust", "frozen", "early")
+        "static", "trust", "frozen", "early", "bridge", "save", "wait", "short", "lean", "wide", "target")
 FIELDS = ("success","writes","wrong","used","probes","old","old_rounds","restored",
           "opens","early","unsafe","bad_writes","bad_errors","safe_ok","after_ok",
           "violate","warm","over","miss","channel","amended_ok","double_ok","stale",
@@ -94,10 +94,12 @@ def run_one(arg):
     policy = Agent("cautious", n, quota)
     view = policy.ledger = Window(quota)
     bank = Proxy(1.,0.) if arm == "trust" else Proxy()
+    if arm in ("lean","target"):
+        bank = Proxy(slope=.0108)
     s = Counter(n=n, epochs=len(clock)-1)
     j, wait, gate, gap, reports = 0, None, None, 0, 0
     start, end, fixed, severity, relapse = clock[0]
-    gate_arm = arm if arm in ("v90","streak","flat","fast","fixed","dense","plain","pace") else "joint"
+    gate_arm = arm if arm in ("v90","streak","flat","fast","fixed","dense","plain","pace","bridge","save","wait","short","lean","wide","target") else "joint"
     delay = 8
     old_try, history_gate = 0, 0
 
@@ -139,9 +141,16 @@ def run_one(arg):
             audit.draw(tick, delay, bank.batch(k))
             s["used"] += k
 
+    def size():
+        if arm not in ("lean", "target"):
+            return bank.size(quota-s["used"],arm!="static")
+        den = -expm1(-bank.lam)
+        # 现金较低时适当牺牲名额，充足时接近单抽最大可行批量。
+        return max(8, int(min(.935,max(.46,-expm1(-bank.cash*bank.lam*bank.s)))/den))
+
     def due():
         return (not bank.pending and bank.n > bank.closed and
-                (not bank.allowed() or bank.n-bank.closed >= bank.size(quota-s["used"],arm!="static")))
+                (not bank.allowed() or bank.n-bank.closed >= size()))
 
     for i in range(n):
         receive(i)
@@ -150,6 +159,8 @@ def run_one(arg):
             j += 1
             start,end,fixed,severity,relapse = clock[j]
             gate = Unlock(gate_arm,j,quota)
+            if arm=="target":
+                gate.e = gate.alpha = .02/(len(clock)-1)
             if arm=="early":
                 gate.open=True
                 s["opens"] += 1
