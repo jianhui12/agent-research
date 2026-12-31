@@ -117,7 +117,8 @@ def job(args):
         raise AssertionError("invalid reconciliation")
     if total["blocked"] or total["stale"] or ledger.spent > quota:
         raise AssertionError("authorization failure")
-    total.update(dict(n=n, pause=agent.pause, forfeit=agent.forfeit, used=ledger.spent,
+    total.update(dict(n=n, pause=agent.pause, forfeit=agent.forfeit, probed=agent.probed,
+                      saved=getattr(ledger, "releases", 0), used=ledger.spent,
                       fail=fail, hot=hot, tail=tail, crossed=crossed, debt=ledger.low < -1e-7,
                       bound=ledger.bound, peak=ledger.peak, streams=1))
     for g, bucket in enumerate(buckets):
