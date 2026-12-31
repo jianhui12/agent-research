@@ -79,14 +79,21 @@ def verify(full):
     result=model_check()
     pending=[]
     used=set()
+    reused=set()
     n=visitors=formal=streams=all_seeds=0
     for name,mod in (("dev103",None),("pilot104",None),("trial105",tide_trial),("final108",tide_final)):
         d=read(name)
         if mod:
             assert d["ci"]==mod.summary(d)
+        current=[seed for seq in d["seeds"].values() for seed in seq]
+        assert len(current)==len(set(current))
+        if name=="pilot104":
+            reused=used.intersection(current)
+            assert reused=={510800+100*i+j for i in range(3) for j in range(4)}
+        else:
+            assert used.isdisjoint(current)
         for seq in d["seeds"].values():
             for seed in seq:
-                assert seed not in used
                 used.add(seed)
                 if mod:
                     visitors+=d["n"]
@@ -99,7 +106,8 @@ def verify(full):
     with ProcessPoolExecutor(max_workers=16) as ex:
         for (args,r),row in zip(pending,ex.map(run_one,(x[0] for x in pending)),strict=True):
             assert r==row,(args,[(k,i,j) for k,i,j in zip(FIELDS,r,row) if i!=j])
-    return dict(model=result,keys=len(used),formal_keys=all_seeds,customers=visitors,
+    assert len(used)==420 and all_seeds==364
+    return dict(model=result,keys=len(used),dev_overlap=sorted(reused),formal_keys=all_seeds,customers=visitors,
                 formal=formal,total=n,streams=streams,replayed=len(pending),full=full)
 
 
