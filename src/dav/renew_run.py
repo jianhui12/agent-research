@@ -14,7 +14,7 @@ from .renew_world import RenewWorld
 from .renew_tail import Filter, fresh_target
 
 
-MODERN = ('risk', 'filter', 'safe', 'exact', 'defer', 'mute', 'restart', 'branch')
+MODERN = ('risk', 'filter', 'safe', 'exact', 'defer', 'mute', 'restart', 'branch', 'linear', 'split', 'frozen', 'rebuild')
 
 
 def factory(name, n):
@@ -116,7 +116,10 @@ def session(env, agent, tick, budget, probe=False):
 
 
 def make_bank(arm):
-    if arm == "restart":
+    if arm in ("linear", "split", "frozen"):
+        from .renew_match import Linear, Split
+        return Split() if arm == "split" else Linear()
+    if arm in ("restart", "rebuild"):
         from .renew_reset import Restart
         return Restart()
     if arm == "branch":
@@ -143,7 +146,7 @@ def run_one(args):
         raise ValueError(arm)
     make, law = factory(name, n)
     original = arm in ("legacy", "common", "tight", "gate")
-    recover = arm in ("retro", "full", "spend", "broken", "risk", "filter", "exact", "defer", "mute", "restart", "branch")
+    recover = arm in ("retro", "full", "spend", "broken", "risk", "filter", "exact", "defer", "mute", "restart", "branch", "linear", "split", "rebuild")
     isolate = arm in ("tail", "full", "spend", "broken") + MODERN
     start = 1024 if name == "cold" else 0
     budget, delay = 12, 8
@@ -235,6 +238,9 @@ def run_one(args):
     for i in range(n):
         receive(i)
         if i == transfer:
+            if arm in ("linear", "split", "frozen", "rebuild"):
+                from .renew_match import digest
+                s["signature"] = digest(archive)
             s["pre_n"] = bank.n
             s["pre_bad"] = s["wrong"]
         trial = False
@@ -342,7 +348,7 @@ def run_one(args):
 
 FIELDS = ("success", "wrong", "writes", "used", "freeze", "depleted", "renewals", "resume",
           "old", "after", "longest", "ok2", "violate", "warm", "over", "miss",
-          "pre_n", "pre_bad", "postopp", "probes", "err2")
+          "pre_n", "pre_bad", "postopp", "probes", "err2", "signature")
 
 
 def run(names, arms, start, reps, n=24576, divisor=64, workers=8):
