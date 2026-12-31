@@ -56,7 +56,7 @@ def gate_value(t,end,x):
     return log(alt/d) if x and d else log1p(-alt)-log1p(-d)
 
 
-def run(job):
+def run(job,tail=None,diagnostic=None):
     scene,seed,n,quota,arm,price=job
     if arm not in ARMS or price not in (5,6,8,12) or n<3000:
         raise ValueError("job")
@@ -154,7 +154,10 @@ def run(job):
                     s["bursts"]+=1
             elif suffix: suffix.popleft()
         if monitor.risk and arm not in ("offline","quiet"):
-            if not halt: s["audit_alarm"]+=1
+            if not halt:
+                s["audit_alarm"]+=1
+                if diagnostic is not None:
+                    diagnostic.trigger(pool.free,labels)
             halt=True
         check()
     def clear():
@@ -248,6 +251,10 @@ def run(job):
             if not probe: s["incomplete"]+=1
             continue
         assert not probe and b.allowed()
+        if tail is not None and not afford(price):
+            tail[0]+=1
+            tail[1]+=out["wrong"]
+            tail[2]+=int(bad)*out["wrong"]
         if bad:
             s["bad_writes"]+=1
             s["bad_errors"]+=out["wrong"]
