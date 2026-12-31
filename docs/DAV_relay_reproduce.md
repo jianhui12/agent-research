@@ -21,6 +21,7 @@ Linux，Python 3.12.3，标准库模拟，使用既有虚拟环境和测试依�
 | v0.11.99 | [c35a8c26](https://github.com/jianhui12/agent-research/commit/c35a8c26b831776e5be84b8a2bf15a6368e8eb6e) | `dav.relay_long` | [long99.json](relay/long99.json) |
 | v0.11.99 | [c35a8c26](https://github.com/jianhui12/agent-research/commit/c35a8c26b831776e5be84b8a2bf15a6368e8eb6e) | `dav.relay_repeat` | [repeat99.json](relay/repeat99.json) |
 | v0.11.99 | [cc2bc318](https://github.com/jianhui12/agent-research/commit/cc2bc318987d72ae73f63fea681b0be56c0fa004) | `dav.relay_verify --all` | [verify99.json](relay/verify99.json) |
+| v0.11.99 | [993f4a7f](https://github.com/jianhui12/agent-research/commit/993f4a7f7990c8f8c6d75944e711c2be820f12d1) | `dav.relay_openings` | [openings99.json](relay/openings99.json) |
 
 v95 首次测试有一项失败，原因是选择保持原证据不变时做了多余的浮点运算。修正后 81 项通过，随后才运行第二批开发数据。第一批开发与第二批开发均不进正式估计。v96、v97、v98、v99 按各自新样本和事先写入仓库的比较方案运行。v99 的[联合下界](DAV_relay_joint.md)是见到结果后补充的理论问题。完整程序复算不改变预定比较。
 
@@ -41,10 +42,13 @@ nice -n 10 "$py" -B -m pytest -q tests/test_relay*.py --tb=short
 nice -n 10 "$py" -B -m pytest -q tests/test_relay*.py tests/test_renew*.py tests/test_panel*.py tests/test_stream*.py tests/test_audit*.py --tb=short
 nice -n 10 "$py" -B -m dav.relay_verify --all | cmp - docs/relay/verify99.json
 nice -n 10 "$py" -B -m dav.relay_repeat | cmp - docs/relay/repeat99.json
+nice -n 10 "$py" -B -m dav.relay_openings | cmp - docs/relay/openings99.json
 "$py" -B -m dav.relay_price
 ```
 
 去除 --all 可对逐流首尾做快速回放，同时仍检查全部汇总。单项运行时把表中模块放在 `python -B -m` 后，标准输出就是结果。原 JSON 不用覆盖。运行 v99 全量复核时，对开发和正式的 **478 个种子、3,098 条策略流、88,719,360 条到访轨迹**逐流从头执行，所有保存字段与配对摘要一致。独立的二元序列结果逐字节相同。开发集、配对复用、重放和二元序列不增加正式客户数。**正式部分为 436 条基础流、12,288,000 个不同模拟客户键、79,429,632 条策略轨迹。** 统计推断以整条基础流为重抽单位。
+
+全量复算后补查[隔离后新发故障](DAV_relay_openings.md)。为 silent 场景补齐提前开放的计分分支，并重放所有带隐蔽复发的 544 条策略流。19,660,800 条到访轨迹对应的原归档字段无变化，新增三类开放次数另行保存。
 
 下列是服务器正式输出与归档文件的 SHA-256 对照。在仓库根目录执行即可检查内容，包含开发数据和复核结果。
 
@@ -57,6 +61,7 @@ ccd46e055743c32bfeed6e20228c73b118aca0a5ed62eb0ccb41c96b61ec2978  docs/relay/dev
 c9ac5f4e30567bf5716a0e63767c3e8a21f15b2918cf8d51b609f191464f97f3  docs/relay/ident91.json
 9c9034b77d4be1cc86b45a75edf443773b5e18b3173c55caf10182d1312ab1d3  docs/relay/long99.json
 a9e26dcab56af01e718dbacc6586546239287f033a2fd4d6f4948dea8653933d  docs/relay/main96.json
+e7f5481d3042b137b9c389e265b37d2b0174167297195727f2e9c8a45fe0dfd1  docs/relay/openings99.json
 922484de0567affb62bd9dffc73c7f7bc04fb6ab4fb302c405d9193639cfe205  docs/relay/pilot95.json
 7fc07f1cd6ad30a20198a8bd0116e6870fbc3ff6401a65db6f8fa89cfff44f63  docs/relay/repeat99.json
 64d06ed333cf2009614c97848886fd23e1aa7f7b34deef7e548ac76e2bea3412  docs/relay/shift97.json
