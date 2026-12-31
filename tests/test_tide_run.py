@@ -42,3 +42,11 @@ def test_clock(scene):
     a=dict(zip(FIELDS,run_one((scene,1871,9012,384,"timed","relay")),strict=True))
     assert a["maxage"]<=296 and a["new"]+a["continuous"]==a["dangerous"]
     assert a["bad_writes"]>=a["bad_errors"]
+
+
+@pytest.mark.parametrize("arm",["serial","parallel"])
+def test_limited_legacy(arm):
+    for scene in ("thin","switch","persistent","rise"):
+        for seed in (501,626,1915):
+            a=dict(zip(FIELDS,run_one((scene,seed,8300,318,arm,"relay"))))
+            assert a["obsolete"]+a["late"]==a["probes"]

@@ -226,8 +226,14 @@ def run_one(args):
                 _,stamp,y,c=waiting.popleft()
                 s["late"]+=1
                 if serial:
-                    gate.observe(t,y,max(1,min((budget-s["used"])//4+1,until-t)))
+                    room=(budget-s["used"])//4+1+len(waiting)
+                    slots=1+(until-1-t)//(LAG if arm=="serial" else 1)
+                    gate.observe(t,y,min(room,slots))
                     next_time=gate.next
+                    if not gate.open and gate.e<=0:
+                        s["obsolete"]+=len(waiting)
+                        waiting.clear()
+                        next_time=n
                 else:
                     gate.add(t,stamp,y,c)
                 if gate.open:
@@ -274,6 +280,7 @@ def run_one(args):
             s["safe_reject"]+=int(not bad)
             fee=4 if serial or arm=="flat" else 5
             if (gate is None or next_time>t or t+LAG>=until or
+                (serial and (budget-s["used"])//4+len(waiting)<gate.need()) or
                 (arm=="serial" and waiting) or s["used"]+fee>budget
                 or (not serial and t+LAG>gate.end)):
                 s["steps"]+=1
