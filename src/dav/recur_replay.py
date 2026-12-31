@@ -7,11 +7,12 @@ from .recur_cases import N,cases,manifest
 from .recur_confirm import FROZEN
 from .recur_common import Gate
 from .recur_fresh import select
+from .recur_frontier import online
 from .recur_sim import choose
 from .crest_live import Allocation
 
 ARMS=("regret","even","random","gap","single","eight","prior","exhaust","flex","protected",
-      "all","none","whole","whole_even","expired")
+      "all","none","whole","whole_even","expired","mean","curve")
 STRESS=("blind","blind_all","blind_first","blind_second","blind_weak","blind_dead")
 FIELDS=("ok","wrong","hold","signed","undetected","alarm","checked","veto","over4","over7")
 
@@ -44,6 +45,8 @@ def mask(arm,items,rows,s):
             return N
         def __getitem__(self,i):
             return items[i].bad
+    if arm in ("mean","curve"):
+        return online(Feedback(),mode=0 if arm=="mean" else "curve"),0
     return select(arm,Feedback()),0
 
 
