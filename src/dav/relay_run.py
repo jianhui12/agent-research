@@ -13,12 +13,13 @@ from .renew_bound import limit
 from .relay_bank import Proxy
 from .relay_gate import Unlock
 from .relay_world import RelayWorld
+from .relay_stop import Stop
 
 
 SCENES = ("clean", "mild", "varied", "cluster", "long", "archive", "permanent",
-          "silent", "collapse", "frequent", "late", "quiet")
+          "silent", "collapse", "frequent", "late", "quiet", "relapse", "surprise", "pulses")
 ARMS = ("v90", "streak", "flat", "fast", "pace", "fixed", "plain", "dense", "joint",
-        "static", "trust", "frozen", "early", "bridge", "save", "wait", "short", "lean", "wide", "target", "matched", "single", "loose")
+        "static", "trust", "frozen", "early", "bridge", "save", "wait", "short", "lean", "wide", "target", "matched", "single", "loose", "monitor", "trip")
 FIELDS = ("success","writes","wrong","used","probes","old","old_rounds","restored",
           "opens","early","unsafe","bad_writes","bad_errors","safe_ok","after_ok",
           "violate","warm","over","miss","channel","amended_ok","double_ok","stale",
@@ -31,6 +32,8 @@ def profile(name, seed, n):
         raise ValueError(name)
     rng = Random(f"relay94/clock/{seed}")
     cycles = 5 if name == "frequent" else 2 if name in ("mild","clean","archive","long","quiet") else 3
+    if name in ("relapse","surprise","pulses"):
+        cycles = 0
     if name == "late":
         cycles = 1
     periods = []
@@ -99,7 +102,21 @@ def run_one(arg):
     s = Counter(n=n, epochs=len(clock)-1)
     j, wait, gate, gap, reports = 0, None, None, 0, 0
     start, end, fixed, severity, relapse = clock[0]
+    monitor = Stop(arm=="trip") if arm in ("monitor","trip") else None
+    reset, generation, reg = False, 0, 0
+    if name in ("relapse","surprise","pulses"):
+        # 未通知的故障，与可见的审批版本完全分离。
+        rng = Random(f"relay97/incident/{seed}")
+        count = 3 if name=="pulses" else 2
+        incidents=[]
+        for k in range(count):
+            block = n//count
+            a = block*k + rng.randint(block//5,block*2//5)
+            b = a+rng.randint(block//6,block//3)
+            incidents.append((a,b,.105 if name=="surprise" else rng.choice((.15,.24,.32))))
     gate_arm = arm if arm in ("v90","streak","flat","fast","fixed","dense","plain","pace","bridge","save","wait","short","lean","wide","target","matched","single","loose") else "joint"
+    if monitor:
+        gate_arm = "wide"
     delay = 8
     old_try, history_gate = 0, 0
 
@@ -116,6 +133,7 @@ def run_one(arg):
                 s["over"] = 1
 
     def receive(tick):
+        nonlocal reset
         event = audit.due(tick)
         if event is None:
             return
@@ -128,6 +146,8 @@ def run_one(arg):
                 s["restored"] += 1
         else:
             for i,g,y in sample:
+                if monitor and (gate is None or gate.open) and monitor.feed(i,y):
+                    reset = True
                 policy.trust.observe(tick,i,plan.k/plan.m,g,"bad" if y else "clean")
         check()
 
@@ -154,11 +174,17 @@ def run_one(arg):
 
     for i in range(n):
         receive(i)
-        if i == end:
+        if i == end or reset:
             assert wait is None
-            j += 1
-            start,end,fixed,severity,relapse = clock[j]
-            gate = Unlock(gate_arm,j,quota)
+            if i == end:
+                j += 1
+                start,end,fixed,severity,relapse = clock[j]
+            else:
+                s["epochs"] += 1
+            reset = False
+            generation += 1
+            reg = i
+            gate = Unlock(gate_arm,generation,quota)
             if arm=="target":
                 gate.e = gate.alpha = .02/(len(clock)-1)
             if arm=="early":
@@ -173,10 +199,18 @@ def run_one(arg):
             wait = None
             gate.observe(i,label,slots)
             if gate.open:
+                if monitor:
+                    monitor.clear(i)
                 s["opens"] += 1
-                if i < fixed:
+                if i < fixed or (name in ("relapse","surprise","pulses") and any(lo <= reg <= i < hi for lo,hi,_ in incidents)):
                     s["early"] += 1
         danger = i < fixed or i >= relapse
+        if name in ("relapse","surprise","pulses"):
+            danger = False
+            for lo,hi,strength in incidents:
+                if lo <= i < hi:
+                    severity, danger = strength, True
+                    break
         s["unsafe_n" if danger else "safe_n"] += 1
         gap += 1
         if due():
