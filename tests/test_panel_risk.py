@@ -56,10 +56,10 @@ def test_interval_delayed():
     x = Interval(groups=9)
     stakes = [x.add(.02, i % 50 == 0) for i in range(10000)]
     l0, u0 = x.bounds()
-    for stake in stakes[::50][::-1][:180]:
+    for stake in stakes[::50][::-1][:170]:
         x.arrive(stake, "clean")
     assert x.bounds()[1] < u0
-    for stake in stakes[:1000:50]:
+    for stake in stakes[:1500:50]:
         x.arrive(stake, "bad")
     assert x.bounds()[0] > l0
 
