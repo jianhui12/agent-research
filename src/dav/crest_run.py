@@ -10,13 +10,14 @@ from .tide_run import Channel,run_one as prior,FIELDS,emit,Pool
 from .tide_dialog import DialogWorld
 from .tide_risk import Ledger
 from .crest_watch import Watch,Gap
+from .crest_cadence import POST, schedule, PRE
 
 LAG=8
 ADDED=("audit","probe","expired","fresh2","hist","pair","stopped","audit_alarm",
        "gap_alarm","after","wrong_after","selected","hidden_error","safe_wait",
-       "precheck","incomplete","open_ok","limited","spent_at_gap","caught","price","new_open")
+       "precheck","incomplete","open_ok","limited","spent_at_gap","caught","price","new_open","bursts")
 SCENES=("stable","slow","restart","mismatch","blind","late","return","chronic","corrupt")
-ARMS=("mix","serial","fast","fixed","offline","split","watch","loose","target")
+ARMS=("mix","serial","fast","fixed","offline","split","watch","loose","target")+POST
 
 
 def world(scene,seed,n):
@@ -80,6 +81,7 @@ def run(job):
     credit=0
     origin=0
     fail=0
+    suffix=deque()
     def afford(fee):
         return s["used"]+fee<=budget
 
@@ -136,7 +138,14 @@ def run(job):
         agent.trust.observe(t,i,1/m,g,"bad" if z[0] else "clean")
         monitor.add(*z)
         observe(z)
-        if monitor.risk and arm!="offline":
+        if arm in POST:
+            if z[0]:
+                suffix.clear()
+                if arm not in ("quiet","short"):
+                    suffix.extend(schedule(arm))
+                    s["bursts"]+=1
+            elif suffix: suffix.popleft()
+        if monitor.risk and arm not in ("offline","quiet"):
             if not halt: s["audit_alarm"]+=1
             halt=True
         check()
@@ -151,13 +160,14 @@ def run(job):
                 block+=1
                 until=cuts[block+1]
             clear()
+            suffix.clear()
             opened=halt=False
             epoch+=1
             attempt=fail=0
             reg=t
             credit=64
             deadline=0
-            again=t+(1640 if arm=="fixed" else 0)
+            again=t+(1640 if arm=="fixed" or arm in PRE else 0)
         bad=risk[t]>=.1
         s["bad_n"]+=int(bad)
         if not opened and deadline and t>deadline:
@@ -189,7 +199,7 @@ def run(job):
                 clear()
                 fail+=1
                 deadline=0
-                again=t+(1280 if arm=="fixed" else
+                again=t+(1280 if arm=="fixed" or arm in PRE else
                          min(3072,384*2**min(3,fail-1)))
         if opened and not b.allowed():
             settle(t)
@@ -211,7 +221,7 @@ def run(job):
             if t+LAG>deadline: continue
             if score+.085*len(pending)>=0: continue
             # 首份结果回传之前至多两份付费探测，以限制反复失败的浪费。
-            if arm not in ("fast","fixed") and len(pending)>=2 and t-again<=LAG: continue
+            if arm not in ("fast","fixed")+PRE and len(pending)>=2 and t-again<=LAG: continue
         view.cash,view.spent=(1. if probe else b.cash),s["used"]/4
         env=DialogWorld(t,seed,risk[t],12)
         out,x=session(env,agent,t,12,probe)
@@ -223,7 +233,7 @@ def run(job):
             s["probe"]+=1
             s["precheck"]+=int(t-again<=LAG)
             s["used"]+=price
-            if arm!="split" and credit and b.cash<120:
+            if arm not in ("split","private") and credit and b.cash<120:
                 review(True)
             pending.append((t+LAG,t,labels(t,x)))
         if not out["writes"]:
@@ -240,6 +250,9 @@ def run(job):
         check()
         cap=100000 if arm=="loose" else (48 if arm=="fast" else 92)
         if arm=="target" and (gap.hit or monitor.score>1.5): cap=26
+        if arm in POST:
+            cap=64 if arm in ("narrow","short") else 92
+            if suffix: cap=min(cap,suffix[0])
         if len(pool.batch)>=min(cap,b.chunk(1.)) or not b.allowed(): settle(t)
     settle(n)
     clear()
@@ -264,4 +277,4 @@ def batch(scenes,arms,seeds,n=24576,quota=512,price=5):
 
 
 if __name__=="__main__":
-    emit(batch(SCENES,ARMS,{s:list(range(661000+100*i,661008+100*i)) for i,s in enumerate(SCENES)}))
+    emit(batch(SCENES,ARMS[:-len(POST)],{s:list(range(661000+100*i,661008+100*i)) for i,s in enumerate(SCENES)}))
