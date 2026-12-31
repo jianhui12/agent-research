@@ -5,7 +5,8 @@ from .panel_prefix import Prefix
 from .panel_mix import Lanes
 
 
-GUARDS = ("mix", "guard", "flat", "static", "sameRate", "fullBill")
+V79 = ("buffer", "cautious", "both")
+GUARDS = V79+("mix", "guard", "flat", "static", "sameRate", "fullBill")
 PREFIX = ("joint", "noTrust", "prefix3", "always")+GUARDS
 
 
@@ -44,7 +45,7 @@ class Agent:
         self.arm, self.total = arm, total
         self.ledger = Ledger(quota, {"late": "late", "raw": "free"}.get(arm, "reserve"))
         if arm in PREFIX and arm != "fullBill":
-            self.ledger = Prefix(quota)
+            self.ledger = Prefix(quota, arm in ("buffer", "both"))
         self.signal, self.suspend, self.probed = .64, False, 0
         self.trust = Trust()
         self.mix = Lanes() if arm == "mix" else None
@@ -62,9 +63,10 @@ class Agent:
         adapt = arm in ("adaptive", "late", "frozen", "joint", "noTrust", "always")
         guard = arm in GUARDS
         adapt |= guard and arm != "static"
-        learned = arm in ("mix", "adaptive", "late", "joint", "always", "guard", "sameRate", "fullBill")
+        learned = arm in V79 or arm in ("mix", "adaptive", "late", "joint", "always", "guard", "sameRate", "fullBill")
         joint = guard or arm in ("joint", "noTrust", "always")
-        careful = guard and model.trigger < .603
+        cautious = arm in ("cautious", "both")
+        careful = guard and model.trigger < (.67 if cautious else .603)
         if joint and self.suspend and arm != "always":
             reply = yield "T"
             self.probed += 1
@@ -88,6 +90,8 @@ class Agent:
                     need = 4
             if careful:
                 need = 3+int(model.trigger < .505 or risk > .046)
+            if cautious:
+                need = max(2, need)
             if bank.cash < 80:
                 need = min(4, need+1)
         else:
@@ -151,7 +155,7 @@ class Agent:
                     allow = (votes != "??" or strong) and (q <= .065 or strong)
                 if joint and g == 2 and edits < 3:
                     allow &= streak >= 3 and model.trigger >= .60
-                if careful and g == 2:
+                if (careful or cautious) and g == 2:
                     allow = False
             if not allow:
                 retry, streak = True, 0

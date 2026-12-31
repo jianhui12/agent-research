@@ -6,8 +6,9 @@ from math import log
 
 
 class Prefix(Ledger):
-    def __init__(self, quota):
+    def __init__(self, quota, hedge=False):
         super().__init__(quota)
+        self.hedge = hedge
         self.mode = "prefix"
         self.entries = deque()
         self.fixed = self.excess = 0.
@@ -30,6 +31,8 @@ class Prefix(Ledger):
         # 这是假设在途反馈都 clean 时的余额，仅用于分配抽查名额。
         cleared = START+RATE*self.n-self.d+sum(self.open.values())
         cap = min(200., max(38., .62*cleared))
+        if self.hedge:
+            cap = min(200., max(1.2, (cleared-1)/3))
         if p:
             p = max(p, expm1(-LAM)/(SENS*expm1(-LAM*cap)))
         b, c = price(p, cap, q)
