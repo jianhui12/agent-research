@@ -1,4 +1,4 @@
-"""第二批独立开发。"""
+"""第二批开发及独立复测。"""
 from .tide_run import emit,experiment
 
 def rerun(start):
