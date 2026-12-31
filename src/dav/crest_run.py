@@ -21,6 +21,14 @@ ARMS=("mix","serial","fast","fixed","offline","split","watch","loose","target")+
 
 
 def world(scene,seed,n):
+    if scene=="offset":
+        r=Random("crest119/offset/"+str(seed))
+        risk=[0.]*n
+        for a in (0,n//2):
+            start=a+r.randint(1650,1920)
+            end=start+r.randint(1250,3500)
+            risk[start:end]=[.30]*(end-start)
+        return [0,n//2,n],risk,Channel("hide",seed,n)
     if scene not in SCENES: raise ValueError("scenario")
     r=Random("crest116/time/"+str(seed))
     mode={"mismatch":"hide","blind":"blind","corrupt":"hide","return":"hide"}.get(scene,"matched")
