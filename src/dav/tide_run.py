@@ -16,10 +16,13 @@ from .tide_dialog import DialogWorld
 from .tide_risk import Ledger,Calibrate,reviews
 from .tide_fresh import Ticket
 from .tide_plan import charge,window,possible
+from .tide_mix import Mix,design
 
-PLANS=("plan","delay","gain","spare","separate","nodrift","pause","later","longer","noextra","equal","solo","slowraw")
+ECO=("mix","flow","discount","once")
 
-SCENES=("clear","archive","recur","rise","switch","thin","burst","blind","hide","persistent")
+PLANS=("plan","delay","gain","spare","separate","nodrift","pause","later","longer","noextra","equal","solo","slowraw")+ECO
+
+SCENES=("clear","archive","recur","rise","switch","thin","burst","blind","hide","persistent","shift")
 ARMS=("serial","parallel","raw","timed","apart","flat","simple","small","lean","reserve","rescue","control")+PLANS
 FIELDS=("success","wrong","writes","n","steps","stale","blocked","quit","amended_ok",
         "double_ok","parse_miss","utterances","repeated","used","anchors","probes","pairs",
@@ -47,6 +50,9 @@ def schedule(scene,seed,n):
             lo+=rng.randint(24,102)
         p=rng.choice((.14,.20,.28))
         width=rng.randint(800,1600)
+        if scene=="shift":
+            width=rng.choice((0,rng.randint(200,4000),rng.randint(1800,5200)))
+            p=rng.choice((.105,.16,.26))
         if scene=="persistent": width=hi-lo
         if scene=="rise": width+=1600
         if scene=="burst": p=.34
@@ -74,6 +80,8 @@ class Channel:
 
     def pair(self,t,wrong):
         s=self.s
+        if self.name=="shift":
+            s=(.92,.9,.54,.86)[(t//479)%4]
         if self.name in ("switch","thin","rise"):
             s=(.94,.47,.83,.63)[(t//237)%4]
         if self.name=="blind": s=0.
@@ -118,7 +126,10 @@ def run_one(args):
     detector=Stop()
     serial=arm in ("serial","parallel")
     planned=arm in PLANS
-    independent=arm in ("apart","control","separate","solo")
+    coin=Random(f"tide108/toss/{seed}")
+    mix=arm in ("mix","discount","once")
+    live_controls=0
+    independent=arm in ("apart","control","separate","solo","once")
     optim=planned and arm not in ("delay","equal")
     wait_time=(1640 if arm!="later" else 2750) if planned and arm not in ("gain","spare") else 0
     quota_initial=32 if arm=="small" else 48
@@ -210,7 +221,10 @@ def run_one(args):
             s["obsolete"]+=len(waiting)
             waiting.clear()
             reg=t
-            next_time=t+min(wait_time,(until-1-t)//3)
+            lag=wait_time
+            if arm in ("flow","mix","once") and not b.n:
+                lag=0
+            next_time=t+min(lag,(until-1-t)//3)
             cap=64
             detector.clear(t)
         bad=risk[t]>=.1
@@ -232,7 +246,7 @@ def run_one(args):
                     mode={"raw":"raw","flat":"constant","simple":"fixed"}.get(arm,"timed")
                     if arm in ("nodrift","slowraw"): mode="raw"
                     length=window(epoch,attempt) if planned and arm not in ("delay","longer","gain") else 296
-                    gate=Ticket(epoch,attempt,t,horizon=length,mode=mode,known=cal.s)
+                    gate=(Mix if mix else Ticket)(epoch,attempt,t,horizon=length,mode=mode,known=cal.s)
                     if planned and mode!="raw" and not possible(t,gate.end,[],gate.log_e,(budget-s["used"])//5):
                         gate=None
                         next_time=n
@@ -277,7 +291,7 @@ def run_one(args):
                     gate=None
                     s["obsolete"]+=len(waiting)
                     waiting.clear()
-                    next_time=t+(810 if arm not in ("rescue","pause","solo","slowraw") else 1280)
+                    next_time=t+(810 if arm not in ("rescue","pause","solo","slowraw")+ECO else 1280)
         if opened and not b.allowed():
             close(t)
             if alarm:
@@ -303,6 +317,9 @@ def run_one(args):
                 or (not serial and t+LAG>gate.end)):
                 s["steps"]+=1
                 continue
+            if arm in ("mix","flow","once") and waiting and gate.log_e+.068*len(waiting)>=0:
+                s["steps"]+=1
+                continue
         # 只在副本上需要一次试执行，真实账本的现金不能冻结无写入的探测。
         assert probe or b.allowed()
         view.cash,view.spent=(1. if probe else b.cash),s["used"]/4
@@ -313,6 +330,11 @@ def run_one(args):
             s[key]+=out.get(key,0)
         if x is not None:
             assert probe and not out["writes"]
+            include=not (serial or arm=="flat")
+            if mix:
+                include=coin.random()<design(gate.end-t)[1]
+                fee=4+int(include)
+            live_controls+=int(include)
             s["used"]+=fee
             s["probes"]+=1
             # 先定旧单回查及其价格，之后才打开当前反馈。
@@ -320,7 +342,7 @@ def run_one(args):
                 if review(4 if independent else paired_cost):
                     cap-=1
             y,c=channel.pair(t,x)
-            waiting.append((t+LAG,t,y,c))
+            waiting.append((t+LAG,t,y,c if include else None))
         if not out["writes"]:
             continue
         assert not probe
@@ -344,8 +366,7 @@ def run_one(args):
              known_n=cal.n,known_k=cal.k,starts=epoch,halt=int(not opened))
     s["longest"]=max(s["longest"],gap)
     assert not waiting and s["obsolete"]+s["late"]==s["probes"]
-    assert s["used"]==4*(s["anchors"]+s["fresh"]+s["old"]+s["probes"])-3*s["pairs"]+(
-        0 if serial or arm=="flat" else s["probes"])
+    assert s["used"]==4*(s["anchors"]+s["fresh"]+s["old"]+s["probes"])-3*s["pairs"]+live_controls
     assert s["used"]<=budget and b.n==s["n0"]+s["writes"]
     assert len(pool.free)+b.seen==b.n and b.seen==s["fresh"]+s["old"]
     assert s["success"]+s["wrong"]==s["writes"] and s["steps"]<=12*n
