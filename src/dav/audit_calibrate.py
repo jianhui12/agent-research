@@ -74,7 +74,8 @@ class Calibrated(Service):
 
     def predict(self):
         h = self.h[self.channel]
-        self.marks = {"any": self.estimate(super().predict(), "any")}
+        self.uncorrected = super().predict()
+        self.marks = {"any": self.estimate(self.uncorrected, "any")}
         if self.policy.labels:
             self.marks.update(old=self.estimate(h.old/h.mass, "old"),
                               new=self.estimate(h.new/h.mass, "new"))

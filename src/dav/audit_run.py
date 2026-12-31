@@ -58,6 +58,9 @@ def stream(case, seed, n, policy, cap, external=None, factory=Service):
             t["shock" if hit else ("tail" if i >= end else "pre")] += 1
             if t["steps"] <= 6*n and t["wrong"] <= n//40:
                 t["limited"] += 1
+        if a.left_at and i+1 > a.left_at:
+            t["after_cap"] += m["success"]
+            t["bad_after"] += m["wrong"]
         if m["audits"] and m["success"]:
             t["rescued"] += 1
         if a.ticketed:
@@ -68,6 +71,9 @@ def stream(case, seed, n, policy, cap, external=None, factory=Service):
                 t["score_bad"] += m["wrong"]
                 t["score_sum"] += forecast
                 t["score_sq"] += (forecast-m["wrong"])**2
+                raw = getattr(a, "uncorrected", forecast)
+                t["raw_sum"] += raw
+                t["raw_sq"] += (raw-m["wrong"])**2
             if outcome != "missing" and p > 0:
                 dirty = m["wrong"] if outcome == "written" else int(outcome != "clean")
                 t["pred_n"] += 1
